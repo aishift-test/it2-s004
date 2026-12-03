@@ -53,14 +53,88 @@ window.App = window.App || {};
 
   var STATUSES = ["New Lead", "Contacted", "Interested", "Quotation Sent", "Negotiation", "Order Confirmed", "Not Interested"];
 
+  /* Each status gets its own colour, so the list can be read at a glance. */
+  var STATUS_CLASS = {
+    "New Lead": "badge-lead",
+    "Contacted": "badge-contacted",
+    "Interested": "badge-interested",
+    "Quotation Sent": "badge-quote",
+    "Negotiation": "badge-nego",
+    "Order Confirmed": "badge-won",
+    "Not Interested": "badge-lost"
+  };
+
+  /* The two statuses that mean the work is finished. */
+  var CLOSED = { "Order Confirmed": 1, "Not Interested": 1 };
+
   function blank() {
     var row = {};
     for (var i = 0; i < FIELDS.length; i++) row[FIELDS[i].key] = "";
     row.id = "";
     row.verified = false;
+    row.verifiedOn = "";
     row.status = "New Lead";
+    row.followUp = "";
+    row.noteLog = [];
     row.addedOn = "";
     return row;
+  }
+
+  /* A record saved by an older version of the app may be missing
+     the newer fields. Fill them in rather than crashing. */
+  function normalise(row) {
+    if (!row || typeof row !== "object") return blank();
+    if (STATUSES.indexOf(row.status) === -1) row.status = "New Lead";
+    if (typeof row.followUp !== "string") row.followUp = "";
+    if (!Array.isArray(row.noteLog)) row.noteLog = [];
+    if (typeof row.verified !== "boolean") row.verified = !!row.verified;
+    if (typeof row.verifiedOn !== "string") row.verifiedOn = "";
+    return row;
+  }
+
+  /* Every saved buyer, with the newer fields filled in. */
+  function allBuyers() {
+    var all = store.get().buyers;
+    for (var i = 0; i < all.length; i++) normalise(all[i]);
+    return all;
+  }
+
+  /* ---------- dates ---------- */
+
+  function todayISO() {
+    var now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+
+  /* "3 Dec 2026" from "2026-12-03". */
+  function prettyDate(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return String(iso || "");
+    var parts = iso.split("-");
+    var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  /* Whole days from today. Negative means the date has passed. */
+  function daysAway(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return null;
+    var parts = iso.split("-");
+    var then = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var today = new Date();
+    var midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return Math.round((then - midnight) / 86400000);
+  }
+
+  /* How to describe a follow-up date in words. */
+  function followUpState(row) {
+    if (CLOSED[row.status]) return null;
+    var days = daysAway(row.followUp);
+    if (days === null) return null;
+    if (days < 0) {
+      var late = -days;
+      return { cls: "badge-late", text: late === 1 ? "1 day overdue" : late + " days overdue", sort: days };
+    }
+    if (days === 0) return { cls: "badge-today", text: "Follow up today", sort: 0 };
+    return { cls: "badge-soon", text: days === 1 ? "Follow up tomorrow" : "Follow up in " + days + " days", sort: days };
   }
 
   /* ---------- cleaning a record ---------- */
@@ -280,12 +354,13 @@ window.App = window.App || {};
     return "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
 
+  /* Kept as a short name, because other files use it too. */
   function today() {
-    return new Date().toISOString().slice(0, 10);
+    return todayISO();
   }
 
   function buyerById(id) {
-    var all = store.get().buyers;
+    var all = allBuyers();
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
     return null;
   }
@@ -428,6 +503,44 @@ window.App = window.App || {};
     ui.toast(row.verified ? row.company + " marked verified." : row.company + " marked unverified.", "ok");
   }
 
+  /* ---------- the history ---------- */
+
+  function addNote(id, text) {
+    var row = buyerById(id);
+    if (!row) return;
+
+    var clean = String(text || "").trim();
+    if (!clean) {
+      ui.toast("Write something first.", "warn");
+      return;
+    }
+
+    row.noteLog.push({ on: today(), text: clean.slice(0, 500) });
+    store.save();
+    refresh();
+    ui.toast("Note added with today's date.", "ok");
+  }
+
+  /* Notes are kept in the order they were written, so two notes on
+     the same day can be told apart. */
+  function dropNote(id, on) {
+    var row = buyerById(id);
+    if (!row) return;
+
+    var at = -1;
+    for (var i = row.noteLog.length - 1; i >= 0; i--) {
+      if (row.noteLog[i].on === on) { at = i; break; }
+    }
+    if (at === -1) return;
+
+    if (!window.confirm("Remove this note?\n\n" + row.noteLog[at].text)) return;
+
+    row.noteLog.splice(at, 1);
+    store.save();
+    refresh();
+    ui.toast("Note removed.", "ok");
+  }
+
   /* ---------- the list ---------- */
 
   function matchesQuery(row, text) {
@@ -437,8 +550,29 @@ window.App = window.App || {};
     return hay.toLowerCase().indexOf(text) !== -1;
   }
 
+  /* How many buyers sit in each status. */
+  function pipeline() {
+    var all = allBuyers();
+    var counts = {};
+    var i;
+    for (i = 0; i < STATUSES.length; i++) counts[STATUSES[i]] = 0;
+    for (i = 0; i < all.length; i++) counts[all[i].status] = (counts[all[i].status] || 0) + 1;
+    return counts;
+  }
+
+  /* Buyers whose follow-up date has arrived or gone past. */
+  function dueCount() {
+    var all = allBuyers();
+    var n = 0;
+    for (var i = 0; i < all.length; i++) {
+      var due = followUpState(all[i]);
+      if (due && due.sort <= 0) n++;
+    }
+    return n;
+  }
+
   function visibleRows() {
-    var all = store.get().buyers.slice();
+    var all = allBuyers().slice();
     var text = query.trim().toLowerCase();
 
     var out = [];
@@ -446,6 +580,12 @@ window.App = window.App || {};
       var row = all[i];
       if (filter === "verified" && !row.verified) continue;
       if (filter === "unverified" && row.verified) continue;
+      if (filter === "due") {
+        var due = followUpState(row);
+        if (!due || due.sort > 0) continue;
+      } else if (filter.indexOf("status:") === 0) {
+        if (row.status !== filter.slice(7)) continue;
+      }
       if (!matchesQuery(row, text)) continue;
       out.push(row);
     }
@@ -454,12 +594,103 @@ window.App = window.App || {};
       if (sortBy === "company") return String(a.company).localeCompare(String(b.company));
       if (sortBy === "detail") return detail(b) - detail(a);
       if (sortBy === "city") return String(a.city).localeCompare(String(b.city));
+      if (sortBy === "status") {
+        return STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) ||
+               String(a.company).localeCompare(String(b.company));
+      }
+      if (sortBy === "followup") {
+        /* Buyers with no date go to the bottom. */
+        var ad = daysAway(a.followUp);
+        var bd = daysAway(b.followUp);
+        if (ad === null && bd === null) return String(a.company).localeCompare(String(b.company));
+        if (ad === null) return 1;
+        if (bd === null) return -1;
+        return ad - bd;
+      }
       /* Newest first. */
       return String(b.addedOn || "").localeCompare(String(a.addedOn || "")) ||
              String(b.id).localeCompare(String(a.id));
     });
 
     return out;
+  }
+
+  /* The strip of status counts above the list. Clicking one filters. */
+  function drawPipeline() {
+    if (!els.pipeline) return;
+
+    var counts = pipeline();
+    var total = allBuyers().length;
+    var due = dueCount();
+    var html = "";
+
+    html += '<button type="button" class="pipe' + (filter === "all" ? " is-on" : "") +
+      '" data-pipe="all">All <b>' + total + "</b></button>";
+
+    for (var i = 0; i < STATUSES.length; i++) {
+      var name = STATUSES[i];
+      html += '<button type="button" class="pipe pipe-' + (STATUS_CLASS[name] || "muted") +
+        (filter === "status:" + name ? " is-on" : "") + '" data-pipe="status:' + ui.esc(name) + '">' +
+        ui.esc(name) + " <b>" + counts[name] + "</b></button>";
+    }
+
+    if (due) {
+      html += '<button type="button" class="pipe pipe-late' + (filter === "due" ? " is-on" : "") +
+        '" data-pipe="due">Follow-up due <b>' + due + "</b></button>";
+    }
+
+    els.pipeline.innerHTML = html;
+  }
+
+  /* The status, the follow-up date and the history. */
+  function workHtml(row) {
+    var options = "";
+    for (var i = 0; i < STATUSES.length; i++) {
+      options += '<option value="' + ui.esc(STATUSES[i]) + '"' +
+        (row.status === STATUSES[i] ? " selected" : "") + ">" + ui.esc(STATUSES[i]) + "</option>";
+    }
+
+    var due = followUpState(row);
+
+    var html =
+      '<div class="work">' +
+        '<label class="work-field"><span>Status</span>' +
+          '<select data-act="status" aria-label="Status for ' + ui.esc(row.company) + '">' + options + "</select>" +
+        "</label>" +
+        '<label class="work-field"><span>Follow-up date</span>' +
+          '<input type="date" data-act="followup" value="' + ui.esc(row.followUp) + '" ' +
+            'aria-label="Follow-up date for ' + ui.esc(row.company) + '">' +
+        "</label>" +
+        (due ? '<span class="badge ' + due.cls + ' work-due">' + ui.esc(due.text) + "</span>" : "") +
+      "</div>";
+
+    /* The history, newest first. */
+    html += '<div class="history">';
+    if (!row.noteLog.length) {
+      html += '<p class="hint">No notes yet. Write what was said, and the date is saved with it.</p>';
+    } else {
+      html += '<ul class="history-list">';
+      var list = row.noteLog.slice().sort(function (a, b) {
+        return String(b.on || "").localeCompare(String(a.on || ""));
+      });
+      for (var n = 0; n < list.length; n++) {
+        html += '<li><span class="history-date">' + ui.esc(prettyDate(list[n].on)) + "</span>" +
+          '<span class="history-text">' + ui.esc(list[n].text) + "</span>" +
+          '<button class="history-drop" type="button" data-act="dropnote" data-note="' +
+            ui.esc(list[n].id) + '" title="Remove this note" ' +
+            'aria-label="Remove the note from ' + ui.esc(prettyDate(list[n].on)) + '">&times;</button></li>';
+      }
+      html += "</ul>";
+    }
+
+    html += '<div class="history-add">' +
+        '<label class="visually-hidden" for="note-' + ui.esc(row.id) + '">Add a note</label>' +
+        '<input type="text" id="note-' + ui.esc(row.id) + '" data-act="notetext" ' +
+          'placeholder="What was said? For example: asked for a price list">' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-act="addnote">Add note</button>' +
+      "</div></div>";
+
+    return html;
   }
 
   function rowHtml(row) {
@@ -483,13 +714,18 @@ window.App = window.App || {};
     }
     if (row.retrievedOn) where.push("found " + ui.esc(row.retrievedOn));
 
+    var due = followUpState(row);
+
     return '<article class="record" data-id="' + ui.esc(row.id) + '">' +
       '<div class="record-head">' +
         "<h3>" + ui.esc(row.company) + "</h3>" +
+        '<span class="badge ' + (STATUS_CLASS[row.status] || "badge-muted") + '">' +
+          ui.esc(row.status) + "</span>" +
         '<span class="badge ' + (row.verified ? "badge-ok" : "badge-muted") + '">' +
           (row.verified ? "Verified" : "Not verified") + "</span>" +
         '<span class="badge badge-muted" title="How many of the ten key fields are filled">Detail ' +
           detailLabel(row) + "</span>" +
+        (due ? '<span class="badge ' + due.cls + '">' + ui.esc(due.text) + "</span>" : "") +
       "</div>" +
       (bits.length ? '<p class="record-line">' + bits.join(" &nbsp;·&nbsp; ") + "</p>" : "") +
       (place ? '<p class="record-line muted">' + ui.esc(place) + "</p>" : "") +
@@ -503,6 +739,7 @@ window.App = window.App || {};
       (row.gstin ? '<p class="record-line muted">GSTIN ' + ui.esc(row.gstin) + "</p>" : "") +
       (where.length ? '<p class="record-line muted small">Source: ' + where.join(" · ") + "</p>" : "") +
       (row.notes ? '<p class="record-note">' + ui.esc(row.notes) + "</p>" : "") +
+      workHtml(row) +
       '<div class="record-actions">' +
         '<button class="btn btn-ghost btn-sm" data-act="edit">Edit</button>' +
         '<button class="btn btn-ghost btn-sm" data-act="verify">' +
@@ -516,9 +753,11 @@ window.App = window.App || {};
     if (!els.list) return;
 
     var rows = visibleRows();
-    var all = store.get().buyers;
+    var all = allBuyers();
     var verified = 0;
     for (var i = 0; i < all.length; i++) if (all[i].verified) verified++;
+
+    drawPipeline();
 
     if (!all.length) {
       els.list.innerHTML =
@@ -598,6 +837,7 @@ window.App = window.App || {};
     els.list = document.getElementById("buyerList");
     els.count = document.getElementById("buyerCount");
     els.export = document.getElementById("buyerExport");
+    els.pipeline = document.getElementById("buyerPipeline");
 
     buildForm();
 
@@ -616,6 +856,48 @@ window.App = window.App || {};
     });
     els.export.addEventListener("click", exportCsv);
 
+    /* The status counts double as a filter. */
+    els.pipeline.addEventListener("click", function (event) {
+      var button = event.target.closest("button[data-pipe]");
+      if (!button) return;
+      filter = button.getAttribute("data-pipe");
+      els.filter.value = "all";
+      draw();
+    });
+
+    /* Changing the status or the date saves straight away. */
+    els.list.addEventListener("change", function (event) {
+      var field = event.target.closest("[data-act]");
+      if (!field) return;
+      var card = field.closest(".record");
+      if (!card) return;
+      var row = buyerById(card.getAttribute("data-id"));
+      if (!row) return;
+
+      var act = field.getAttribute("data-act");
+      if (act === "status") {
+        row.status = field.value;
+        store.save();
+        refresh();
+        ui.toast(row.company + " moved to " + row.status + ".", "ok");
+      } else if (act === "followup") {
+        row.followUp = field.value;
+        store.save();
+        refresh();
+        var due = followUpState(row);
+        ui.toast(due ? row.company + ": " + due.text + "." : "Follow-up date cleared for " + row.company + ".", "ok");
+      }
+    });
+
+    /* Enter in the note box adds the note. */
+    els.list.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter") return;
+      var field = event.target.closest('[data-act="notetext"]');
+      if (!field) return;
+      event.preventDefault();
+      addNote(field.closest(".record").getAttribute("data-id"), field.value);
+    });
+
     els.list.addEventListener("click", function (event) {
       var button = event.target.closest("button[data-act]");
       if (!button) return;
@@ -627,6 +909,8 @@ window.App = window.App || {};
       if (act === "edit") { var row = buyerById(id); if (row) openForm(row); }
       else if (act === "delete") remove(id);
       else if (act === "verify") toggleVerified(id);
+      else if (act === "addnote") addNote(id, card.querySelector('[data-act="notetext"]').value);
+      else if (act === "dropnote") dropNote(id, button.getAttribute("data-on"));
     });
 
     draw();
