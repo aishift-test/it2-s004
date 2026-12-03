@@ -146,6 +146,8 @@
               <span>Skip it — keep what I already saved</span></label>
             <label class="check"><input type="radio" name="dupMode" value="update">
               <span>Update it — fill in the empty fields from the new row</span></label>
+            <p class="muted small">Either way, your status, follow-up dates and notes stay as they are.
+              An import never moves a buyer back down the pipeline.</p>
           </fieldset>
 
           <div id="importPreview"></div>
@@ -176,6 +178,12 @@
         </div>
 
         <div class="card">
+          <h2>Where every buyer stands</h2>
+          <p class="muted small">Tap a status to see only those buyers.</p>
+          <div class="pipeline" id="buyerPipeline"></div>
+        </div>
+
+        <div class="card">
           <div class="toolbar">
             <label class="toolbar-search">
               <span class="visually-hidden">Search your buyers</span>
@@ -187,12 +195,22 @@
                 <option value="all">All buyers</option>
                 <option value="verified">Verified only</option>
                 <option value="unverified">Not verified</option>
+                <option value="due">Follow-up due</option>
+                <option value="status:New Lead">Status: New Lead</option>
+                <option value="status:Contacted">Status: Contacted</option>
+                <option value="status:Interested">Status: Interested</option>
+                <option value="status:Quotation Sent">Status: Quotation Sent</option>
+                <option value="status:Negotiation">Status: Negotiation</option>
+                <option value="status:Order Confirmed">Status: Order Confirmed</option>
+                <option value="status:Not Interested">Status: Not Interested</option>
               </select>
             </label>
             <label class="toolbar-pick">
               <span class="visually-hidden">Sort</span>
               <select id="buyerSort">
                 <option value="added">Newest first</option>
+                <option value="followup">Follow-up date</option>
+                <option value="status">Status</option>
                 <option value="company">Company A–Z</option>
                 <option value="city">City A–Z</option>
                 <option value="detail">Most detail first</option>

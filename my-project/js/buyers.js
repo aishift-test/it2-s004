@@ -48,6 +48,19 @@ window.App = window.App || {};
     { key: "notes", label: "Notes", aliases: ["notes", "note", "remarks", "comment", "comments"], wide: true }
   ];
 
+  /* These four are not plain text fields, so they are kept out of
+     FIELDS and read in their own way. They still appear in the column
+     list, so a file this app exported can be read back in. */
+  var EXTRA_FIELDS = [
+    { key: "status", label: "Status", aliases: ["status", "stage", "pipeline stage", "lead status"] },
+    { key: "followUp", label: "Follow-up date", aliases: ["follow up date", "followup date", "follow up", "next follow up", "follow up on", "reminder date"] },
+    { key: "verified", label: "Verified", aliases: ["verified", "is verified", "checked", "verified?"] },
+    { key: "history", label: "History (dated notes)", aliases: ["history", "note history", "notes history", "dated notes", "call history"] }
+  ];
+
+  /* Every column the importer can fill. */
+  var MAP_FIELDS = FIELDS.concat(EXTRA_FIELDS);
+
   /* The ten fields that decide how usable a record is. */
   var KEY_FIELDS = ["company", "contact", "email", "phone", "website", "city", "state", "industry", "products", "gstin"];
 
@@ -89,6 +102,15 @@ window.App = window.App || {};
     if (!Array.isArray(row.noteLog)) row.noteLog = [];
     if (typeof row.verified !== "boolean") row.verified = !!row.verified;
     if (typeof row.verifiedOn !== "string") row.verifiedOn = "";
+
+    /* Notes written by an older version of the app have no id. */
+    for (var i = 0; i < row.noteLog.length; i++) {
+      var note = row.noteLog[i];
+      if (!note || typeof note !== "object") { row.noteLog[i] = { id: "n" + i, on: "", text: "" }; continue; }
+      if (!note.id) note.id = "n" + i + "-" + String(note.on || "").replace(/[^0-9]/g, "");
+      if (typeof note.on !== "string") note.on = "";
+      if (typeof note.text !== "string") note.text = String(note.text == null ? "" : note.text);
+    }
     return row;
   }
 
@@ -117,8 +139,19 @@ window.App = window.App || {};
   /* Whole days from today. Negative means the date has passed. */
   function daysAway(iso) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return null;
+
     var parts = iso.split("-");
     var then = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+
+    /* JavaScript turns 31 February into 3 March without complaining.
+       Read the date back and check it is the one we asked for, so a
+       date that does not exist counts as no date at all. */
+    if (then.getFullYear() !== Number(parts[0]) ||
+        then.getMonth() !== Number(parts[1]) - 1 ||
+        then.getDate() !== Number(parts[2])) {
+      return null;
+    }
+
     var today = new Date();
     var midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     return Math.round((then - midnight) / 86400000);
@@ -233,14 +266,71 @@ window.App = window.App || {};
 
     for (var c = 0; c < headings.length; c++) {
       var match = "";
-      for (var f = 0; f < FIELDS.length; f++) {
-        if (used[FIELDS[f].key]) continue;
-        if (csv.matches(headings[c], FIELDS[f].aliases)) { match = FIELDS[f].key; break; }
+      for (var f = 0; f < MAP_FIELDS.length; f++) {
+        if (used[MAP_FIELDS[f].key]) continue;
+        if (csv.matches(headings[c], MAP_FIELDS[f].aliases)) { match = MAP_FIELDS[f].key; break; }
       }
       if (match) used[match] = true;
       map.push(match);
     }
     return map;
+  }
+
+  /* Read a history cell back into dated notes. The cell looks like
+     "2026-12-01: asked for a price list | 2026-12-02: sent it". */
+  function parseHistory(text) {
+    var parts = String(text || "").split("|");
+    var notes = [];
+
+    for (var i = 0; i < parts.length; i++) {
+      var piece = parts[i].trim();
+      if (!piece) continue;
+
+      var on = "";
+      var match = piece.match(/^(\d{4}-\d{2}-\d{2})\s*:\s*(.*)$/);
+      if (match) { on = match[1]; piece = match[2].trim(); }
+      if (!piece) continue;
+
+      notes.push({ id: newId(), on: on || todayISO(), text: piece.slice(0, 500) });
+    }
+    return notes;
+  }
+
+  /* A status written in a file may be in any case. Match it to one of
+     the seven, or give back nothing and keep the default. */
+  function readStatus(text) {
+    var want = String(text || "").trim().toLowerCase();
+    for (var i = 0; i < STATUSES.length; i++) {
+      if (STATUSES[i].toLowerCase() === want) return STATUSES[i];
+    }
+    return "";
+  }
+
+  /* A follow-up date. The app writes YYYY-MM-DD, and a hand-made
+     sheet often has DD/MM/YYYY. Anything else is refused rather
+     than guessed at. */
+  function readDate(text) {
+    var raw = String(text || "").trim();
+    if (!raw) return "";
+
+    var iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) return daysAway(raw) === null ? "" : raw;
+
+    var dmy = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    if (dmy) {
+      var day = ("0" + dmy[1]).slice(-2);
+      var month = ("0" + dmy[2]).slice(-2);
+      var made = dmy[3] + "-" + month + "-" + day;
+      return daysAway(made) === null ? "" : made;
+    }
+
+    return "";
+  }
+
+  /* Yes, y, true and 1 all mean yes. Everything else means no. */
+  function readYesNo(text) {
+    var raw = String(text || "").trim().toLowerCase();
+    return raw === "yes" || raw === "y" || raw === "true" || raw === "1" || raw === "verified";
   }
 
   /* Turn rows of text into buyer records, using the column map.
@@ -260,6 +350,33 @@ window.App = window.App || {};
         if (!key) continue;
         var value = String(row[c] == null ? "" : row[c]).trim();
         if (!value) continue;
+
+        if (key === "history") {
+          buyer.noteLog = parseHistory(value);
+          any = true;
+          continue;
+        }
+
+        /* Status, follow-up date and the verified mark are not plain
+           text. Each one is checked before it is believed. */
+        if (key === "status") {
+          var stage = readStatus(value);
+          if (stage) buyer.status = stage;
+          any = true;
+          continue;
+        }
+        if (key === "followUp") {
+          var when = readDate(value);
+          if (when) buyer.followUp = when;
+          any = true;
+          continue;
+        }
+        if (key === "verified") {
+          buyer.verified = readYesNo(value);
+          any = true;
+          continue;
+        }
+
         buyer[key] = value;
         any = true;
       }
@@ -332,13 +449,32 @@ window.App = window.App || {};
     return { fresh: fresh, repeats: repeats, folded: folded };
   }
 
-  /* Copy the filled fields of `from` onto `to`. Blanks never win. */
+  /* Copy the filled fields of `from` onto `to`. Blanks never win.
+
+     Status, follow-up date and the verified mark are deliberately left
+     alone here. Those are your own work on a buyer. A file you import
+     fills in company details and adds history; it never drags a buyer
+     back down the pipeline or wipes a follow-up date you set. */
   function mergeInto(to, from) {
     for (var i = 0; i < FIELDS.length; i++) {
       var key = FIELDS[i].key;
       var value = String(from[key] || "").trim();
       if (value) to[key] = value;
     }
+
+    /* History is a list, so it is added to rather than replaced.
+       A note already on the record is not added twice. */
+    normalise(to);
+    normalise(from);
+    for (var n = 0; n < from.noteLog.length; n++) {
+      var note = from.noteLog[n];
+      var seen = false;
+      for (var m = 0; m < to.noteLog.length; m++) {
+        if (to.noteLog[m].on === note.on && to.noteLog[m].text === note.text) { seen = true; break; }
+      }
+      if (!seen) to.noteLog.push({ id: newId(), on: note.on, text: note.text });
+    }
+
     return to;
   }
 
@@ -515,21 +651,21 @@ window.App = window.App || {};
       return;
     }
 
-    row.noteLog.push({ on: today(), text: clean.slice(0, 500) });
+    row.noteLog.push({ id: newId(), on: today(), text: clean.slice(0, 500) });
     store.save();
     refresh();
     ui.toast("Note added with today's date.", "ok");
   }
 
-  /* Notes are kept in the order they were written, so two notes on
-     the same day can be told apart. */
-  function dropNote(id, on) {
+  /* Each note has its own id, so two notes written on the same day
+     can be told apart. */
+  function dropNote(id, noteId) {
     var row = buyerById(id);
     if (!row) return;
 
     var at = -1;
-    for (var i = row.noteLog.length - 1; i >= 0; i--) {
-      if (row.noteLog[i].on === on) { at = i; break; }
+    for (var i = 0; i < row.noteLog.length; i++) {
+      if (row.noteLog[i].id === noteId) { at = i; break; }
     }
     if (at === -1) return;
 
@@ -650,8 +786,8 @@ window.App = window.App || {};
         (row.status === STATUSES[i] ? " selected" : "") + ">" + ui.esc(STATUSES[i]) + "</option>";
     }
 
-    var due = followUpState(row);
-
+    /* The due badge itself sits at the top of the record, next to
+       the status. Here we only need the two controls. */
     var html =
       '<div class="work">' +
         '<label class="work-field"><span>Status</span>' +
@@ -661,7 +797,6 @@ window.App = window.App || {};
           '<input type="date" data-act="followup" value="' + ui.esc(row.followUp) + '" ' +
             'aria-label="Follow-up date for ' + ui.esc(row.company) + '">' +
         "</label>" +
-        (due ? '<span class="badge ' + due.cls + ' work-due">' + ui.esc(due.text) + "</span>" : "") +
       "</div>";
 
     /* The history, newest first. */
@@ -795,16 +930,26 @@ window.App = window.App || {};
 
     var headings = ["Company name", "Contact person", "Job title", "Email", "Phone", "Website",
                     "Address", "Address line 2", "City", "State", "PIN code", "Country",
-                    "Industry", "Products", "GSTIN", "Verified", "Source", "Source link",
-                    "Date found", "Notes"];
+                    "Industry", "Products", "GSTIN", "Verified", "Status", "Follow-up date",
+                    "Source", "Source link", "Date found", "Notes", "History"];
 
     var table = [headings];
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
+
+      /* The history becomes one cell, oldest first, like
+         "2026-12-03: asked for a price list | 2026-12-05: sent it". */
+      var log = row.noteLog.slice().sort(function (a, b) {
+        return String(a.on || "").localeCompare(String(b.on || ""));
+      }).map(function (note) {
+        return (note.on || "") + ": " + note.text;
+      }).join(" | ");
+
       table.push([row.company, row.contact, row.role, row.email, row.phone, row.website,
                   row.address1, row.address2, row.city, row.state, row.pincode, row.country,
                   row.industry, row.products, row.gstin, row.verified ? "Yes" : "No",
-                  row.source, row.sourceUrl, row.retrievedOn, row.notes]);
+                  row.status, row.followUp,
+                  row.source, row.sourceUrl, row.retrievedOn, row.notes, log]);
     }
 
     var blob = new Blob(["﻿" + csv.write(table)], { type: "text/csv;charset=utf-8" });
@@ -838,6 +983,7 @@ window.App = window.App || {};
     els.count = document.getElementById("buyerCount");
     els.export = document.getElementById("buyerExport");
     els.pipeline = document.getElementById("buyerPipeline");
+    els.filter = document.getElementById("buyerFilter");
 
     buildForm();
 
@@ -848,7 +994,7 @@ window.App = window.App || {};
     var search = document.getElementById("buyerSearch");
     search.addEventListener("input", function () { query = search.value; draw(); });
 
-    document.getElementById("buyerFilter").addEventListener("change", function (event) {
+    els.filter.addEventListener("change", function (event) {
       filter = event.target.value; draw();
     });
     document.getElementById("buyerSort").addEventListener("change", function (event) {
@@ -910,7 +1056,7 @@ window.App = window.App || {};
       else if (act === "delete") remove(id);
       else if (act === "verify") toggleVerified(id);
       else if (act === "addnote") addNote(id, card.querySelector('[data-act="notetext"]').value);
-      else if (act === "dropnote") dropNote(id, button.getAttribute("data-on"));
+      else if (act === "dropnote") dropNote(id, button.getAttribute("data-note"));
     });
 
     draw();
@@ -920,14 +1066,27 @@ window.App = window.App || {};
     init: init,
     refresh: refresh,
     FIELDS: FIELDS,
+    MAP_FIELDS: MAP_FIELDS,
     STATUSES: STATUSES,
+    STATUS_CLASS: STATUS_CLASS,
+    parseHistory: parseHistory,
+    readStatus: readStatus,
+    readDate: readDate,
+    readYesNo: readYesNo,
     blank: blank,
+    normalise: normalise,
     clean: clean,
     dupKey: dupKey,
     allKeys: allKeys,
     nameKey: nameKey,
     phoneKey: phoneKey,
     detail: detail,
+    todayISO: todayISO,
+    prettyDate: prettyDate,
+    daysAway: daysAway,
+    followUpState: followUpState,
+    pipeline: pipeline,
+    dueCount: dueCount,
     guessMap: guessMap,
     rowsToBuyers: rowsToBuyers,
     splitDuplicates: splitDuplicates,

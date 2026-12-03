@@ -99,8 +99,8 @@ window.App = window.App || {};
         '<td><select data-col="' + c + '" aria-label="Field for column ' + (c + 1) + '">' +
           '<option value="">— ignore this column —</option>';
 
-      for (var f = 0; f < buyers.FIELDS.length; f++) {
-        var field = buyers.FIELDS[f];
+      for (var f = 0; f < buyers.MAP_FIELDS.length; f++) {
+        var field = buyers.MAP_FIELDS[f];
         html += '<option value="' + ui.esc(field.key) + '"' +
           (map[c] === field.key ? " selected" : "") + ">" +
           ui.esc(field.label) + "</option>";
