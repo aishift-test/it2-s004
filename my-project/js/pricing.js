@@ -268,8 +268,13 @@ window.App = window.App || {};
 
     /* The same profit said the other way, so nothing is hidden. */
     html += '<p class="hint">That is <b>' + result.markupOnCost + "% on your cost</b> " +
-            "and <b>" + result.marginOnPrice + "% of the selling price</b>. " +
-            "You asked for " + result.profitPct + "% as " + basisWords + ".</p>";
+            "and <b>" + result.marginOnPrice + "% of the selling price</b>. ";
+    if (result.mode === "check") {
+      html += "That is what the price you typed leaves you.";
+    } else {
+      html += "You asked for " + result.profitPct + "% as " + basisWords + ".";
+    }
+    html += "</p>";
 
     if (result.gstRate > 0) {
       var half = App.gst.halfOf(result.gstRate);
@@ -472,8 +477,19 @@ window.App = window.App || {};
     };
   }
 
+  /* Newest sighting first, so a price you wrote down months ago cannot
+     sit at the top looking current. Prices with no usable date go last. */
+  function byDateSeen(a, b) {
+    var da = ui.daysFromToday(a.seenOn);
+    var db = ui.daysFromToday(b.seenOn);
+    if (da === null && db === null) return 0;
+    if (da === null) return 1;
+    if (db === null) return -1;
+    return db - da;   /* the larger the number, the further in the past */
+  }
+
   function drawMarket() {
-    var list = store.get().market;
+    var list = store.get().market.slice().sort(byDateSeen);
     var currency = store.settings().currency || "INR";
 
     /* Only prices in the same unit can be compared. Per-kg and
@@ -495,7 +511,7 @@ window.App = window.App || {};
       html += '<p class="muted">No market prices saved yet. When you see a price for a ' +
               "similar product, write it down here with where you saw it.</p>";
     } else {
-      for (var j = list.length - 1; j >= 0; j--) {
+      for (var j = 0; j < list.length; j++) {
         var item = list[j];
         var age = ageWords(item.seenOn);
 
@@ -538,8 +554,17 @@ window.App = window.App || {};
         "The " + same.length + " market price" + (same.length === 1 ? "" : "s") +
         " you saved in the same unit average <b>" + ui.esc(money(average)) + "</b>.</p>" +
         "<p>That is <b>" + (diff > 0 ? money(diff) + " above" : diff < 0 ? money(-diff) + " below" : "the same as") +
-        "</b> the average" + (average > 0 ? " (" + (percent > 0 ? "+" : "") + percent + "%)" : "") + ".</p>" +
-        '<p class="hint">A comparison is only as good as what you wrote down. ' +
+        "</b> the average" + (average > 0 ? " (" + (percent > 0 ? "+" : "") + percent + "%)" : "") + ".</p>";
+
+      /* Say plainly which prices were left out, and why. */
+      if (otherUnits) {
+        html += "<p>" + otherUnits + " saved price" + (otherUnits === 1 ? " is" : "s are") +
+                " in a different unit and " + (otherUnits === 1 ? "is" : "are") +
+                " not counted above. Per kg and per piece are not the same thing, " +
+                "so averaging them would be a made-up number.</p>";
+      }
+
+      html += '<p class="hint">A comparison is only as good as what you wrote down. ' +
         "The app did not fetch these prices and cannot check them.</p>" +
         "</div>";
     } else if (last && unit && otherUnits) {
