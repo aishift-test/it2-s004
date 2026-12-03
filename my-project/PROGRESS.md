@@ -2,8 +2,9 @@
 
 ## Current phase
 
-**Phase 3 is done.** You can now bring buyers in from a CSV file, save them, mark them
-verified, search, sort and export. Phase 4 (the CRM: statuses, notes, follow-ups) is next.
+**Phase 4 is done.** Each buyer now has a status, a follow-up date and a dated history of
+notes, and you can see at a glance who is due or overdue. Phase 5 (the selling price
+calculator) is next.
 
 ## Roadmap
 
@@ -13,7 +14,7 @@ verified, search, sort and export. Phase 4 (the CRM: statuses, notes, follow-ups
 | 1 | App shell: sidebar, pages, navigation, saved settings | **Done** |
 | 2 | HSN and GST lookup, from the bundled official data file | **Done** |
 | 3 | Buyer discovery: source directory, CSV import, de-duplication | **Done** |
-| 4 | Buyer management (CRM): statuses, notes, follow-ups | Not started |
+| 4 | Buyer management (CRM): statuses, notes, follow-ups | **Done** |
 | 5 | Market research and selling price calculator | Not started |
 | 6 | Quotation generator and PDF export | Not started |
 | 7 | GST invoice generator | Not started |
@@ -258,15 +259,92 @@ The app works out whether a row is a buyer you already have. The strongest proof
 
 ---
 
-## Next up — Phase 4
+## Phase 4 — done
 
-1. Seven statuses on each buyer: New Lead, Contacted, Interested, Quotation Sent,
-   Negotiation, Order Confirmed, Not Interested.
-2. Change the status from the list, and see how many buyers sit in each one.
-3. Notes with a date, so you can keep a short history of what was said.
-4. A follow-up date, and a count of buyers who are due or overdue.
-5. Filter by status.
+### Files changed
+
+| File | What changed |
+|---|---|
+| `js/buyers.js` | Statuses, follow-up dates, the dated note history, the pipeline count, the new filters and sorts, and a wider CSV export. |
+| `index.html` | The Buyers page gained the pipeline strip, a status filter, two more sorts, and a status box, a follow-up date box and a note box on every record. |
+| `css/app.css` | Colours for the seven statuses, the due badges, the pipeline strip and the history list. |
+| `js/find.js` | No new code, but it now fills status, follow-up and verified from a file too. |
+
+No new files. This phase is all in the buyer record you already had.
+
+### What works
+
+- **Seven statuses** on every buyer: New Lead, Contacted, Interested, Quotation Sent,
+  Negotiation, Order Confirmed, Not Interested. Each one has its own colour, so the list
+  can be read at a glance.
+- **The pipeline strip** at the top of the Buyers page counts how many buyers sit in each
+  status. Tap one to see only those buyers. Tap "All" to come back.
+- **A follow-up date** on each buyer. The app turns it into words: "2 days overdue",
+  "Follow up today", "Follow up tomorrow", "Follow up in 17 days". Overdue is red,
+  today is amber, later is blue.
+- **A count of who is due.** The "Follow-up due" pill counts everyone whose date has
+  arrived or passed. Tap it and you get exactly that list — your to-do list for the day.
+- **Notes with a date.** Type what was said, press Enter or the button, and the note is
+  saved with today's date. The history shows newest first. A note can be removed with
+  the small ×.
+- **Filter by status**, and sort by status or by follow-up date, as well as the sorts
+  you already had.
+- Closed buyers drop off the due list. Once a buyer is **Order Confirmed** or
+  **Not Interested**, they stop counting as due — the deal is over, one way or the other.
+- **The export is wider.** It now carries Verified, Status, Follow-up date and the whole
+  history, so a file you export can be read back in.
+
+### One rule worth knowing
+
+**An import never drags a buyer back down the pipeline.** When you import a file in
+"update" mode, the app fills in company details and adds history, but it leaves your
+status, your follow-up dates and your verified marks exactly as they are. Those are your
+own work, and a list of company names should not be able to undo them. The import card
+says so on screen. On a *new* buyer, status, follow-up and verified are read from the
+file if the columns are there — that is what makes a backup restore work.
+
+### How it was tested
+
+- **64 logic tests** on the dates, statuses and history, run outside the browser:
+  "3 Dec 2026" formatting, whole-day differences, a bad date counting as no date at all,
+  each of the seven statuses, the pipeline count, the due count, reading a status in any
+  case, reading a date written day-first, and a full export-then-import round trip.
+- **43 earlier logic tests** on CSV and duplicates still pass.
+- **In a real browser:** changing a status, setting a follow-up date, adding a note by
+  button and by Enter, the empty-note warning, the pipeline filter, the status dropdown
+  filter, the due filter, every sort, removing a note, the export, and everything still
+  being there after a reload.
+- **A round trip through a file:** a buyer with a status, a follow-up date, a verified
+  mark, notes holding commas and quote marks, and two history entries was exported,
+  the saved data was wiped, and the file was imported again. Everything came back.
+- **At 320, 375, 390, 430, 768, 1000 and 1440 px:** no sideways scrolling on any of the
+  8 pages. Screenshots checked by eye at desktop and phone width.
+- All 8 pages re-checked, so Phases 1 to 3 still work.
+
+### Bugs found and fixed while testing
+
+1. The due badge was shown twice on a record — once at the top, once beside the date
+   box. Removed the second one.
+2. **A file the app exported could not be read back in.** Verified, Status and
+   Follow-up date were written out but had no matching column on the way in, so all
+   three were dropped. Fixed, and the round-trip test above now guards it.
+3. **An impossible date was being accepted.** JavaScript quietly turns 31 February into
+   3 March, so a typed or imported date that does not exist was stored and then shown as
+   a different day. The app now reads the date back and checks it is the one asked for.
+   A date that does not exist counts as no date at all.
+4. On a phone the "Add note" button was a small target on its own line. It now grows to
+   the full width when it wraps.
+
+---
+
+## Next up — Phase 5
+
+1. A market research page: what similar products sell for, and where the price comes from.
+2. A selling price calculator: cost, packing, transport, the platform fee, your margin,
+   and the GST rate you confirmed — out comes a price.
+3. Round pricing, and a price list you can keep.
+4. Every number shows where it came from. No made-up market prices.
 
 ## Open questions for you
 
-1. Nothing blocking. Phase 4 can start when you say go.
+1. Nothing blocking. Phase 5 can start when you say go.

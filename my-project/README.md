@@ -3,9 +3,10 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: Phase 3 done — the app shell, saved settings, the HSN & GST lookup with the
-tax sum, and buyer import, de-duplication and export all work. Phase 4 (the buyer CRM:
-statuses, notes, follow-ups) is next.**
+**Status: Phase 4 done — the app shell, saved settings, the HSN & GST lookup with the
+tax sum, buyer import and de-duplication, and the buyer CRM (seven statuses, a dated
+note history, follow-up dates and a due list) all work. Phase 5 (the selling price
+calculator) is next.**
 
 ---
 
@@ -200,6 +201,15 @@ my-project/
    address or a phone number.
 8. **"Verified" is your word, not ours.** The app never claims it checked a company. You
    tick the box after checking it yourself, and the record says when.
+9. **An import never changes your pipeline.** Status, follow-up dates and the verified
+   mark are your own work, so importing a file in "update" mode leaves them alone — it
+   only fills in company details and adds history. This means a plain company list cannot
+   move a buyer backwards, but it also means you cannot bulk-change statuses by importing
+   a file. Change a status on the record, or ask for a bulk edit in a later phase.
+10. **The due list is only as good as your dates.** A buyer with no follow-up date never
+    appears in the due count, and a buyer marked Order Confirmed or Not Interested is
+    treated as finished and drops off it. The app is a reminder list, not a calendar —
+    it cannot send you anything.
 
 ## 7. Cost
 

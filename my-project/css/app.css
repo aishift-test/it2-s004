@@ -371,7 +371,9 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 .history-drop:hover{color:var(--bad)}
 .history-add{display:flex;gap:8px;flex-wrap:wrap}
 .history-add input{flex:1 1 200px;min-width:0;padding:9px 11px;font-size:13.5px}
-.history-add .btn{flex:0 0 auto}
+/* On a narrow screen the button drops to its own line, where it grows
+   to the full width so it is easy to tap. */
+.history-add .btn{flex:1 1 auto}
 
 /* ---------- Checkboxes and radio rows ---------- */
 .check{
@@ -517,6 +519,8 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
   .chip{display:block}
   h1{font-size:20px}
   .topbar-title h1{font-size:19px}
+  /* Room for both on one line now. */
+  .history-add .btn{flex:0 0 auto}
 }
 
 @media (min-width:1000px){
