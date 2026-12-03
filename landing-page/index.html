@@ -4,458 +4,699 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Breakthrough Author Live — Write Your Bestselling Book in 4 Weeks</title>
-<meta name="description" content="The 4-Week Challenge for Coaches. 500+ coaches have done this. 108 bestsellers and counting.">
+<meta name="description" content="The 4-Week Challenge for Coaches. Write your bestselling book in 4 weeks and use it to land $10K–$50K coaching clients. 500+ coaches have done this. 108 bestsellers and counting.">
+<meta name="theme-color" content="#1f2640">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --navy:#0d1a3c;
-    --navy-2:#152a5c;
-    --navy-3:#0a142f;
-    --gold:#f5b731;
-    --gold-2:#e39b12;
-    --cream:#faf6ef;
-    --card:#ffffff;
-    --ink:#141c38;
-    --muted:#5c6584;
-    --line:#e6dfd2;
-    --radius:16px;
-    --wrap:760px;
-  }
+/* ============================================================
+   Breakthrough Author Live — landing page
+   One file: HTML + CSS + a little JavaScript.
+   Colours, sizes and spacing are taken from brief/landing-page-sample.jpg
+   ============================================================ */
 
-  *{box-sizing:border-box}
+:root{
+  /* Colours (sampled from the sample picture) */
+  --navy:      #1f2640;   /* dark blue sections */
+  --navy-deep: #171d33;   /* footer */
+  --navy-soft: #28304c;   /* raised cards on dark blue */
+  --cream:     #f7f6f1;   /* light sections */
+  --white:     #ffffff;
+  --gold:      #c4ae59;   /* buttons and accents */
+  --gold-lt:   #cdb862;
+  --gold-dk:   #bda44f;
+  --ink:       #1f2640;   /* headings on light backgrounds */
+  --body:      #6f6f6f;   /* normal text on light backgrounds */
+  --body-dark: #c3c9dc;   /* normal text on dark blue */
+  --red:       #a63c3c;   /* the word "Fail" and the warning icons */
+  --line:      #e8e5dc;
+  --line-dark: rgba(255,255,255,.10);
 
-  html{scroll-behavior:smooth}
+  --serif: "Lora", Georgia, "Times New Roman", serif;
+  --sans:  system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  body{
-    margin:0;
-    font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:var(--ink);
-    background:var(--cream);
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
-  }
+  --radius: 16px;
+  --pad: clamp(20px, 8.2vw, 32px);   /* side padding, matches the sample */
+  --wrap: 1080px;                    /* widest the content ever gets */
+}
 
-  .wrap{
-    max-width:var(--wrap);
-    margin:0 auto;
-    padding:0 20px;
-  }
+*,*::before,*::after{box-sizing:border-box}
 
-  section{padding:56px 0}
+html{scroll-behavior:smooth}
 
-  .bg-cream{background:var(--cream)}
-  .bg-navy{background:var(--navy);color:#fff}
-  .bg-navy-2{background:var(--navy-2);color:#fff}
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--body);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;               /* never scroll sideways */
+}
 
-  h1,h2,h3{line-height:1.2;margin:0 0 16px}
-  h1{font-size:clamp(28px,6vw,44px);letter-spacing:-.5px}
-  h2{font-size:clamp(24px,5vw,34px);letter-spacing:-.4px}
-  h3{font-size:19px}
-  p{margin:0 0 16px}
+img{max-width:100%;height:auto;display:block}
 
-  .center{text-align:center}
+.wrap{
+  max-width:var(--wrap);
+  margin:0 auto;
+  padding:0 var(--pad);
+}
+.narrow{max-width:640px;margin:0 auto}
 
-  .eyebrow{
-    font-size:12px;
-    letter-spacing:2.5px;
-    text-transform:uppercase;
-    opacity:.75;
-    margin:0 0 18px;
-  }
+section{padding:56px 0}
+.sec-cream{background:var(--cream)}
+.sec-navy{background:var(--navy);color:var(--body-dark)}
 
-  .lead{
-    font-size:clamp(16px,3.6vw,19px);
-    opacity:.92;
-  }
+/* ---------- Type ---------- */
+h1,h2,h3{font-family:var(--serif);color:var(--ink);line-height:1.2;margin:0 0 18px;font-weight:700}
+h1{font-size:clamp(26px,6.9vw,46px);line-height:1.17;letter-spacing:-.3px}
+h2{font-size:clamp(26px,6.2vw,40px)}
+h3{font-size:20px}
+p{margin:0 0 18px}
+.center{text-align:center}
+.sec-navy h1,.sec-navy h2,.sec-navy h3{color:#fff}
+.gold{color:var(--gold)}
+strong{color:var(--ink);font-weight:700}
+.sec-navy strong{color:#fff}
 
-  .btn{
-    display:inline-block;
-    background:linear-gradient(180deg,var(--gold),var(--gold-2));
-    color:#2a1c00;
-    font-weight:800;
-    font-size:17px;
-    letter-spacing:.4px;
-    text-transform:uppercase;
-    text-decoration:none;
-    padding:18px 30px;
-    border-radius:999px;
-    box-shadow:0 8px 20px rgba(0,0,0,.22);
-    transition:transform .15s ease, box-shadow .15s ease;
-  }
-  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.28)}
-  .btn-block{display:block;text-align:center;width:100%}
-  .btn-note{
-    font-size:13px;
-    opacity:.7;
-    margin:12px 0 0;
-  }
+/* ---------- Buttons ---------- */
+.btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:440px;
+  margin:26px auto 0;
+  padding:17px 22px;
+  background:linear-gradient(180deg,var(--gold-lt),var(--gold-dk));
+  color:var(--navy);
+  font-family:var(--sans);
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  text-align:center;
+  text-decoration:none;
+  border:0;
+  border-radius:10px;
+  box-shadow:0 6px 22px rgba(196,174,89,.38);
+  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.btn:hover,.btn:focus-visible{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 10px 26px rgba(196,174,89,.5)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
-  .cta{margin-top:8px}
+/* small italic line under a button, as in the sample */
+.under{
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:13px;
+  text-align:center;
+  color:#9a9a95;
+  margin:12px 0 0;
+}
+.sec-navy .under{color:#8b93ad}
 
-  /* ---------- Hero ---------- */
-  .hero{
-    background:
-      radial-gradient(900px 420px at 50% -140px, #23407e 0%, transparent 70%),
-      var(--navy);
-    color:#fff;
-    padding:36px 0 44px;
-    text-align:center;
-  }
-  .brand{
-    font-size:12px;
-    letter-spacing:3px;
-    text-transform:uppercase;
-    opacity:.8;
-    margin:0 0 26px;
-  }
-  .hero h1{color:#fff}
-  .hero .lead{color:#dfe6fb;margin-bottom:26px}
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:var(--navy);
+  border-bottom:1px solid var(--line-dark);
+}
+.topbar-in{
+  max-width:var(--wrap);
+  margin:0 auto;
+  padding:0 var(--pad);
+  height:54px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.wordmark{
+  font-family:var(--serif);
+  font-weight:700;
+  font-size:17px;
+  color:#fff;
+  text-decoration:none;
+  letter-spacing:.2px;
+  white-space:nowrap;
+}
+.wordmark em{color:var(--gold);font-style:italic;font-weight:400}
 
-  .video{
-    position:relative;
-    background:#05080f;
-    border:1px solid rgba(255,255,255,.14);
-    border-radius:var(--radius);
-    aspect-ratio:16/9;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:12px;
-    margin:0 0 26px;
-    color:#c9d2ea;
-    font-size:14px;
-  }
-  .play{
-    width:66px;height:66px;border-radius:50%;
-    background:var(--gold);
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:0 0 0 10px rgba(245,183,49,.15);
-  }
-  .play::after{
-    content:"";
-    display:block;
-    margin-left:5px;
-    border-left:20px solid #2a1c00;
-    border-top:13px solid transparent;
-    border-bottom:13px solid transparent;
-  }
+.burger{
+  width:40px;height:40px;
+  margin-right:-8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  background:none;border:0;cursor:pointer;
+}
+.burger span{display:block;width:20px;height:2px;background:#fff;border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 
-  .trust{
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    align-items:center;
-    gap:14px 26px;
-    margin-top:30px;
-    padding-top:24px;
-    border-top:1px solid rgba(255,255,255,.13);
-  }
-  .trust span{
-    font-weight:700;
-    font-size:14px;
-    letter-spacing:1px;
-    color:#e8edfb;
-    opacity:.85;
-  }
-  .trust .serif{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.menu{background:var(--navy-deep);border-bottom:1px solid var(--line-dark)}
+.menu-in{max-width:var(--wrap);margin:0 auto;padding:6px var(--pad) 18px}
+.menu a{
+  display:block;
+  padding:12px 0;
+  color:#dbe0f0;
+  text-decoration:none;
+  font-size:16px;
+  border-bottom:1px solid var(--line-dark);
+}
+.menu a:hover{color:var(--gold)}
+.menu a.menu-join{
+  margin-top:14px;
+  border:0;
+  color:var(--navy);
+  font-weight:800;
+  text-align:center;
+  background:linear-gradient(180deg,var(--gold-lt),var(--gold-dk));
+  border-radius:10px;
+  padding:14px;
+}
 
-  /* ---------- Lists ---------- */
-  .ticks{list-style:none;margin:0 0 22px;padding:0}
-  .ticks li{
-    position:relative;
-    padding:16px 18px 16px 52px;
-    margin-bottom:12px;
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:12px;
-    box-shadow:0 2px 8px rgba(20,28,56,.05);
-  }
-  .ticks li::before{
-    content:"";
-    position:absolute;
-    left:18px;top:20px;
-    width:18px;height:18px;
-    border-radius:50%;
-    background:var(--gold);
-  }
-  .ticks li::after{
-    content:"";
-    position:absolute;
-    left:24px;top:26px;
-    width:5px;height:9px;
-    border-right:2.5px solid #2a1c00;
-    border-bottom:2.5px solid #2a1c00;
-    transform:rotate(40deg);
-  }
+/* ============================================================
+   1. Hero
+   ============================================================ */
+.hero{
+  background:
+    radial-gradient(700px 300px at 50% 0%, #2a3255 0%, transparent 72%),
+    var(--navy);
+  color:#fff;
+  text-align:center;
+  padding:38px 0 46px;
+}
+.hero h1{color:#fff;margin-bottom:16px}
+.hero-sub{
+  font-size:15px;
+  color:#a9b2ce;
+  margin:0 0 26px;
+  line-height:1.7;
+}
 
-  .mark{
-    background:linear-gradient(180deg,transparent 58%,rgba(245,183,49,.55) 58%);
-    font-weight:700;
-  }
+/* the video is left empty on purpose — a plain black box */
+.video{
+  position:relative;
+  aspect-ratio:16/9;
+  background:#0d0d0d;
+  border-radius:14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  margin:0 0 6px;
+  overflow:hidden;
+}
+.play{
+  width:66px;height:66px;border-radius:50%;
+  background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 12px rgba(196,174,89,.13);
+}
+.play::after{
+  content:"";
+  display:block;
+  margin-left:5px;
+  border-left:19px solid var(--navy);
+  border-top:12px solid transparent;
+  border-bottom:12px solid transparent;
+}
+.video-cap{color:#e7d9a8;font-size:14px;letter-spacing:.3px}
 
-  /* ---------- About ---------- */
-  .avatar{
-    width:130px;height:130px;
-    border-radius:50%;
-    margin:0 auto 22px;
-    background:linear-gradient(160deg,#f7d07a,#c98b1c);
-    border:4px solid rgba(255,255,255,.25);
-    display:flex;align-items:center;justify-content:center;
-    font-size:44px;font-weight:800;color:#3a2800;
-  }
-  .stats{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:12px;
-    margin:26px 0;
-  }
-  .stat{
-    background:rgba(255,255,255,.08);
-    border:1px solid rgba(255,255,255,.16);
-    border-radius:12px;
-    padding:18px 12px;
-    text-align:center;
-  }
-  .stat b{display:block;font-size:26px;color:var(--gold)}
-  .stat small{font-size:12px;letter-spacing:.6px;opacity:.85;text-transform:uppercase}
+.hero .btn{margin-top:30px}
 
-  .badges{
-    display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;
-    margin:26px 0 4px;
-  }
-  .badges span{font-weight:700;font-size:14px;letter-spacing:1px;opacity:.85}
+.trust{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:8px 16px;
+  margin-top:32px;
+  padding-top:24px;
+  border-top:1px solid var(--line-dark);
+}
+.trust .logo{
+  font-family:var(--serif);
+  font-size:15px;
+  font-weight:700;
+  color:#dfe4f2;
+}
+.trust .logo.serif-i{font-style:italic;font-weight:400}
+.trust .tiny{font-size:10.5px;color:#8f98b4;letter-spacing:.3px}
+.trust .tiny.wide{flex-basis:100%;text-align:center;margin-top:2px}
 
-  /* ---------- Cards ---------- */
-  .cards{display:grid;gap:20px}
-  .card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:26px 22px;
-    box-shadow:0 6px 18px rgba(20,28,56,.07);
-    text-align:center;
-  }
-  .card .avatar{width:96px;height:96px;font-size:32px;margin-bottom:16px;border-color:var(--line)}
-  .card h3{margin-bottom:10px;font-size:22px}
-  .card .quote{color:var(--muted);font-style:italic;margin-bottom:18px}
+/* ============================================================
+   2. Sound Familiar?
+   ============================================================ */
+.pains{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+.pains li{
+  position:relative;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-left:3px solid var(--gold);
+  border-radius:12px;
+  padding:18px 20px 18px 46px;
+  color:#3f3f3f;
+  font-size:16.5px;
+  box-shadow:0 2px 10px rgba(31,38,64,.045);
+}
+.pains li::before{
+  content:"—";
+  position:absolute;
+  left:20px;
+  top:18px;
+  color:var(--gold);
+  font-weight:700;
+}
+.closing-line{text-align:center;font-size:17.5px;margin:28px 0 0}
 
-  .results{list-style:none;margin:0;padding:0;text-align:left}
-  .results li{
-    position:relative;
-    padding:10px 0 10px 26px;
-    border-top:1px dashed var(--line);
-    font-weight:600;
-  }
-  .results li:first-child{border-top:0}
-  .results li::before{
-    content:"";
-    position:absolute;left:6px;top:19px;
-    width:8px;height:8px;border-radius:50%;
-    background:var(--gold);
-  }
+/* ============================================================
+   3. About
+   ============================================================ */
+.portrait{
+  width:min(250px,58vw);
+  aspect-ratio:1/1;
+  margin:0 auto 26px;
+  border-radius:16px;
+  border:1px solid rgba(196,174,89,.55);
+  object-fit:cover;
+  object-position:50% 30%;
+  background:var(--navy-soft);
+}
+.about-lead{font-size:18px;max-width:620px;margin-left:auto;margin-right:auto}
+.about-lead strong{color:#fff}
 
-  /* ---------- Fail blocks ---------- */
-  .fail{
-    display:grid;gap:18px;
-    margin-top:8px;
-  }
-  .fail .block{
-    background:rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.14);
-    border-radius:var(--radius);
-    padding:22px 20px;
-  }
-  .fail .block h3{display:flex;align-items:center;gap:12px;color:#fff}
-  .fail .block h3::before{
-    content:"!";
-    flex:0 0 auto;
-    width:28px;height:28px;border-radius:8px;
-    background:var(--gold);color:#2a1c00;
-    font-weight:900;font-size:18px;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .fail .block p{color:#d7def5;margin:0}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin:30px auto 0;
+  max-width:640px;
+}
+.stat{
+  background:var(--navy-soft);
+  border:1px solid var(--line-dark);
+  border-radius:12px;
+  padding:18px 10px;
+  text-align:center;
+}
+.stat b{
+  display:block;
+  font-family:var(--serif);
+  font-size:27px;
+  color:var(--gold);
+  line-height:1.1;
+}
+.stat small{
+  display:block;
+  margin-top:6px;
+  font-size:10.5px;
+  letter-spacing:.9px;
+  text-transform:uppercase;
+  color:#9aa3bf;
+}
 
-  /* ---------- Weeks ---------- */
-  .weeks{display:grid;gap:18px;margin-top:8px}
-  .week{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-left:5px solid var(--gold);
-    border-radius:14px;
-    padding:22px 20px;
-    box-shadow:0 4px 14px rgba(20,28,56,.06);
-  }
-  .week .tag{
-    display:inline-block;
-    font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
-    color:#8a6100;
-    background:rgba(245,183,49,.22);
-    border-radius:999px;
-    padding:4px 12px;
-    margin-bottom:10px;
-  }
-  .week h3{margin-bottom:8px}
-  .week p{margin:0 0 10px;color:#3b4360}
-  .value{
-    display:inline-block;
-    font-size:13px;font-weight:800;
-    color:#0f6b3f;
-    background:rgba(15,107,63,.1);
-    border-radius:999px;
-    padding:4px 12px;
-  }
+.badges{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:8px 22px;
+  margin:30px 0 0;
+}
+.badges span{font-family:var(--serif);font-size:15px;font-weight:700;color:#dfe4f2}
+.badges span.serif-i{font-style:italic;font-weight:400}
 
-  /* ---------- Bonuses ---------- */
-  .bonuses{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:14px}
-  .bonuses li{
-    background:rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.14);
-    border-radius:12px;
-    padding:18px 18px 16px;
-  }
-  .bonuses b{display:block;font-size:17px;color:var(--gold);margin-bottom:4px}
-  .bonuses p{margin:0 0 10px;color:#d7def5;font-size:15px}
-  .total{
-    text-align:center;
-    font-size:15px;
-    letter-spacing:1px;
-    text-transform:uppercase;
-    opacity:.9;
-    margin-bottom:24px;
-  }
-  .total b{display:block;font-size:30px;color:var(--gold);letter-spacing:0;margin-top:6px}
+/* ============================================================
+   4. Case studies
+   ============================================================ */
+.cards{display:grid;gap:22px;margin-top:28px}
+.card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:30px 22px 26px;
+  text-align:center;
+  box-shadow:0 6px 22px rgba(31,38,64,.06);
+}
+.pfp{
+  width:74px;height:74px;
+  margin:0 auto 16px;
+  border-radius:50%;
+  background:#e9e6dd;
+  border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  color:#a8a49a;
+}
+.pfp svg{width:40px;height:40px;fill:currentColor}
+.card h3{font-size:23px;margin-bottom:8px}
+.card .quote{
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:15px;
+  color:#6d6a62;
+  margin:0 0 20px;
+  line-height:1.6;
+}
+.results{list-style:none;margin:0;padding:0;text-align:left}
+.results li{
+  position:relative;
+  padding:11px 0 11px 26px;
+  border-top:1px solid var(--line);
+  font-size:15.5px;
+  color:#4a4a4a;
+}
+.results li:first-child{border-top:0}
+.results li::before{
+  content:"✓";
+  position:absolute;left:0;top:11px;
+  color:#a08b3c;
+  font-weight:700;
+}
+.results li b{color:var(--ink);font-weight:700}
+.results li.all{
+  text-align:center;
+  border-top:0;
+  font-family:var(--serif);
+  font-style:italic;
+  color:var(--gold-dk);
+  padding-left:0;
+}
+.results li.all::before{content:none}
 
-  /* ---------- Price ---------- */
-  .pricebox{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:26px 22px;
-    text-align:center;
-    box-shadow:0 6px 18px rgba(20,28,56,.07);
-    margin:26px 0;
-  }
-  .old{
-    color:var(--muted);
-    text-decoration:line-through;
-    font-size:22px;
-    margin-right:12px;
-  }
-  .new{
-    font-size:52px;
-    font-weight:900;
-    color:var(--ink);
-    letter-spacing:-1px;
-  }
-  .guarantee{
-    background:rgba(15,107,63,.08);
-    border:1px solid rgba(15,107,63,.3);
-    border-radius:14px;
-    padding:18px 20px;
-    font-weight:600;
-    color:#0f5c37;
-    text-align:center;
-  }
+/* ============================================================
+   5. Why most coaching books fail
+   ============================================================ */
+.fail-title .fail-word{color:var(--red)}
+.fail{display:grid;gap:30px;margin-top:30px}
+.fail .block{position:relative;padding-left:46px}
+.fail .block h3{font-size:20px;margin-bottom:10px}
+.fail .block p{font-size:16.5px;margin:0}
+.fail .block p + p{margin-top:14px;color:#eef1f9;font-weight:700}
+.fail .block::before{
+  content:"✕";
+  position:absolute;
+  left:0;top:2px;
+  width:30px;height:30px;
+  border-radius:50%;
+  background:rgba(166,60,60,.16);
+  border:1px solid rgba(166,60,60,.42);
+  color:#cf8b92;
+  font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+}
+.fail-close{text-align:center;font-size:18px;margin:34px 0 0}
 
-  /* ---------- For / not for ---------- */
-  .twocol{display:grid;gap:20px}
-  .col{
-    border-radius:var(--radius);
-    padding:24px 22px;
-    border:1px solid var(--line);
-    background:var(--card);
-  }
-  .col.yes{border-top:6px solid #1f9d55}
-  .col.no{border-top:6px solid #c0392b}
-  .col h3{margin-bottom:16px}
-  .plain{list-style:none;margin:0;padding:0}
-  .plain li{position:relative;padding:9px 0 9px 24px;border-top:1px dashed var(--line)}
-  .plain li:first-child{border-top:0}
-  .col.yes .plain li::before{content:"✓";position:absolute;left:0;color:#1f9d55;font-weight:900}
-  .col.no .plain li::before{content:"✕";position:absolute;left:0;color:#c0392b;font-weight:900}
+/* ============================================================
+   6. Week by week
+   ============================================================ */
+.weeks{display:grid;gap:22px;margin-top:28px}
+.week{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:0 6px 22px rgba(31,38,64,.06);
+}
+.week-art{
+  background:#222a4a;
+  height:150px;
+  display:flex;align-items:center;justify-content:center;
+}
+.week-art svg{height:104px;width:auto}
+.week-body{padding:24px 22px 26px}
+.week .tag{
+  display:block;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:1.6px;
+  text-transform:uppercase;
+  color:var(--gold-dk);
+  margin-bottom:8px;
+}
+.week h3{font-family:var(--sans);font-size:19px;margin-bottom:8px}
+.week p{font-size:16px;margin:0 0 14px}
+.week .value{font-family:var(--serif);font-weight:700;color:var(--gold-dk);font-size:16px}
 
-  /* ---------- FAQ ---------- */
-  .faq{display:grid;gap:12px;margin-top:8px}
-  details{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:16px 18px;
-  }
-  summary{
-    cursor:pointer;
-    font-weight:700;
-    font-size:16px;
-    list-style:none;
-    display:flex;
-    justify-content:space-between;
-    gap:14px;
-    align-items:flex-start;
-  }
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";color:var(--gold-2);font-size:22px;line-height:1;font-weight:900}
-  details[open] summary::after{content:"–"}
-  details p{margin:12px 0 0;color:#3b4360}
+/* ============================================================
+   7. Bonuses
+   ============================================================ */
+.bonuses{list-style:none;margin:30px 0 0;padding:0}
+.bonuses li{
+  display:grid;
+  grid-template-columns:52px 1fr;
+  gap:16px;
+  padding:22px 0;
+  border-top:1px solid var(--line-dark);
+}
+.bonuses li:first-child{border-top:0;padding-top:6px}
+.bonus-icon{
+  width:52px;height:52px;
+  border-radius:13px;
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--line-dark);
+  display:flex;align-items:center;justify-content:center;
+}
+.bonus-icon svg{width:24px;height:24px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bonuses b{display:block;font-family:var(--sans);font-size:17.5px;color:#fff;font-weight:700;margin-bottom:4px}
+.bonuses p{font-size:15.5px;margin:0 0 8px;color:#b6bed6}
+.bonuses .value{font-family:var(--serif);font-weight:700;color:var(--gold);font-size:16.5px}
 
-  /* ---------- Closing ---------- */
-  .closing p{font-size:clamp(16px,3.8vw,20px);color:#e2e8fa}
-  .closing .big{font-size:clamp(20px,5vw,28px);font-weight:800;color:#fff}
-  .signoff{font-style:italic;opacity:.85;margin-top:22px;font-size:15px}
+.total{
+  margin:34px 0 0;
+  padding:24px 20px;
+  text-align:center;
+  border:1px solid rgba(196,174,89,.4);
+  border-radius:var(--radius);
+  background:rgba(196,174,89,.07);
+}
+.total span{display:block;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:#a9b2ce}
+.total b{display:block;font-family:var(--serif);font-size:36px;color:var(--gold);margin-top:6px;line-height:1.1}
 
-  footer{
-    background:var(--navy-3);
-    color:#9aa6c7;
-    text-align:center;
-    font-size:13px;
-    padding:30px 20px 40px;
-  }
+/* ============================================================
+   8. Price
+   ============================================================ */
+.pricebox{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:32px 22px;
+  text-align:center;
+  box-shadow:0 6px 22px rgba(31,38,64,.06);
+  margin:30px 0 26px;
+}
+.pricebox .old{
+  display:block;
+  font-family:var(--serif);
+  font-size:24px;
+  color:#a9a9a4;
+  text-decoration:line-through;
+}
+.pricebox .new{
+  display:block;
+  font-family:var(--serif);
+  font-size:62px;
+  font-weight:700;
+  color:var(--ink);
+  line-height:1.05;
+  margin-top:4px;
+}
+.pricebox .per{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:#a9a9a4;margin-top:8px}
+.guarantee{
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  background:rgba(196,174,89,.1);
+  border:1px solid rgba(196,174,89,.4);
+  border-radius:var(--radius);
+  padding:20px;
+  color:#5c5326;
+  font-size:16px;
+  margin-bottom:8px;
+}
+.guarantee .seal{
+  flex:0 0 auto;
+  width:38px;height:38px;border-radius:50%;
+  background:var(--gold);
+  color:var(--navy);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:16px;
+}
+.guarantee b{color:#3f3a1b}
 
-  /* ---------- Bigger screens ---------- */
-  @media (min-width:720px){
-    section{padding:76px 0}
-    .stats{grid-template-columns:repeat(4,1fr)}
-    .cards{grid-template-columns:repeat(3,1fr)}
-    .twocol{grid-template-columns:1fr 1fr}
-    .fail{grid-template-columns:repeat(3,1fr)}
-    .weeks{grid-template-columns:repeat(2,1fr)}
-    .btn{font-size:18px;padding:20px 44px}
-  }
+/* ============================================================
+   9. For you / not for you
+   ============================================================ */
+.twocol{display:grid;gap:22px;margin-top:28px}
+.col{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:26px 22px;
+  box-shadow:0 6px 22px rgba(31,38,64,.05);
+}
+.col h3{font-size:20px;margin-bottom:16px}
+.col.yes{border-top:4px solid #4f7a52}
+.col.no{border-top:4px solid var(--red)}
+.plain{list-style:none;margin:0;padding:0}
+.plain li{
+  position:relative;
+  padding:11px 0 11px 28px;
+  border-top:1px solid var(--line);
+  font-size:16px;
+  color:#4a4a4a;
+}
+.plain li:first-child{border-top:0}
+.plain li::before{position:absolute;left:0;top:11px;font-weight:700}
+.col.yes .plain li::before{content:"✓";color:#4f7a52}
+.col.no .plain li::before{content:"✕";color:var(--red)}
+
+/* ============================================================
+   10. FAQ
+   ============================================================ */
+.faq{margin-top:28px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:18px;
+  padding:20px 0;
+  font-family:var(--serif);
+  font-size:17.5px;
+  font-weight:700;
+  color:var(--ink);
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--gold-dk);font-size:24px;line-height:1;font-weight:400}
+.faq details[open] summary::after{content:"–"}
+.faq summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.faq p{margin:0 0 22px;font-size:16.5px}
+
+/* ============================================================
+   11. Closing
+   ============================================================ */
+.closing{text-align:center;padding:64px 0 68px}
+.closing .big{
+  font-family:var(--serif);
+  font-size:clamp(22px,5.4vw,30px);
+  font-weight:700;
+  color:#fff;
+  line-height:1.3;
+  margin-bottom:18px;
+}
+.closing .years{font-size:18px;color:var(--gold);margin-bottom:22px}
+.closing p{font-size:17.5px;max-width:620px;margin-left:auto;margin-right:auto}
+.signoff{
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:15.5px;
+  color:#9aa3bf;
+  margin-top:26px;
+}
+
+footer{
+  background:var(--navy-deep);
+  color:#7c86a6;
+  text-align:center;
+  font-size:13px;
+  padding:30px var(--pad) 40px;
+  border-top:1px solid var(--line-dark);
+}
+footer p{margin:0 0 6px}
+footer .fine{font-size:12px;color:#616b89}
+
+/* ---------- Bigger screens ---------- */
+@media (min-width:760px){
+  section{padding:78px 0}
+  .hero{padding:54px 0 62px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .twocol{grid-template-columns:1fr 1fr}
+  .fail{grid-template-columns:repeat(3,1fr);gap:34px}
+  .weeks{grid-template-columns:repeat(2,1fr)}
+  .week-art{height:180px}
+  .week-art svg{height:126px}
+  .pricebox .new{font-size:72px}
+  .card{padding:34px 26px 30px}
+  .menu-in{display:flex;align-items:center;gap:26px;padding:14px var(--pad)}
+  .menu a{border:0;padding:6px 0;font-size:15px}
+  .menu a.menu-join{margin-top:0;padding:12px 20px;font-size:14px;letter-spacing:.6px}
+}
+@media (min-width:1000px){
+  .bonuses{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;align-items:start}
+  .bonuses li:nth-child(2){border-top:0;padding-top:6px}
+}
 </style>
 </head>
 <body>
 
-<!-- ============ 1. HERO ============ -->
-<header class="hero">
-  <div class="wrap">
-    <p class="brand">Breakthrough Author Live</p>
-    <h1>Write Your Bestselling Book in 4 Weeks, and Use Your Book to Land $10K–$50K Coaching Clients</h1>
-    <p class="lead">The 4-Week Challenge for Coaches &nbsp;|&nbsp; 500+ Coaches Have Done This &nbsp;|&nbsp; 108 Bestsellers and Counting</p>
+<!-- ============================================================
+     CHECKOUT LINK — the one place to change it.
+     Put your real checkout web address in the JavaScript at the
+     bottom of this file (var CHECKOUT_URL). Leave it empty and
+     every button scrolls down to the price section instead.
+     ============================================================ -->
 
-    <div class="video">
-      <div class="play" aria-hidden="true"></div>
-      <span>Watch the 15-minute video (plays muted, with captions)</span>
-    </div>
-
-    <div class="cta">
-      <a class="btn btn-block" href="#join">Join the Challenge – $47</a>
-    </div>
-
-    <div class="trust">
-      <span class="serif">Forbes</span>
-      <span>Inc.</span>
-      <span>Entrepreneur</span>
-      <span>Hundreds of Trustpilot Reviews</span>
-      <span>108 Bestsellers Published</span>
-    </div>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="wordmark" href="#top">Breakthrough Author <em>Live</em></a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
   </div>
+  <nav class="menu" id="menu" hidden>
+    <div class="menu-in">
+      <a href="#results">Results</a>
+      <a href="#challenge">The Challenge</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="menu-join" href="#join" data-cta>Join the Challenge — $47</a>
+    </div>
+  </nav>
 </header>
 
-<!-- ============ 2. SOUND FAMILIAR ============ -->
-<section class="bg-cream">
+<main id="main">
+
+<!-- ============ 1. HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <h1>Write Your Bestselling Book in 4 Weeks — <span class="gold">and Use Your Book to Land $10K–$50K Coaching Clients</span></h1>
+    <p class="hero-sub">The 4-Week Challenge for Coaches &nbsp;·&nbsp; 500+ Coaches Have Done This &nbsp;·&nbsp; 108 Bestsellers and Counting</p>
+
+    <!-- The video box is empty on purpose. It stays black until you add a video. -->
+    <div class="video" role="img" aria-label="Video coming soon">
+      <span class="play" aria-hidden="true"></span>
+      <span class="video-cap">Watch the Free Training</span>
+    </div>
+
+    <a class="btn" href="#join" data-cta>Join the Challenge — $47</a>
+
+    <div class="trust">
+      <span class="logo">Forbes</span>
+      <span class="logo">Inc</span>
+      <span class="logo">Entrepreneur</span>
+      <span class="tiny">Hundreds of Trustpilot Reviews</span>
+      <span class="tiny wide">108 Bestsellers Published</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. SOUND FAMILIAR? ============ -->
+<section class="sec-cream" id="familiar">
   <div class="wrap">
     <h2 class="center">Sound Familiar?</h2>
-    <ul class="ticks">
+    <ul class="pains">
       <li>I've been thinking about writing my book for years but I can never find the time</li>
       <li>Other coaches in my space have books, and they're getting the clients I should be getting</li>
       <li>I'm not a writer, but I know my life experience belongs in a book</li>
@@ -463,21 +704,21 @@
       <li>I'm worried I'll write it and nobody will read it</li>
       <li>I just don't know where to start</li>
     </ul>
-    <p class="center">If any of this sounds like you, <span class="mark">you're in the right place</span>.</p>
-    <div class="cta center">
-      <a class="btn btn-block" href="#join">Join the Challenge – $47</a>
-    </div>
+    <p class="closing-line">If any of this sounds like you — <strong>you're in the right place.</strong></p>
+    <a class="btn" href="#join" data-cta>Join the Challenge — $47</a>
+    <p class="under">Regular price $950 · Use code at checkout</p>
   </div>
 </section>
 
 <!-- ============ 3. ABOUT ============ -->
-<section class="bg-navy">
-  <div class="wrap center">
-    <div class="avatar" aria-hidden="true">SB</div>
-    <h2>Meet Sai Blackburn</h2>
-    <p class="lead">My name is Sai Blackburn. I'm the founder of Coach Foundation.</p>
-    <p class="lead">Over the last decade, we've published 108 books for coaches. Every single one became a bestseller.</p>
-    <p class="lead">This is a family business. I built this system for my mother's first book, and it changed her life. Since then, we've helped over 500 coaches get their books out into the world.</p>
+<section class="sec-navy center" id="about">
+  <div class="wrap">
+    <!-- Replace this file with a new photo any time. Keep the same file name. -->
+    <img class="portrait" src="bhaskar-jha.jpg" width="900" height="1200" alt="Bhaskar Jha" loading="lazy" decoding="async">
+    <h2>Meet Bhaskar Jha</h2>
+    <p class="about-lead">My name is <strong>Bhaskar Jha</strong>. I'm the founder of <strong>Coach Foundation</strong>.</p>
+    <p class="about-lead">Over the last decade, we've published <strong>108 books</strong> for coaches. Every single one became a bestseller.</p>
+    <p class="about-lead">This is a family business. I built this system for my mother's first book, and it changed her life. Since then, we've helped over <strong>500 coaches</strong> get their books out into the world.</p>
 
     <div class="stats">
       <div class="stat"><b>108</b><small>Bestsellers Published</small></div>
@@ -487,75 +728,79 @@
     </div>
 
     <div class="badges">
-      <span class="serif">Forbes</span>
-      <span>Inc.</span>
+      <span>Forbes</span>
+      <span>Inc</span>
       <span>Entrepreneur</span>
       <span>Trustpilot</span>
     </div>
 
-    <div class="cta">
-      <a class="btn btn-block" href="#join">Join the Challenge – $47</a>
-    </div>
+    <a class="btn" href="#join" data-cta>Join the Challenge — $47</a>
   </div>
 </section>
 
 <!-- ============ 4. CASE STUDIES ============ -->
-<section class="bg-cream">
+<section class="sec-cream" id="results">
   <div class="wrap">
     <h2 class="center">Real Coaches. Real Results.</h2>
 
     <div class="cards">
       <article class="card">
-        <div class="avatar" aria-hidden="true">M</div>
+        <div class="pfp" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+        </div>
         <h3>Mynoo</h3>
-        <p class="quote">Mynoo wasn't a coach before her book. She was in her sixties with decades of wisdom but no platform.</p>
+        <p class="quote">"Mynoo wasn't a coach before her book. She was in her sixties with decades of wisdom but no platform."</p>
         <ul class="results">
-          <li>$500K coaching business in year one</li>
-          <li>United Nations speaker, 4 times</li>
-          <li>Retreat prices went from $5K to $25K</li>
+          <li><b>$500K</b> coaching business in year one</li>
+          <li>United Nations speaker — 4 times</li>
+          <li>Retreat prices: <b>$5K</b> to <b>$25K</b></li>
           <li>3 invitations to Davos this year alone</li>
-          <li>"All from one book."</li>
+          <li class="all">"All from one book."</li>
         </ul>
       </article>
 
       <article class="card">
-        <div class="avatar" aria-hidden="true">A</div>
+        <div class="pfp" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+        </div>
         <h3>Aila</h3>
-        <p class="quote">Aila wanted to bring coaching to Albania, a country where it barely existed.</p>
+        <p class="quote">"Aila wanted to bring coaching to Albania — a country where it barely existed."</p>
         <ul class="results">
-          <li>4 corporate contracts at $50K each</li>
-          <li>$200K in one month</li>
-          <li>Voted second highest rated executive coach in Eastern Europe</li>
+          <li>4 corporate contracts at <b>$50K</b> each</li>
+          <li><b>$200K</b> in one month</li>
+          <li>Second highest rated executive coach in Eastern Europe</li>
         </ul>
       </article>
 
       <article class="card">
-        <div class="avatar" aria-hidden="true">K</div>
+        <div class="pfp" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+        </div>
         <h3>Kaley</h3>
-        <p class="quote">Kaley is a health and wellness coach focused on helping people live symptom-free.</p>
+        <p class="quote">"Kaley is a health and wellness coach focused on helping people live symptom-free."</p>
         <ul class="results">
-          <li>Named one of top 10 inspiring women making waves in the world</li>
+          <li>Top 10 inspiring women in the world</li>
           <li>Alongside Michelle Obama</li>
-          <li>Featured in Arianna Huffington's Thrive Global</li>
+          <li>Featured in Thrive Global</li>
         </ul>
       </article>
     </div>
 
-    <div class="cta center">
-      <a class="btn btn-block" href="#join">Join the Challenge – $47</a>
-    </div>
+    <a class="btn" href="#join" data-cta>Join the Challenge — $47</a>
+    <p class="under">Regular price $950 · Use code at checkout</p>
   </div>
 </section>
 
-<!-- ============ 5. WHY MOST BOOKS FAIL ============ -->
-<section class="bg-navy-2">
+<!-- ============ 5. WHY MOST COACHING BOOKS FAIL ============ -->
+<section class="sec-navy" id="why">
   <div class="wrap">
-    <h2 class="center">Why Most Coaching Books Fail</h2>
+    <h2 class="center fail-title">Why Most Coaching Books <span class="fail-word">Fail</span></h2>
 
     <div class="fail">
       <div class="block">
         <h3>The book doesn't lead anywhere</h3>
-        <p>Most coaches dump everything they know onto pages. No structure. No path. The reader finishes and thinks "that was nice", and moves on. No call. No client. No money. Your book needs to be built so the reader's last thought is "I need to work with this person."</p>
+        <p>Most coaches dump everything they know onto pages. No structure. No path. The reader finishes and thinks "that was nice" — and moves on. No call. No client. No money.</p>
+        <p>Your book needs to be built so the reader's last thought is "I need to work with this person."</p>
       </div>
 
       <div class="block">
@@ -565,112 +810,178 @@
 
       <div class="block">
         <h3>Author vs BESTSELLING Author</h3>
-        <p>You can get a book on Amazon. But "an author" means nothing: there are over a million of them. A BESTSELLING author? That changes everything. That's what got Mynoo to the United Nations. That's what turned Aila from unknown to $200K in contracts.</p>
+        <p>You can get a book on Amazon. But "an author" means nothing — there are over a million of them. A BESTSELLING author? That changes everything. That's what got Mynoo to the United Nations. That's what turned Aila from unknown to $200K in contracts.</p>
       </div>
     </div>
 
-    <p class="center lead" style="margin-top:28px">We help you get all three right. In four weeks.</p>
-    <div class="cta center">
-      <a class="btn btn-block" href="#join">Join the Challenge – $47</a>
-    </div>
+    <p class="fail-close">We help you get all three right. <span class="gold">In four weeks.</span></p>
+    <a class="btn" href="#join" data-cta>Join the Challenge — $47</a>
+    <p class="under">Regular price $950 · Use code at checkout</p>
   </div>
 </section>
 
 <!-- ============ 6. WEEK BY WEEK ============ -->
-<section class="bg-cream">
+<section class="sec-cream" id="challenge">
   <div class="wrap">
     <h2 class="center">Here's Exactly What Happens Inside the 4-Week Challenge</h2>
 
     <div class="weeks">
-      <div class="week">
-        <span class="tag">Week 1</span>
-        <h3>Your Bestseller Book Idea</h3>
-        <p>We validate it, shape it, and our editing team (people who only work with coaching books) make sure it's built to bring you clients.</p>
-        <span class="value">Value: $495</span>
-      </div>
+      <article class="week">
+        <div class="week-art" aria-hidden="true">
+          <svg viewBox="0 0 140 120">
+            <rect x="40" y="8" width="60" height="104" rx="4" fill="#efe9d6"/>
+            <rect x="40" y="8" width="9" height="104" fill="#c4ae59"/>
+            <circle cx="74" cy="36" r="11" fill="none" stroke="#c4ae59" stroke-width="2.4"/>
+            <path d="M74 42v6" stroke="#c4ae59" stroke-width="2.4"/>
+            <rect x="60" y="62" width="28" height="3" rx="1.5" fill="#1f2640" opacity=".75"/>
+            <rect x="55" y="72" width="33" height="3" rx="1.5" fill="#1f2640" opacity=".75"/>
+            <rect x="60" y="82" width="28" height="3" rx="1.5" fill="#1f2640" opacity=".75"/>
+          </svg>
+        </div>
+        <div class="week-body">
+          <span class="tag">Week One</span>
+          <h3>Your Bestseller Book Idea</h3>
+          <p>We validate it, shape it, and our editing team — people who only work with coaching books — make sure it's built to bring you clients.</p>
+          <span class="value">Value: $495</span>
+        </div>
+      </article>
 
-      <div class="week">
-        <span class="tag">Week 2</span>
-        <h3>Your Chapter-by-Chapter Outline</h3>
-        <p>Every chapter set up so the reader goes on a journey, and by the last page, their next move is to work with you.</p>
-        <span class="value">Value: $400</span>
-      </div>
+      <article class="week">
+        <div class="week-art" aria-hidden="true">
+          <svg viewBox="0 0 140 120">
+            <rect x="44" y="6" width="56" height="108" rx="5" fill="#fdfcf6"/>
+            <rect x="56" y="20" width="32" height="4" rx="2" fill="#b9bcc7"/>
+            <rect x="56" y="33" width="32" height="4" rx="2" fill="#d3d5dd"/>
+            <rect x="56" y="46" width="32" height="4" rx="2" fill="#d3d5dd"/>
+            <rect x="56" y="59" width="24" height="4" rx="2" fill="#d3d5dd"/>
+            <rect x="56" y="72" width="32" height="4" rx="2" fill="#d3d5dd"/>
+            <rect x="56" y="85" width="20" height="4" rx="2" fill="#d3d5dd"/>
+          </svg>
+        </div>
+        <div class="week-body">
+          <span class="tag">Week Two</span>
+          <h3>Your Chapter-by-Chapter Outline</h3>
+          <p>Every chapter set up so the reader goes on a journey — and by the last page, their next move is to work with you.</p>
+          <span class="value">Value: $400</span>
+        </div>
+      </article>
 
-      <div class="week">
-        <span class="tag">Week 3</span>
-        <h3>Start Writing</h3>
-        <p>Live coaching plus our editors clean up at least your first chapter. Your words. Your voice. Polished to the point where it's ready to print.</p>
-        <span class="value">Value: $495</span>
-      </div>
+      <article class="week">
+        <div class="week-art" aria-hidden="true">
+          <svg viewBox="0 0 140 120">
+            <rect x="26" y="24" width="88" height="60" rx="6" fill="#2c3355"/>
+            <rect x="46" y="44" width="22" height="16" rx="3" fill="#c4ae59"/>
+            <path d="M68 48l12-7v18l-12-7z" fill="#c4ae59"/>
+            <rect x="56" y="70" width="28" height="3" rx="1.5" fill="#e7d9a8"/>
+            <rect x="14" y="88" width="112" height="8" rx="4" fill="#c9ccd4"/>
+          </svg>
+        </div>
+        <div class="week-body">
+          <span class="tag">Week Three</span>
+          <h3>Start Writing</h3>
+          <p>Live coaching plus our editors clean up at least your first chapter. Your words. Your voice. Polished to the point where it's ready to print.</p>
+          <span class="value">Value: $495</span>
+        </div>
+      </article>
 
-      <div class="week">
-        <span class="tag">Week 4</span>
-        <h3>Your Bestseller Launch Plan</h3>
-        <p>How to get people with audiences to spread the word. The five-day launch window. Which group to put your book in on Amazon. The full step-by-step to hit number one.</p>
-        <span class="value">Value: $495</span>
-      </div>
+      <article class="week">
+        <div class="week-art" aria-hidden="true">
+          <svg viewBox="0 0 140 120">
+            <path d="M70 12c11 0 20 9 20 20 0 12-9 18-9 30H59c0-12-9-18-9-30 0-11 9-20 20-20z" fill="#c4ae59"/>
+            <rect x="59" y="66" width="22" height="7" rx="3.5" fill="#a8923f"/>
+            <path d="M70 82v18" stroke="#c4ae59" stroke-width="3" stroke-linecap="round"/>
+            <path d="M62 100h16" stroke="#c4ae59" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="70" cy="32" r="6" fill="#1f2640" opacity=".35"/>
+          </svg>
+        </div>
+        <div class="week-body">
+          <span class="tag">Week Four</span>
+          <h3>Your Bestseller Launch Plan</h3>
+          <p>How to get people with audiences to spread the word. The five-day launch window. The full step-by-step to hit number one.</p>
+          <span class="value">Value: $495</span>
+        </div>
+      </article>
     </div>
 
-    <div class="cta center">
-      <a class="btn btn-block" href="#join">Join the Challenge – $47</a>
-    </div>
+    <a class="btn" href="#join" data-cta>Join the Challenge — $47</a>
+    <p class="under">Regular price $950 · Use code at checkout</p>
   </div>
 </section>
 
 <!-- ============ 7. BONUSES ============ -->
-<section class="bg-navy">
+<section class="sec-navy" id="bonuses">
   <div class="wrap">
-    <h2 class="center">You Also Get All of This</h2>
+    <h2 class="center">You Also Get <span class="gold">All of This</span></h2>
 
     <ul class="bonuses">
       <li>
-        <b>Expert-Level Editing</b>
-        <p>Hands-on editing from our team throughout the challenge. Editors who only work on coaching books.</p>
-        <span class="value">Value: $2,000</span>
+        <span class="bonus-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1-5 10-10 4 4-10 10z"/><path d="M14 5l2-2 4 4-2 2"/></svg></span>
+        <div>
+          <b>Expert-Level Editing</b>
+          <p>Hands-on editing from our team throughout the challenge. Editors who only work on coaching books.</p>
+          <span class="value">$2,000</span>
+        </div>
       </li>
       <li>
-        <b>Breakthrough Author Mastermind</b>
-        <p>Ongoing support group with me and other coaches. We don't shut the door after 4 weeks. Questions six months from now? We're still there.</p>
-        <span class="value">Value: $5,000</span>
+        <span class="bonus-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 15.5c2.6.3 5 1.6 5 4.5"/></svg></span>
+        <div>
+          <b>Breakthrough Author Mastermind</b>
+          <p>Ongoing support group with me and other coaches. We don't shut the door after 4 weeks. Questions six months from now? We're still there.</p>
+          <span class="value">$5,000</span>
+        </div>
       </li>
       <li>
-        <b>Bestseller Group Database</b>
-        <p>Which groups on Amazon work for your coaching niche and what it takes to hit number one in each. Data from 100+ launches.</p>
-        <span class="value">Value: $4,000</span>
+        <span class="bonus-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
+        <div>
+          <b>Bestseller Group Database</b>
+          <p>Which groups on Amazon work for your coaching niche and what it takes to hit number one in each. Data from 100+ launches.</p>
+          <span class="value">$4,000</span>
+        </div>
       </li>
       <li>
-        <b>Podcast Paradise Workshop</b>
-        <p>How to get podcast hosts to talk about your book to their listeners. We sold tickets for $1,000. Never released to the public.</p>
-        <span class="value">Value: $1,000</span>
+        <span class="bonus-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg></span>
+        <div>
+          <b>Podcast Paradise Workshop</b>
+          <p>How to get podcast hosts to talk about your book to their listeners. Never released to the public.</p>
+          <span class="value">$1,000</span>
+        </div>
       </li>
       <li>
-        <b>Press on Demand Workshop</b>
-        <p>How to get media to cover your book and your business. Another $1,000 ticket event.</p>
-        <span class="value">Value: $1,000</span>
+        <span class="bonus-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z"/><path d="M7 9h6M7 13h10M7 16h7"/></svg></span>
+        <div>
+          <b>Press on Demand Workshop</b>
+          <p>How to get media to cover your book and your business. Another $1,000 ticket event.</p>
+          <span class="value">$1,000</span>
+        </div>
       </li>
       <li>
-        <b>Real-World Case Studies</b>
-        <p>Step by step, how coaches in multiple niches built real businesses from their books. Retreats. Contracts. High-ticket coaching.</p>
-        <span class="value">Value: $1,000</span>
+        <span class="bonus-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-5 3 3 5-7"/></svg></span>
+        <div>
+          <b>Real-World Case Studies</b>
+          <p>Step by step, how coaches in multiple niches built real businesses from their books. Retreats. Contracts. High-ticket coaching.</p>
+          <span class="value">$1,000</span>
+        </div>
       </li>
       <li>
-        <b>Live Listing on Coach Foundation</b>
-        <p>100,000 visitors a month. We normally charge $200/month. You get it free when your book is done. Because I want the world to find you.</p>
-        <span class="value">Value: $2,000/year</span>
+        <span class="bonus-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 3 2.6 15 0 18-2.6-3-2.6-15 0-18z"/></svg></span>
+        <div>
+          <b>Live Listing on Coach Foundation</b>
+          <p>100,000 visitors a month. We normally charge $200/month. You get it free when your book is done. Because I want the world to find you.</p>
+          <span class="value">$2,000/year</span>
+        </div>
       </li>
     </ul>
 
-    <p class="total">Total value <b>$13,385</b></p>
+    <p class="total"><span>Total Value</span><b>$13,385</b></p>
 
-    <div class="cta center">
-      <a class="btn btn-block" href="#join">Join the Challenge – $47</a>
-    </div>
+    <a class="btn" href="#join" data-cta>Join the Challenge — $47</a>
+    <p class="under">Regular price $950 · Use code at checkout</p>
   </div>
 </section>
 
-<!-- ============ 8. PRICE ============ -->
-<section class="bg-cream" id="join">
-  <div class="wrap">
+<!-- ============ 8. THE PRICE ============ -->
+<section class="sec-cream" id="pricing">
+  <div class="wrap narrow">
     <h2 class="center">Here's Why It's $47</h2>
 
     <p>The regular price for Breakthrough Author Live is <strong>$950</strong>.</p>
@@ -680,27 +991,29 @@
     <p>We've built a whole team around coaching books. Editors. Designers. Launch people. Media teams. All for coaches. And we're always looking for the next great coach with a book that should be out in the world.</p>
     <p>Breakthrough Author Live is how we find those coaches.</p>
     <p>These four weeks let us work together. You get to see what we do. We get to see your idea, how you show up, what you're about. And if after the four weeks it makes sense for us to take your book the rest of the way to bestseller together, great, we'll talk. If not, you walk away with your idea locked in, your outline done, your first chapter edited, and a launch plan you can run with.</p>
-    <p class="center big" style="font-weight:800">Either way, you win.</p>
+    <p class="center"><strong>Either way, you win.</strong></p>
 
     <div class="pricebox">
       <span class="old">$950</span>
       <span class="new">$47</span>
+      <span class="per">One payment · No hidden fees</span>
     </div>
 
-    <p class="guarantee">Go through all 4 weeks. If you don't feel it was worth your time, full refund. No questions. You keep everything.</p>
+    <div class="guarantee">
+      <span class="seal" aria-hidden="true">✓</span>
+      <p style="margin:0">Go through all 4 weeks. If you don't feel it was worth your time, <b>full refund. No questions. You keep everything.</b></p>
+    </div>
 
-    <div class="cta center">
-      <a class="btn btn-block" href="#join">Join the Challenge – $47</a>
-      <p class="btn-note">One payment. No hidden fees.</p>
+    <div id="join">
+      <a class="btn" href="#join" data-cta>Join the Challenge — $47</a>
+      <p class="under">Regular price $950 · Use code at checkout</p>
     </div>
   </div>
 </section>
 
-<!-- ============ 9. FOR / NOT FOR ============ -->
-<section class="bg-cream" style="padding-top:0">
+<!-- ============ 9. FOR YOU / NOT FOR YOU ============ -->
+<section class="sec-cream" id="fit" style="padding-top:0">
   <div class="wrap">
-    <h2 class="center">Is This For You?</h2>
-
     <div class="twocol">
       <div class="col yes">
         <h3>This IS for you if:</h3>
@@ -727,12 +1040,12 @@
 </section>
 
 <!-- ============ 10. FAQ ============ -->
-<section class="bg-cream" style="padding-top:0">
-  <div class="wrap">
+<section class="sec-cream" id="faq" style="padding-top:0">
+  <div class="wrap narrow">
     <h2 class="center">Questions You Might Have</h2>
 
     <div class="faq">
-      <details open>
+      <details>
         <summary>Can I attend if I have calendar conflicts with the live sessions?</summary>
         <p>Yes. We record every session and we support you outside of the live calls too. We have this very often: many coaches go through the replays and still get everything done.</p>
       </details>
@@ -771,25 +1084,74 @@
 </section>
 
 <!-- ============ 11. CLOSING ============ -->
-<section class="bg-navy closing">
-  <div class="wrap center">
+<section class="sec-navy closing" id="closing">
+  <div class="wrap">
     <p class="big">How long have you been thinking about this book?</p>
-    <p>Five years? Ten? Twenty?</p>
+    <p class="years">Five years? Ten? Twenty?</p>
     <p>Every year it gets pushed. And the clients, the speaking gigs, the media, the standing, the legacy: all of it stays on the table. Waiting.</p>
     <p>You have something that can help people. You've known it for years. Maybe decades.</p>
     <p class="big">Forty-seven dollars. Four weeks. Your book finally gets out of your head and into the world. Where it belongs.</p>
 
-    <div class="cta">
-      <a class="btn btn-block" href="#join">Join the Challenge – $47</a>
-    </div>
+    <a class="btn" href="#join" data-cta>Join the Challenge — $47</a>
 
-    <p class="signoff">My name is Sai Blackburn. This is a family business. I can't wait to see you inside.</p>
+    <p class="signoff">My name is Bhaskar Jha. This is a family business. I can't wait to see you inside.</p>
   </div>
 </section>
 
+</main>
+
 <footer>
   <p>Breakthrough Author Live &nbsp;·&nbsp; Coach Foundation</p>
+  <p class="fine">© 2026 Coach Foundation. All rights reserved.</p>
 </footer>
+
+<script>
+/* ============================================================
+   1. CHECKOUT LINK — change this one line.
+   Put your real checkout web address between the quotes,
+   for example "https://buy.stripe.com/xxxxx".
+   Leave it empty ("") and every button scrolls down to the
+   price section instead, so no button is ever a dead end.
+   ============================================================ */
+var CHECKOUT_URL = "";
+
+/* ============================================================
+   2. The menu button in the top bar.
+   ============================================================ */
+(function () {
+  var buttons = document.querySelectorAll("a[data-cta]");
+  if (CHECKOUT_URL) {
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].href = CHECKOUT_URL;
+      buttons[i].target = "_blank";
+      buttons[i].rel = "noopener";
+    }
+  }
+
+  var burger = document.getElementById("burger");
+  var menu = document.getElementById("menu");
+  if (!burger || !menu) return;
+
+  function setMenu(open) {
+    if (open) { menu.removeAttribute("hidden"); }
+    else { menu.setAttribute("hidden", ""); }
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+    burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+
+  burger.addEventListener("click", function () {
+    setMenu(menu.hasAttribute("hidden"));
+  });
+
+  menu.addEventListener("click", function (event) {
+    if (event.target.tagName === "A") setMenu(false);
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") setMenu(false);
+  });
+})();
+</script>
 
 </body>
 </html>
