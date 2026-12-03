@@ -165,17 +165,47 @@ window.App = window.App || {};
       return;
     }
 
+    /* Group the matches under their 4-digit heading. The list is far
+       easier to scan that way, and the heading tells you the family
+       the product belongs to. */
+    var groups = [];
+    var seen = {};
+    var i;
+
+    for (i = 0; i < rows.length; i++) {
+      var head = rows[i][0].slice(0, 4);
+      if (!seen[head]) {
+        seen[head] = { code: head, title: "", items: [] };
+        groups.push(seen[head]);
+      }
+      seen[head].items.push(rows[i]);
+    }
+
+    /* Fill in the heading's own wording when we have it. */
+    for (i = 0; i < groups.length; i++) {
+      for (var k = 0; k < rows.length; k++) {
+        if (rows[k][0] === groups[i].code) { groups[i].title = rows[k][1]; break; }
+      }
+    }
+
     var html = "";
-    for (var i = 0; i < rows.length; i++) {
-      var code = rows[i][0];
-      var desc = rows[i][1];
-      var digits = code.length;
-      var kind = digits <= 4 ? "heading" : (digits <= 6 ? "sub-heading" : "code");
-      html += '<li><button type="button" class="pick" data-code="' + ui.esc(code) + '" data-i="' + i + '">' +
-                '<span class="pick-code">' + ui.esc(code) + "</span>" +
-                '<span class="pick-desc">' + ui.esc(desc) + "</span>" +
-                '<span class="pick-kind">' + kind + "</span>" +
-              "</button></li>";
+    for (var g = 0; g < groups.length; g++) {
+      var group = groups[g];
+      html += '<li class="pick-group">' +
+                '<span class="pick-group-code">' + ui.esc(group.code) + "</span>" +
+                '<span class="pick-group-title">' + ui.esc(group.title || "Heading " + group.code) + "</span>" +
+              "</li>";
+
+      for (var n = 0; n < group.items.length; n++) {
+        var code = group.items[n][0];
+        var desc = group.items[n][1];
+        var kind = code.length <= 4 ? "heading" : (code.length <= 6 ? "sub-heading" : "code");
+        html += '<li><button type="button" class="pick" data-code="' + ui.esc(code) + '">' +
+                  '<span class="pick-code">' + ui.esc(code) + "</span>" +
+                  '<span class="pick-desc">' + ui.esc(desc) + "</span>" +
+                  '<span class="pick-kind">' + kind + "</span>" +
+                "</button></li>";
+      }
     }
     box.innerHTML = html;
 

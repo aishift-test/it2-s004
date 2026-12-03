@@ -3,8 +3,8 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: Phase 1 done — the app shell, navigation and saved settings work.
-Phase 2 (HSN and GST lookup) is next.**
+**Status: Phase 2 done — the app shell, saved settings, and the HSN & GST lookup
+with the tax sum all work. Phase 3 (buyer discovery) is next.**
 
 ---
 
@@ -19,7 +19,8 @@ The whole app runs inside the browser, and your data is saved in your own browse
 
 | Part | Automate? | How |
 |---|---|---|
-| HSN code and GST rate | **Yes** | Official CBIC data, bundled as one JSON file in the app |
+| HSN code list | **Yes** | 16,825 codes bundled in the app, works offline |
+| GST rate for a product | **No, by design** | The free files are out of date. You confirm the rate from the official slab list, and the app does the maths |
 | CGST / SGST / IGST maths | **Yes** | Plain arithmetic in the app |
 | Three selling price options | **Yes** | Your cost + your margin + your target |
 | Quotation and invoice as PDF | **Yes** | The browser's own "Print to PDF" |
@@ -48,15 +49,38 @@ So the app will **not** invent buyer data. Instead it gives you:
 
 ## 3. Data sources we will use
 
-### HSN code and GST rate — real, free, official
+### HSN code list — real, free, official
 
 - [QuantumByteStudios/gst-hsn-sac-codes](https://github.com/QuantumByteStudios/gst-hsn-sac-codes) —
-  MIT licence. 16,825 HSN codes + 568 SAC codes, with rates, taken from official CBIC
-  notifications. Shipped as JSON. **This is our main data file.**
+  MIT licence. 16,825 HSN codes + 568 SAC codes, taken from the official CBIC nomenclature.
+  **This is our main data file.**
 - [chirag127/gst-rates-api](https://github.com/chirag127/gst-rates-api) — static JSON of GST
-  slabs by HSN. Code MIT, data CC-BY-4.0. Backup source.
+  slabs by HSN. Code MIT, data CC-BY-4.0. Checked, not used — see below.
 
 Because the file sits inside the app, lookup is instant, works offline, and costs nothing.
+
+### Why we ship codes but not rates
+
+Both free datasets carry GST rates, and **both are out of date**. GST rates were
+rationalised on 22 September 2025. The free files still hold the old schedule:
+
+| Product | Dataset says | Correct since 22 Sep 2025 |
+|---|---|---|
+| Cement | 28% | 18% |
+| Medicines | 12% | 5% |
+| Rice | 0% | 5% |
+| Tobacco | 28% | 40% |
+
+Showing those numbers would put wrong tax on real invoices. So `data/hsn.js` holds
+codes and descriptions only, and the HSN page asks you to confirm the rate from the
+official slab list (Nil, 0.25%, 1.5%, 3%, 5%, 12%, 18%, 40%). The confirmation is
+stamped with the date. This follows the rule: **never assume or invent GST rates**.
+
+Rebuild the file any time with:
+
+```
+python3 tools/build-hsn-data.py <source.json> data/hsn.js
+```
 
 ### Buyer sources — public, browsable, no API
 
@@ -83,9 +107,9 @@ Because the file sits inside the app, lookup is instant, works offline, and cost
 | Need | Choice | Why |
 |---|---|---|
 | Pages and layout | HTML + CSS | No build step, works everywhere |
-| Logic | JavaScript modules | Built into the browser |
+| Logic | Plain JavaScript files, no modules | Works from a local folder with no server |
 | Stored data | `localStorage` + export/import to a JSON file | Free, no server |
-| HSN and GST data | One bundled JSON file | Instant, offline, free |
+| HSN data | One bundled `.js` file, loaded only when needed | Instant, offline, free |
 | PDF | Browser "Print to PDF" | Free, no library |
 | CSV / Excel | CSV export; Excel opens CSV | Free |
 | Hosting | GitHub Pages | Free |
@@ -100,14 +124,18 @@ my-project/
   css/app.css       all styling
   js/app.js         page switching
   js/store.js       save and load data in the browser
+  js/ui.js          toasts, money format, tax-number checks
+  js/states.js      the 38 Indian states and their GST codes
   js/settings.js    your company details
-  js/hsn.js         HSN and GST lookup
+  js/gst.js         GST slabs and the tax sum
+  js/hsn.js         HSN search and the tax page
   js/pricing.js     selling price calculator
   js/crm.js         buyer list and statuses
   js/quote.js       quotation generator
   js/invoice.js     GST invoice generator
   js/dashboard.js   numbers and charts
-  data/hsn.json     official HSN + GST rate table
+  data/hsn.js       the HSN code list (16,825 codes, no rates)
+  tools/            scripts that build the data files
   README.md
   PROGRESS.md
 ```
@@ -122,8 +150,12 @@ my-project/
    GST filing need a licensed GSP. The app will say this on the invoice screen.
 4. **No market price feed.** You enter the prices you observe. The app stores the source and
    the date, and shows how old each price is.
-5. **GST rates change.** Every rate in the app shows its effective date and source
-   notification. You can override any rate by hand.
+5. **GST rates change, and we do not ship them.** The free rate files are out of date, so
+   the app asks you to confirm the rate yourself and stamps the date on it. Always check
+   against the official GST portal before you bill a customer.
+6. **HSN search uses the official wording.** The tariff says "Telephones for cellular
+   networks", not "mobile phone". If a search finds nothing, try another word for the same
+   thing, or search by the 4-digit heading.
 
 ## 7. Cost
 
