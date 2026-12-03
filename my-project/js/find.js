@@ -37,9 +37,13 @@ window.App = window.App || {};
     var groups = App.sources;
     var html = "";
 
+    /* Seventeen cards is a long wall to scroll past, so each group
+       folds away. The first one starts open. */
     for (var g = 0; g < groups.length; g++) {
-      html += '<h3 class="source-group">' + ui.esc(groups[g].group) + "</h3>";
-      html += '<div class="sources">';
+      html += '<details class="source-fold"' + (g === 0 ? " open" : "") + ">" +
+        '<summary><span class="source-group">' + ui.esc(groups[g].group) + "</span>" +
+        '<span class="source-tally">' + groups[g].items.length + " places</span></summary>" +
+        '<div class="sources">';
 
       for (var i = 0; i < groups[g].items.length; i++) {
         var item = groups[g].items[i];
@@ -52,7 +56,7 @@ window.App = window.App || {};
           '<p class="source-url">' + ui.esc(item.url.replace(/^https?:\/\//, "")) + "</p>" +
         "</article>";
       }
-      html += "</div>";
+      html += "</div></details>";
     }
 
     els.sources.innerHTML = html;

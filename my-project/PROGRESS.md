@@ -2,8 +2,8 @@
 
 ## Current phase
 
-**Phase 2 is done.** The HSN & GST page works: find a code, confirm the rate, and
-work out the tax. Phase 3 (buyer discovery) is next.
+**Phase 3 is done.** You can now bring buyers in from a CSV file, save them, mark them
+verified, search, sort and export. Phase 4 (the CRM: statuses, notes, follow-ups) is next.
 
 ## Roadmap
 
@@ -12,7 +12,7 @@ work out the tax. Phase 3 (buyer discovery) is next.
 | 0 | Plan, research data sources, agree the approach | Done |
 | 1 | App shell: sidebar, pages, navigation, saved settings | **Done** |
 | 2 | HSN and GST lookup, from the bundled official data file | **Done** |
-| 3 | Buyer discovery: source directory, CSV import, de-duplication | Next |
+| 3 | Buyer discovery: source directory, CSV import, de-duplication | **Done** |
 | 4 | Buyer management (CRM): statuses, notes, follow-ups | Not started |
 | 5 | Market research and selling price calculator | Not started |
 | 6 | Quotation generator and PDF export | Not started |
@@ -157,16 +157,116 @@ search is usually the quickest way in.
 
 ---
 
-## Next up — Phase 3
+## Phase 3 — done
 
-1. A page that explains where buyer information may legally be found for free.
-2. Paste or import a buyer list from a CSV file.
-3. De-duplication: warn when the same email, phone or GSTIN is already saved.
-4. Mark each record **verified** or **unverified**, and record where it came from.
-5. Filter, sort and export to CSV.
-6. **No invented buyers.** The app never makes up a company or a phone number. Every
-   row must come from you or from a public source you chose.
+### Files added
+
+| File | What it does |
+|---|---|
+| `js/csv.js` | Reads and writes CSV files, the plain table format Excel saves. |
+| `js/sources.js` | The directory of real, free, public places to look for buyers. |
+| `js/buyers.js` | The buyer record, duplicate detection, and the Buyers page. |
+| `js/find.js` | The Find Buyers page: the directory and the CSV importer. |
+
+`index.html` gained the two pages, and `css/app.css` gained the styles for the source
+cards, the column-mapping table, the badges and the buyer records.
+
+### The rule we built to
+
+**The app never invents a buyer.** There is no button that makes companies appear.
+No free and legal service hands out buyer names, emails and phone numbers in bulk —
+we checked, and the ones that claim to are scraping or selling stale data. So instead
+of faking it, the app gives you two honest things.
+
+### What works — the Find Buyers page
+
+- **17 real directories**, in three groups: government, export promotion councils, and
+  checking a company. Every link was opened and checked before it was written down.
+  Each one says who runs it, what it holds, and one line of advice.
+  - One link we first wrote down, FIEO, was wrong (`fiieo.in` no longer exists).
+    The correct address is `fieo.org`. That is why we check.
+  - The groups fold away, so the page is not a wall of cards.
+- **Import a CSV.** Paste a list, or choose a file. The file is read inside the browser;
+  nothing is uploaded.
+  - The app reads the column names and guesses where each one goes. You can correct
+    any column, or tell it to ignore one.
+  - It handles the awkward parts of CSV: commas inside a cell, quote marks, line breaks,
+    a hidden mark at the start of an Excel file, and semicolon or tab separators.
+  - Tell it your file has no heading row and it names the columns for you.
+
+### What works — de-duplication
+
+The app works out whether a row is a buyer you already have. The strongest proof wins:
+**GSTIN, then email, then phone, then company name.**
+
+- Company names are compared after dropping the legal words, so
+  "Sharma Textiles Pvt Ltd" and "SHARMA TEXTILES PRIVATE LIMITED" are the same firm.
+- Phone numbers are compared on the last ten digits, so `+91 98200 12345`,
+  `09820012345` and `9820012345` are the same number.
+- Before importing you see: how many rows were read, how many are new, how many you
+  already have, and how many rows in the file were the same company as another row.
+- **Rows inside one file that name the same company are joined together**, not thrown
+  away. A list often has a company twice, once with a phone number and once with an
+  email. Those two rows become one buyer with both.
+- You choose what happens to a buyer you already have: **skip it**, or **update it**
+  — fill in only the empty fields. A blank never wipes something you already saved.
+
+### What works — the Buyers page
+
+- Add a buyer by hand, or edit one you already have.
+- Email and GSTIN are really checked. A wrong GSTIN check digit is refused.
+- Adding a buyer you already have gives a warning instead of a second copy.
+- **Verified** is a promise you make, not one the app makes. You tick it after checking
+  the company yourself. The badge says "Verified" or "Not verified".
+- **Detail 7/10** is not a score of how good a buyer is. It is how many of the ten key
+  fields are filled. A record with no email and no phone is hard to use, and the number
+  says so.
+- Search, filter (all / verified / not verified) and sort (newest, company, city, most detail).
+- **Export CSV** — the rows you can see, ready for Excel. It opens with the right
+  characters for Indian text.
+- Each record shows where it came from and when, with the source as a clickable link.
+
+### How it was tested
+
+- **43 logic tests** on the CSV reader and the duplicate finder, run outside the browser:
+  quoted commas, escaped quotes, line breaks inside a cell, Windows line endings, a
+  hidden Excel mark, semicolon and tab files, the company-name rules, the phone rules,
+  and the joining of rows inside one file.
+- **In a real browser:** importing from a paste, importing from a file, correcting a
+  column, a file with no heading row, skip mode, update mode, adding by hand, every
+  validation message, editing, the verified toggle, search, all three filters, all four
+  sorts, the CSV export, and deleting.
+- **At 320, 375, 390, 430, 768, 1000 and 1440 px** on both new pages: no sideways
+  scrolling of the page, no console errors, no failed requests.
+- All 8 pages re-checked after the change, so Phase 1 and Phase 2 still work.
+- The dashboard tiles update when buyers are added.
+
+### Bugs found and fixed while testing
+
+1. The email and GSTIN checks were written as if they returned true or false. They
+   return `{ ok: true }` or `{ ok: false, why: "…" }`, so **a bad email was being
+   saved**. Fixed, and the real reason is now shown to you.
+2. A company listed twice in one file lost its second row's phone number. Fixed by
+   joining the two rows.
+3. Choosing "update it" did nothing, because the app read the first radio button
+   instead of the one you picked. Fixed.
+4. The website column was imported and saved but never shown on the record. Fixed.
+5. The "first row holds the column names" tick box was hidden inside a card that only
+   appears after you read the file. It now sits next to the paste box, where you need it.
+6. A failed HSN data load was remembered forever, so trying again never worked. It now
+   really does try again.
+
+---
+
+## Next up — Phase 4
+
+1. Seven statuses on each buyer: New Lead, Contacted, Interested, Quotation Sent,
+   Negotiation, Order Confirmed, Not Interested.
+2. Change the status from the list, and see how many buyers sit in each one.
+3. Notes with a date, so you can keep a short history of what was said.
+4. A follow-up date, and a count of buyers who are due or overdue.
+5. Filter by status.
 
 ## Open questions for you
 
-1. Nothing blocking. Phase 3 can start when you say go.
+1. Nothing blocking. Phase 4 can start when you say go.

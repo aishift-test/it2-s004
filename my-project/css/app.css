@@ -327,11 +327,25 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 .toolbar + .hint{margin-top:10px}
 
 /* ---------- Source directory ---------- */
-.source-group{
-  font-size:12px;text-transform:uppercase;letter-spacing:.6px;
-  color:var(--muted);margin:22px 0 10px;font-weight:700;
+.source-fold{border-top:1px solid var(--line);padding:2px 0}
+.source-fold:first-child{border-top:0}
+.source-fold > summary{
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  cursor:pointer;padding:14px 0;list-style:none;
 }
-.source-group:first-child{margin-top:14px}
+.source-fold > summary::-webkit-details-marker{display:none}
+.source-fold > summary::before{
+  content:"+";flex:0 0 auto;width:14px;
+  font-weight:700;color:var(--brand);font-size:15px;line-height:1;
+}
+.source-fold[open] > summary::before{content:"–"}
+.source-fold > summary:hover .source-group{color:var(--ink)}
+.source-group{
+  font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--muted);font-weight:700;
+}
+.source-tally{font-size:12px;color:#98a2b3}
+.source-fold .sources{padding-bottom:16px}
 .sources{display:grid;gap:12px}
 .source{
   border:1px solid var(--line);border-radius:var(--r-sm);

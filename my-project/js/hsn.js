@@ -45,6 +45,14 @@ window.App = window.App || {};
       document.head.appendChild(script);
     });
 
+    /* If the file cannot be fetched — a flaky connection, for
+       example — forget the failed attempt so that trying again
+       really does try again. */
+    dataPromise.catch(function () {
+      dataPromise = null;
+      if (window.HSN_DATA) dataPromise = Promise.resolve(window.HSN_DATA);
+    });
+
     return dataPromise;
   }
 

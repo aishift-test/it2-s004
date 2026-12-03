@@ -3,8 +3,9 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: Phase 2 done — the app shell, saved settings, and the HSN & GST lookup
-with the tax sum all work. Phase 3 (buyer discovery) is next.**
+**Status: Phase 3 done — the app shell, saved settings, the HSN & GST lookup with the
+tax sum, and buyer import, de-duplication and export all work. Phase 4 (the buyer CRM:
+statuses, notes, follow-ups) is next.**
 
 ---
 
@@ -24,8 +25,9 @@ The whole app runs inside the browser, and your data is saved in your own browse
 | CGST / SGST / IGST maths | **Yes** | Plain arithmetic in the app |
 | Three selling price options | **Yes** | Your cost + your margin + your target |
 | Quotation and invoice as PDF | **Yes** | The browser's own "Print to PDF" |
-| Buyer lists | **Partly** | You import a CSV, or copy from public directories |
+| Buyer lists | **Partly** | A directory of 17 real public sources, plus a CSV importer |
 | Buyer emails and phone numbers | **No** | No free and legal source gives these |
+| De-duplication | **Yes** | Matched on GSTIN, email, phone or company name |
 | GSTIN check | **Partly** | You type it; the app checks the format; link to the official portal |
 | Market prices | **No** | You type the prices you see, with source and date |
 
@@ -40,12 +42,30 @@ We searched for free, legal sources. The honest answer:
 - The one real API, **ULIP / DGFT "fetch exporter-importer details by IEC number"**, needs
   onboarding and written authorisation. It is not open to the public.
 
-So the app will **not** invent buyer data. Instead it gives you:
+So the app does **not** invent buyer data. Instead it gives you:
 
-1. A **Source Directory** page: a curated list of official public directories, each with a
-   direct link and a note on what it holds.
-2. A **CSV import**: paste or upload a list you already have.
-3. De-duplication and a relevance score for the rows you bring in.
+1. A **Source Directory** on the Find Buyers page: 17 real public directories, each with a
+   direct link, who runs it, what it holds, and one line of advice. Every link was opened
+   and checked before it was written down.
+2. A **CSV import**: paste or upload a list you already have. The file is read in your
+   browser and never uploaded.
+3. **De-duplication** on the way in, and a **Detail** score on every record — how many of
+   the ten key fields are filled. (It is not a score of how good a buyer is.)
+
+### How de-duplication works
+
+A row is matched against what you already have, strongest proof first:
+
+| Order | Matched on | How |
+|---|---|---|
+| 1 | GSTIN | Exact, after capitals and spaces are removed |
+| 2 | Email | Lower case, whole address |
+| 3 | Phone | The last ten digits, so `+91 98200 12345` = `09820012345` |
+| 4 | Company name | After dropping `pvt`, `ltd`, `private`, `limited`, `llp` and punctuation |
+
+Two rows inside one file that name the same company are **joined into one buyer** rather
+than one being dropped, because a list often has a company twice — once with a phone
+number and once with an email.
 
 ## 3. Data sources we will use
 
@@ -84,14 +104,30 @@ python3 tools/build-hsn-data.py <source.json> data/hsn.js
 
 ### Buyer sources — public, browsable, no API
 
+All 17 live in `js/sources.js` and are shown on the Find Buyers page. The main ones:
+
+**Government**
 - [APEDA Exporter Directory](https://apeda.gov.in/exporter-directory) — Ministry of Commerce.
   Registered agri and food exporters.
-- [APEDA Farmer Connect buyer and exporter directory](https://farmerconnect.apeda.gov.in) —
-  business type, address, state.
-- [Customs Importer Master](https://www.customsbbm.in/MastImp.aspx) — public importer listing
-  with IEC, name, address.
-- [ULIP developer docs](https://ulipdocs.nldsl.in) — DGFT/01 exporter-importer by IEC.
-  **Needs authorisation. Out of scope unless you get access.**
+- [APEDA Farmer Connect](https://farmerconnect.apeda.gov.in) — business type, address, state.
+- [DGFT](https://www.dgft.gov.in) — IEC holder records and import-export policy.
+- [Government e-Marketplace (GeM)](https://gem.gov.in) — government buyers and sellers.
+- [India Trade Portal](https://www.indiantradeportal.in) — which countries buy a product.
+- [MSME / Udyam](https://udyamregistration.gov.in) — small business registration.
+
+**Export promotion councils**
+- [FIEO](https://fieo.org), [EEPC India](https://www.eepcindia.org),
+  [TEXPROCIL](https://www.texprocil.org), [CHEMEXCIL](https://www.chemexcil.in),
+  [Pharmexcil](https://www.pharmexcil.com), [GJEPC](https://www.gjepc.org),
+  [MPEDA](https://www.mpeda.gov.in), [Spices Board](https://www.indianspices.com),
+  [Council for Leather Exports](https://www.leatherindia.org)
+
+**Checking a company**
+- [GST portal — Search Taxpayer](https://services.gst.gov.in/services/searchtp)
+- [ICEGATE — Indian Customs](https://www.icegate.gov.in)
+
+**Not used:** the ULIP / DGFT exporter-importer API needs written authorisation, and the
+Customs Importer Master page did not load when we checked it. Both are out of scope.
 
 ### GSTIN — manual, with a link
 
@@ -129,8 +165,11 @@ my-project/
   js/settings.js    your company details
   js/gst.js         GST slabs and the tax sum
   js/hsn.js         HSN search and the tax page
+  js/csv.js         read and write CSV files
+  js/sources.js     the directory of public buyer sources
+  js/buyers.js      buyer records, de-duplication, the Buyers page
+  js/find.js        the Find Buyers page and the CSV importer
   js/pricing.js     selling price calculator
-  js/crm.js         buyer list and statuses
   js/quote.js       quotation generator
   js/invoice.js     GST invoice generator
   js/dashboard.js   numbers and charts
@@ -156,6 +195,11 @@ my-project/
 6. **HSN search uses the official wording.** The tariff says "Telephones for cellular
    networks", not "mobile phone". If a search finds nothing, try another word for the same
    thing, or search by the 4-digit heading.
+7. **Buyer discovery is manual, and that is on purpose.** The app shows you where to look
+   and imports what you bring back. It does not, and will not, invent a company, an email
+   address or a phone number.
+8. **"Verified" is your word, not ours.** The app never claims it checked a company. You
+   tick the box after checking it yourself, and the record says when.
 
 ## 7. Cost
 
