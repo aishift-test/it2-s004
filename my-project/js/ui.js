@@ -1,0 +1,160 @@
+/* ============================================================
+   ui.js — small shared helpers.
+   Toasts, safe text, and the format checks for tax numbers.
+   ============================================================ */
+window.App = window.App || {};
+
+(function (App) {
+  "use strict";
+
+  var ui = {};
+
+  /* ---------- Toasts ---------- */
+
+  ui.toast = function (message, kind) {
+    var holder = document.getElementById("toasts");
+    if (!holder) return;
+
+    var box = document.createElement("div");
+    box.className = "toast" + (kind ? " is-" + kind : "");
+    box.textContent = message;
+    holder.appendChild(box);
+
+    window.setTimeout(function () {
+      box.style.transition = "opacity .2s ease";
+      box.style.opacity = "0";
+      window.setTimeout(function () {
+        if (box.parentNode) box.parentNode.removeChild(box);
+      }, 220);
+    }, kind === "bad" ? 6000 : 3200);
+  };
+
+  /* ---------- Safe text ---------- */
+
+  /* Use this before putting user text into HTML. */
+  ui.esc = function (value) {
+    return String(value === null || value === undefined ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  };
+
+  /* ---------- Numbers and money ---------- */
+
+  ui.money = function (amount, currency) {
+    var value = Number(amount);
+    if (!isFinite(value)) value = 0;
+    var text = value.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    return (currency === "INR" || !currency ? "₹" : currency + " ") + text;
+  };
+
+  /* Round to 2 decimal places without floating point surprises. */
+  ui.round2 = function (value) {
+    return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+  };
+
+  /* ---------- Format checks ---------- */
+
+  var CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  /* The 15th character of a GSTIN is a check digit.
+     This works out what it should be for the first 14. */
+  ui.gstinCheckDigit = function (first14) {
+    var sum = 0;
+    for (var i = 0; i < 14; i++) {
+      var value = CHARS.indexOf(first14.charAt(i));
+      if (value < 0) return "";
+      var factor = (i % 2 === 0) ? 1 : 2;
+      var product = value * factor;
+      sum += Math.floor(product / 36) + (product % 36);
+    }
+    return CHARS.charAt((36 - (sum % 36)) % 36);
+  };
+
+  var GSTIN_SHAPE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+  var PAN_SHAPE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+  var IFSC_SHAPE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+
+  /* Every check returns { ok: true } or { ok: false, why: "..." }. */
+  ui.check = {};
+
+  ui.check.gstin = function (raw) {
+    var text = String(raw || "").toUpperCase().replace(/\s/g, "");
+    if (!text) return { ok: true, empty: true };
+    if (text.length !== 15) {
+      return { ok: false, why: "A GSTIN has 15 characters. This one has " + text.length + "." };
+    }
+    if (!GSTIN_SHAPE.test(text)) {
+      return { ok: false, why: "The shape looks wrong. It should be like 24AAAAA0000A1Z5." };
+    }
+    if (App.states && !App.stateName(text.slice(0, 2))) {
+      return { ok: false, why: "The first two digits are not a known state code." };
+    }
+    var wanted = ui.gstinCheckDigit(text.slice(0, 14));
+    if (wanted && wanted !== text.charAt(14)) {
+      return { ok: false, why: "The check digit is wrong. It should end with " + wanted + "." };
+    }
+    return { ok: true };
+  };
+
+  ui.check.pan = function (raw) {
+    var text = String(raw || "").toUpperCase().replace(/\s/g, "");
+    if (!text) return { ok: true, empty: true };
+    if (!PAN_SHAPE.test(text)) {
+      return { ok: false, why: "A PAN is 5 letters, 4 digits and 1 letter, like AAAAA0000A." };
+    }
+    return { ok: true };
+  };
+
+  ui.check.ifsc = function (raw) {
+    var text = String(raw || "").toUpperCase().replace(/\s/g, "");
+    if (!text) return { ok: true, empty: true };
+    if (!IFSC_SHAPE.test(text)) {
+      return { ok: false, why: "An IFSC is 4 letters, a zero, then 6 letters or digits." };
+    }
+    return { ok: true };
+  };
+
+  ui.check.pincode = function (raw) {
+    var text = String(raw || "").replace(/\s/g, "");
+    if (!text) return { ok: true, empty: true };
+    if (!/^[1-9][0-9]{5}$/.test(text)) {
+      return { ok: false, why: "A PIN code is 6 digits and does not start with 0." };
+    }
+    return { ok: true };
+  };
+
+  ui.check.email = function (raw) {
+    var text = String(raw || "").trim();
+    if (!text) return { ok: true, empty: true };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text)) {
+      return { ok: false, why: "That email address does not look complete." };
+    }
+    return { ok: true };
+  };
+
+  /* Show the result of a check under a field. */
+  ui.showCheck = function (hintEl, result, okText) {
+    if (!hintEl) return;
+    hintEl.classList.remove("is-bad", "is-ok");
+    if (result.empty) {
+      hintEl.textContent = hintEl.getAttribute("data-rest") || "";
+      return;
+    }
+    if (result.ok) {
+      hintEl.classList.add("is-ok");
+      hintEl.textContent = okText || "Looks right.";
+    } else {
+      hintEl.classList.add("is-bad");
+      hintEl.textContent = result.why;
+    }
+  };
+
+  App.ui = ui;
+
+})(window.App);

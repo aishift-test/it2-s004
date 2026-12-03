@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeDesk — Buyers, Pricing &amp; GST Invoices</title>
+<meta name="description" content="Find buyers, set selling prices, make quotations and GST invoices.">
+<meta name="theme-color" content="#131c31">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="app" id="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Main menu">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg>
+      </span>
+      <span class="brand-text">Trade<b>Desk</b></span>
+      <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">&times;</button>
+    </div>
+
+    <nav class="nav" id="nav">
+      <a href="#/dashboard" data-page="dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </a>
+      <a href="#/find" data-page="find">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        Find Buyers
+      </a>
+      <a href="#/buyers" data-page="buyers">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+        Buyers
+      </a>
+      <a href="#/pricing" data-page="pricing">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4L13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 3 12V5a2 2 0 0 1 2-2h7a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.6z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+        Market &amp; Pricing
+      </a>
+      <a href="#/hsn" data-page="hsn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v5.5L5.5 17A3 3 0 0 0 8.2 21h7.6a3 3 0 0 0 2.7-4L14 8.5V3"/><path d="M7.5 14h9"/></svg>
+        HSN &amp; GST
+      </a>
+      <a href="#/quotes" data-page="quotes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>
+        Quotations
+      </a>
+      <a href="#/invoices" data-page="invoices">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h4"/></svg>
+        Invoices
+      </a>
+      <a href="#/settings" data-page="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+        Settings
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="sidebar-note">Everything is saved in this browser only.</p>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+
+    <header class="topbar">
+      <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title">
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageSub">A quick look at your business.</p>
+      </div>
+      <div class="topbar-right">
+        <span class="chip" id="companyChip" title="Your company name">No company set</span>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+
+      <!-- ---------- DASHBOARD ---------- -->
+      <section class="page" id="page-dashboard" hidden>
+        <div class="grid grid-4" id="dashStats"></div>
+        <div class="card">
+          <h2>Welcome</h2>
+          <p class="muted">This is your workspace. Start with <a href="#/settings">Settings</a> and add your company details. Then the other pages fill up as we build them.</p>
+          <p class="muted">Your data never leaves this browser. Use <a href="#/settings">Settings &rarr; Your data</a> to keep a backup file.</p>
+        </div>
+      </section>
+
+      <!-- ---------- FIND BUYERS ---------- -->
+      <section class="page" id="page-find" hidden>
+        <div class="card empty">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </span>
+          <h2>Not built yet</h2>
+          <p>This page arrives in <b>Phase 3</b>.</p>
+          <p class="muted">It will hold a list of official public directories with direct links, plus a CSV import for lists you already have. We will never show made-up buyer records.</p>
+        </div>
+      </section>
+
+      <!-- ---------- BUYERS ---------- -->
+      <section class="page" id="page-buyers" hidden>
+        <div class="card empty">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/></svg>
+          </span>
+          <h2>No buyers saved yet</h2>
+          <p>This page arrives in <b>Phase 4</b>.</p>
+          <p class="muted">You will save buyers here, add notes, set follow-up dates and move them through statuses: New Lead, Contacted, Interested, Quotation Sent, Negotiation, Order Confirmed, Not Interested.</p>
+        </div>
+      </section>
+
+      <!-- ---------- MARKET & PRICING ---------- -->
+      <section class="page" id="page-pricing" hidden>
+        <div class="card empty">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20.6 13.4L13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 3 12V5a2 2 0 0 1 2-2h7a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.6z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+          </span>
+          <h2>Not built yet</h2>
+          <p>This page arrives in <b>Phase 5</b>.</p>
+          <p class="muted">Enter your cost, packaging, transport and wanted margin. The app will show three prices: competitive, recommended and premium. You enter the market prices you find, with the source and the date.</p>
+        </div>
+      </section>
+
+      <!-- ---------- HSN & GST ---------- -->
+      <section class="page" id="page-hsn" hidden>
+        <div class="card empty">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v5.5L5.5 17A3 3 0 0 0 8.2 21h7.6a3 3 0 0 0 2.7-4L14 8.5V3"/><path d="M7.5 14h9"/></svg>
+          </span>
+          <h2>Not built yet</h2>
+          <p>This page arrives in <b>Phase 2</b> — the next one.</p>
+          <p class="muted">Search an HSN code or a product name. You will see the description, the GST rate, CGST, SGST and IGST, the source and the effective date, all from the official CBIC data file.</p>
+        </div>
+      </section>
+
+      <!-- ---------- QUOTATIONS ---------- -->
+      <section class="page" id="page-quotes" hidden>
+        <div class="card empty">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>
+          </span>
+          <h2>No quotations yet</h2>
+          <p>This page arrives in <b>Phase 6</b>.</p>
+          <p class="muted">Make a quotation from a saved buyer, preview it, download it as a PDF, and turn it into an invoice later without typing anything twice.</p>
+        </div>
+      </section>
+
+      <!-- ---------- INVOICES ---------- -->
+      <section class="page" id="page-invoices" hidden>
+        <div class="card empty">
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6"/><path d="M9 11h6"/></svg>
+          </span>
+          <h2>No invoices yet</h2>
+          <p>This page arrives in <b>Phase 7</b>.</p>
+          <p class="muted">This makes a normal GST invoice: CGST, SGST or IGST, amount in words, and payment status. It is not official e-invoicing. IRN and e-way bills need a paid licence, so they stay out.</p>
+        </div>
+      </section>
+
+      <!-- ---------- SETTINGS ---------- -->
+      <section class="page" id="page-settings" hidden>
+        <form id="settingsForm" novalidate>
+
+          <div class="card">
+            <h2>Company</h2>
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Company name</span>
+                <input type="text" name="companyName" autocomplete="organization" placeholder="For example: Sharma Textiles Pvt Ltd">
+              </label>
+              <label class="field">
+                <span>Website</span>
+                <input type="text" name="website" autocomplete="url" placeholder="www.example.com">
+              </label>
+            </div>
+            <div class="field">
+              <span>Company logo</span>
+              <div class="logo-row">
+                <img id="logoPreview" class="logo-preview" alt="Company logo preview" hidden>
+                <div class="logo-actions">
+                  <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml" class="visually-hidden">
+                  <button class="btn btn-ghost" type="button" id="logoPick">Choose a logo</button>
+                  <button class="btn btn-ghost" type="button" id="logoClear" hidden>Remove</button>
+                  <p class="hint">PNG, JPG or SVG. Kept small so the app stays fast.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Address</h2>
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Address line 1</span>
+                <input type="text" name="addressLine1" autocomplete="address-line1" placeholder="Shop 12, Gandhi Market">
+              </label>
+              <label class="field">
+                <span>Address line 2</span>
+                <input type="text" name="addressLine2" autocomplete="address-line2" placeholder="Near Railway Station">
+              </label>
+              <label class="field">
+                <span>City</span>
+                <input type="text" name="city" autocomplete="address-level2" placeholder="Surat">
+              </label>
+              <label class="field">
+                <span>State</span>
+                <select name="state" id="stateSelect">
+                  <option value="">Choose a state</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>PIN code</span>
+                <input type="text" name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="395003">
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Contact</h2>
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Business phone</span>
+                <input type="tel" name="phone" autocomplete="tel" placeholder="+91 98765 43210">
+              </label>
+              <label class="field">
+                <span>Business email</span>
+                <input type="email" name="email" autocomplete="email" placeholder="sales@example.com">
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Tax numbers</h2>
+            <div class="grid grid-2">
+              <label class="field">
+                <span>GSTIN</span>
+                <input type="text" name="gstin" id="gstinInput" maxlength="15" placeholder="24AAAAA0000A1Z5" spellcheck="false">
+                <small class="hint" id="gstinHint">15 characters. We check the format and the check digit.</small>
+              </label>
+              <label class="field">
+                <span>PAN</span>
+                <input type="text" name="pan" id="panInput" maxlength="10" placeholder="AAAAA0000A" spellcheck="false">
+                <small class="hint" id="panHint">10 characters.</small>
+              </label>
+            </div>
+            <p class="note">
+              The app checks the shape of these numbers only. It cannot confirm them with the government.
+              Use the <a href="https://services.gst.gov.in/services/searchtp" target="_blank" rel="noopener">official GST portal</a> to confirm a GSTIN by hand.
+            </p>
+          </div>
+
+          <div class="card">
+            <h2>Bank details</h2>
+            <p class="muted">These appear on your quotations and invoices.</p>
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Bank name</span>
+                <input type="text" name="bankName" placeholder="State Bank of India">
+              </label>
+              <label class="field">
+                <span>Account holder name</span>
+                <input type="text" name="accountName" placeholder="Sharma Textiles Pvt Ltd">
+              </label>
+              <label class="field">
+                <span>Account number</span>
+                <input type="text" name="accountNumber" inputmode="numeric" placeholder="00000000000">
+              </label>
+              <label class="field">
+                <span>IFSC code</span>
+                <input type="text" name="ifsc" id="ifscInput" maxlength="11" placeholder="SBIN0001234" spellcheck="false">
+                <small class="hint" id="ifscHint">11 characters.</small>
+              </label>
+              <label class="field">
+                <span>UPI ID <em>(optional)</em></span>
+                <input type="text" name="upi" placeholder="company@bank">
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Defaults</h2>
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Payment terms</span>
+                <input type="text" name="paymentTerms" placeholder="50% advance, 50% before dispatch">
+              </label>
+              <label class="field">
+                <span>Delivery terms</span>
+                <input type="text" name="deliveryTerms" placeholder="Ex-works, 7 days">
+              </label>
+              <label class="field">
+                <span>Default profit margin (%)</span>
+                <input type="number" name="defaultMargin" min="0" max="500" step="0.5" placeholder="25">
+              </label>
+              <label class="field">
+                <span>Currency</span>
+                <select name="currency">
+                  <option value="INR">INR — Indian Rupee</option>
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="AED">AED — UAE Dirham</option>
+                  <option value="GBP">GBP — Pound Sterling</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Quotation number starts with</span>
+                <input type="text" name="quotePrefix" maxlength="8" placeholder="QTN">
+              </label>
+              <label class="field">
+                <span>Invoice number starts with</span>
+                <input type="text" name="invoicePrefix" maxlength="8" placeholder="INV">
+              </label>
+              <label class="field">
+                <span>Next quotation number</span>
+                <input type="number" name="nextQuote" min="1" step="1" placeholder="1">
+              </label>
+              <label class="field">
+                <span>Next invoice number</span>
+                <input type="number" name="nextInvoice" min="1" step="1" placeholder="1">
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Your data</h2>
+            <p class="muted">Everything is stored in this browser. Keep a backup file so you never lose it.</p>
+            <div class="btn-row">
+              <button class="btn btn-ghost" type="button" id="exportBtn">Download a backup</button>
+              <input type="file" id="importFile" accept="application/json,.json" class="visually-hidden">
+              <button class="btn btn-ghost" type="button" id="importBtn">Restore from a backup</button>
+              <button class="btn btn-danger" type="button" id="resetBtn">Erase everything</button>
+            </div>
+            <p class="hint" id="storageInfo"></p>
+          </div>
+
+          <div class="save-bar">
+            <span class="save-state" id="saveState" role="status"></span>
+            <button class="btn btn-primary" type="submit">Save settings</button>
+          </div>
+
+        </form>
+      </section>
+
+    </main>
+
+    <footer class="foot">
+      <p>TradeDesk runs fully in your browser. No server. No account. No data leaves this device.</p>
+    </footer>
+
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
