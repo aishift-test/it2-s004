@@ -160,12 +160,14 @@ window.App = window.App || {};
       refreshChip();
       drawDashboard();
       if (App.settings) App.settings.showStorage();
+      if (App.pricing && App.pricing.refresh) App.pricing.refresh();
     };
 
-    /* Buyers, quotes or invoices changed: refresh what they change. */
+    /* Buyers, prices, quotes or invoices changed: refresh what they change. */
     App.onDataChanged = function () {
       drawDashboard();
       if (App.buyers && App.buyers.refresh) App.buyers.refresh();
+      if (App.pricing && App.pricing.refresh) App.pricing.refresh();
     };
 
     refreshChip();

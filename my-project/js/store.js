@@ -42,7 +42,9 @@ window.App = window.App || {};
     nextInvoice: 1
   };
 
-  var LIST_KEYS = ["buyers", "prices", "quotes", "invoices", "activity"];
+  /* prices = the prices you worked out and saved.
+     market = the prices you saw in the market, with the source and date. */
+  var LIST_KEYS = ["buyers", "prices", "market", "quotes", "invoices", "activity"];
 
   var data = null;
   var canStore = true;

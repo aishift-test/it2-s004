@@ -124,8 +124,7 @@ window.App = window.App || {};
   /* ---------- dates ---------- */
 
   function todayISO() {
-    var now = new Date();
-    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    return ui.todayISO();
   }
 
   /* "3 Dec 2026" from "2026-12-03". */
@@ -138,23 +137,7 @@ window.App = window.App || {};
 
   /* Whole days from today. Negative means the date has passed. */
   function daysAway(iso) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return null;
-
-    var parts = iso.split("-");
-    var then = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-
-    /* JavaScript turns 31 February into 3 March without complaining.
-       Read the date back and check it is the one we asked for, so a
-       date that does not exist counts as no date at all. */
-    if (then.getFullYear() !== Number(parts[0]) ||
-        then.getMonth() !== Number(parts[1]) - 1 ||
-        then.getDate() !== Number(parts[2])) {
-      return null;
-    }
-
-    var today = new Date();
-    var midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    return Math.round((then - midnight) / 86400000);
+    return ui.daysFromToday(iso);
   }
 
   /* How to describe a follow-up date in words. */

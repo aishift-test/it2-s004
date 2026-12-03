@@ -469,6 +469,26 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 .stat .v{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}
 .stat .v small{font-size:13px;font-weight:500;color:var(--muted)}
 
+/* ---------- Market & Pricing ---------- */
+
+/* The two "profit on my cost / on the selling price" choices sit
+   under the profit box, because they change what that number means. */
+.basis-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px}
+.basis-row .check{font-size:13px}
+
+/* The name-and-HSN row that sits above "Save this price". */
+.save-row{margin-top:18px;margin-bottom:0}
+#priceSave{margin-top:14px}
+
+/* How your price compares with the market prices you saved. */
+.compare{
+  margin-top:18px;padding:16px;border:1px solid var(--line);
+  border-left:3px solid var(--brand);border-radius:var(--r);background:#fbfcfe;
+}
+.compare h3{margin:0 0 8px;font-size:15px;font-weight:650}
+.compare p{margin:0 0 6px;font-size:14px;color:#344054}
+.compare p:last-child{margin-bottom:0}
+
 /* ---------- 6. Buttons ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;

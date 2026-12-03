@@ -229,14 +229,221 @@
 
       <!-- ---------- MARKET & PRICING ---------- -->
       <section class="page" id="page-pricing" hidden>
-        <div class="card empty">
-          <span class="empty-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M20.6 13.4L13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 3 12V5a2 2 0 0 1 2-2h7a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.6z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
-          </span>
-          <h2>Not built yet</h2>
-          <p>This page arrives in <b>Phase 5</b>.</p>
-          <p class="muted">Enter your cost, packaging, transport and wanted margin. The app will show three prices: competitive, recommended and premium. You enter the market prices you find, with the source and the date.</p>
+
+        <div class="note note-big">
+          <b>The app does not fetch market prices, and it never makes one up.</b>
+          There is no free and legal price feed for Indian trade goods, so instead of
+          guessing, this page asks you what you saw. You write down a price, where you
+          saw it and when. The app does the arithmetic, and it tells you how old each
+          price is, so an out-of-date price cannot quietly look current.
         </div>
+
+        <form id="priceForm" novalidate>
+
+          <!-- STEP 1: what it costs -->
+          <div class="card">
+            <div class="step-head">
+              <span class="step-no">1</span>
+              <h2>What one unit costs you</h2>
+            </div>
+            <p class="muted">Everything you spend to get one unit ready to sell. Leave a box
+               empty if it does not apply to you.</p>
+
+            <div class="grid grid-2">
+              <label class="field">
+                <span>What you pay for one unit</span>
+                <input type="number" name="cost" min="0" step="0.01" placeholder="100">
+                <small class="hint">Your making cost, or what you buy it for.</small>
+              </label>
+              <label class="field">
+                <span>Packing, per unit</span>
+                <input type="number" name="packing" min="0" step="0.01" placeholder="0">
+                <small class="hint">Box, bag, label, tape.</small>
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Transport, per unit</span>
+                <input type="number" name="freight" min="0" step="0.01" placeholder="0">
+                <small class="hint">Freight, loading, last-mile delivery.</small>
+              </label>
+              <label class="field">
+                <span>Anything else, per unit</span>
+                <input type="number" name="other" min="0" step="0.01" placeholder="0">
+                <small class="hint">Commission to a middleman, testing, a small wastage allowance.</small>
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Unit you sell in <em>(optional)</em></span>
+                <input type="text" name="unit" placeholder="per piece, per kg, per box">
+                <small class="hint">Used to compare your price with market prices in the same unit.</small>
+              </label>
+              <label class="field">
+                <span>How many units in this order</span>
+                <input type="number" name="quantity" min="1" step="1" value="1" placeholder="1">
+                <small class="hint">For the totals at the bottom. Leave at 1 for a single unit.</small>
+              </label>
+            </div>
+          </div>
+
+          <!-- STEP 2: what to charge -->
+          <div class="card">
+            <div class="step-head">
+              <span class="step-no">2</span>
+              <h2>What to charge</h2>
+            </div>
+
+            <fieldset class="field radio-set">
+              <legend>What would you like to work out?</legend>
+              <label class="check"><input type="radio" name="mode" value="work" checked>
+                <span>Work out a price from the profit I want</span></label>
+              <label class="check"><input type="radio" name="mode" value="check">
+                <span>Check a price I already have in mind</span></label>
+            </fieldset>
+
+            <div id="priceCheckOnly" hidden>
+              <label class="field">
+                <span>The price you have in mind, before tax</span>
+                <input type="number" name="price" min="0" step="0.01" placeholder="150">
+                <small class="hint">The app will tell you what profit that leaves you.</small>
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <div id="priceWorkOnly">
+                <div class="field">
+                  <span>Your profit</span>
+                  <input type="number" name="profitPct" min="0" step="0.5" placeholder="25">
+                  <div class="basis-row">
+                    <label class="check"><input type="radio" name="profitBasis" value="cost" checked>
+                      <span>on my cost</span></label>
+                    <label class="check"><input type="radio" name="profitBasis" value="price">
+                      <span>on the selling price</span></label>
+                  </div>
+                  <small class="hint">These two mean different things. 25% on a cost of ₹100 is ₹25.
+                    25% of a selling price of ₹100 is also ₹25, but the price you end up with is
+                    different. The app always tells you both.</small>
+                </div>
+              </div>
+              <label class="field">
+                <span>Rounding</span>
+                <select name="roundTo"></select>
+                <small class="hint">Always rounds <b>up</b>, so rounding can add to your profit
+                  but never takes from it.</small>
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Platform or agent fee (%)</span>
+                <input type="number" name="feePct" min="0" max="99" step="0.5" placeholder="0">
+                <small class="hint">A marketplace, an agent or a distributor takes this out of the
+                  price the customer pays. Leave at 0 if you sell direct.</small>
+              </label>
+              <label class="field">
+                <span>GST rate</span>
+                <select name="gstRate"></select>
+                <small class="hint">Choose 0% if you are not registered for GST. The list is the
+                  official rate structure. GST is added on top of your price, and it is not your money.</small>
+              </label>
+            </div>
+
+            <p class="hint">Rates based on
+              <a href="https://www.cbic.gov.in/entities/gst-rates" target="_blank" rel="noopener">Notification No. 09/2025-Central Tax (Rate)</a>,
+              in force from 22 September 2025. This app does not guess a rate for your product —
+              you choose it. If you are not sure, check it on the
+              <a href="https://services.gst.gov.in/services/searchtp" target="_blank" rel="noopener">official GST portal</a>.</p>
+          </div>
+
+          <!-- STEP 3: the answer -->
+          <div class="card">
+            <div class="step-head">
+              <span class="step-no">3</span>
+              <h2>Your price</h2>
+            </div>
+
+            <div id="priceOut"><p class="muted">Enter what one unit costs you to see a price.</p></div>
+
+            <div class="grid grid-2 save-row">
+              <label class="field">
+                <span>Save this price as</span>
+                <input type="text" id="priceName" placeholder="For example: Cotton bedsheet, 400 thread">
+              </label>
+              <label class="field">
+                <span>HSN code <em>(optional)</em></span>
+                <input type="text" name="hsn" placeholder="6302" maxlength="12">
+              </label>
+            </div>
+            <button class="btn btn-primary" type="button" id="priceSave">Save this price</button>
+          </div>
+
+        </form>
+
+        <!-- your saved prices -->
+        <div class="card">
+          <h2>Your saved prices</h2>
+          <p class="muted">Prices you worked out and kept. Load one back into the calculator to
+             change a cost or a rate.</p>
+          <div id="savedPrices"></div>
+        </div>
+
+        <!-- market prices -->
+        <div class="card">
+          <h2>Prices you have seen in the market</h2>
+          <p class="muted">When you see a price for a similar product, write it down here.
+             <b>You</b> are the source. The app stores what you tell it, shows how old each price
+             is, and compares your price with the ones in the same unit.</p>
+
+          <div id="marketForm">
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Product</span>
+                <input type="text" id="marketProduct" placeholder="For example: Cotton bedsheet, double">
+              </label>
+              <label class="field">
+                <span>Price you saw</span>
+                <input type="number" id="marketPrice" min="0" step="0.01" placeholder="450">
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Unit</span>
+                <input type="text" id="marketUnit" placeholder="per piece, per kg">
+                <small class="hint">Prices in different units are never averaged together.</small>
+              </label>
+              <label class="field">
+                <span>Date you saw it</span>
+                <input type="date" id="marketSeen">
+                <small class="hint">A price over three months old is marked as old.</small>
+              </label>
+            </div>
+
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Where you saw it</span>
+                <input type="text" id="marketSource" placeholder="For example: IndiaMART listing, or a shop in Surat">
+              </label>
+              <label class="field">
+                <span>Link <em>(optional)</em></span>
+                <input type="text" id="marketUrl" placeholder="https://...">
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Note <em>(optional)</em></span>
+              <input type="text" id="marketNote" placeholder="For example: wholesale rate for 100 pieces or more">
+            </label>
+
+            <button class="btn btn-primary" type="button" id="marketAdd">Add this price</button>
+          </div>
+
+          <div id="marketList"></div>
+        </div>
+
       </section>
 
       <!-- ---------- HSN & GST ---------- -->
@@ -568,6 +775,7 @@
 <script src="js/buyers.js"></script>
 <script src="js/find.js"></script>
 <script src="js/hsn.js"></script>
+<script src="js/pricing.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

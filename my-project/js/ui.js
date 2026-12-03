@@ -58,6 +58,46 @@ window.App = window.App || {};
     return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
   };
 
+  /* ---------- Dates ---------- */
+
+  /* Read "YYYY-MM-DD" into a real date, or null.
+
+     JavaScript turns 31 February into 3 March without complaining, so
+     the date is read back and checked. A date that does not exist
+     counts as no date at all. */
+  ui.readDay = function (iso) {
+    var text = String(iso || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+
+    var parts = text.split("-");
+    var year = Number(parts[0]);
+    var month = Number(parts[1]);
+    var date = Number(parts[2]);
+    var day = new Date(year, month - 1, date);
+
+    if (day.getFullYear() !== year || day.getMonth() !== month - 1 || day.getDate() !== date) {
+      return null;
+    }
+    return day;
+  };
+
+  /* Whole days from today to that date. A date in the past gives a
+     negative number. Null when the text is not a real date. */
+  ui.daysFromToday = function (iso) {
+    var day = ui.readDay(iso);
+    if (!day) return null;
+
+    var now = new Date();
+    var midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((day - midnight) / 86400000);
+  };
+
+  /* Today as "YYYY-MM-DD", in your own time zone. */
+  ui.todayISO = function () {
+    var now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  };
+
   /* ---------- Format checks ---------- */
 
   var CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
