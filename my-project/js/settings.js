@@ -223,7 +223,8 @@ window.App = window.App || {};
 
   function init() {
     form = document.getElementById("settingsForm");
-    if (!form) return;
+    if (!form || form.dataset.ready) return;
+    form.dataset.ready = "1";
 
     buildStateList();
     fill();

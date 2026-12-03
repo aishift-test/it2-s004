@@ -1,0 +1,622 @@
+/* ============================================================
+   buyers.js — the buyer record, and the Buyers page.
+
+   A buyer record holds only what you put in it, or what came out
+   of a file you imported. This app never invents a company, an
+   email address or a phone number.
+
+   Two things worth knowing:
+
+     1. "Verified" is a promise you make, not one we make. You
+        tick it after you have checked the company yourself.
+
+     2. "Detail" is not a score of how good a buyer is. It is
+        simply how many of the ten key fields are filled in.
+        A record with no email and no phone is hard to use, and
+        the number says so.
+   ============================================================ */
+window.App = window.App || {};
+
+(function (App) {
+  "use strict";
+
+  var ui = App.ui;
+  var store = App.store;
+  var csv = App.csv;
+
+  /* ---------- what a buyer record holds ---------- */
+
+  var FIELDS = [
+    { key: "company", label: "Company name", aliases: ["company", "company name", "firm", "firm name", "business name", "organisation", "organization", "buyer", "buyer name", "party", "party name", "name"], wide: true },
+    { key: "contact", label: "Contact person", aliases: ["contact", "contact person", "contact name", "person", "name of contact", "proprietor", "owner", "owner name"] },
+    { key: "role", label: "Job title", aliases: ["role", "designation", "title", "job title", "position"] },
+    { key: "email", label: "Email", aliases: ["email", "e mail", "email address", "mail", "email id", "e mail address"] },
+    { key: "phone", label: "Phone", aliases: ["phone", "mobile", "contact number", "phone number", "tel", "telephone", "whatsapp", "mobile number", "phone no", "mobile no"] },
+    { key: "website", label: "Website", aliases: ["website", "web site", "web", "site", "homepage"] },
+    { key: "address1", label: "Address", aliases: ["address", "address 1", "address line 1", "street", "addr", "full address"] },
+    { key: "address2", label: "Address line 2", aliases: ["address 2", "address line 2", "landmark", "area"] },
+    { key: "city", label: "City", aliases: ["city", "town", "district"] },
+    { key: "state", label: "State", aliases: ["state", "region", "province"] },
+    { key: "pincode", label: "PIN code", aliases: ["pincode", "pin", "pin code", "postal code", "zip", "zip code", "pin no"] },
+    { key: "country", label: "Country", aliases: ["country", "nation"] },
+    { key: "industry", label: "Industry", aliases: ["industry", "sector", "business type", "segment", "category", "trade"] },
+    { key: "products", label: "Products", aliases: ["products", "product", "items", "goods", "requirement", "requirements", "interest", "interests", "deals in"] },
+    { key: "gstin", label: "GSTIN", aliases: ["gstin", "gst", "gst no", "gst number", "gstin no", "gstin number", "tax id", "gst id"] },
+    { key: "source", label: "Source", aliases: ["source", "where from", "found at", "list", "directory"] },
+    { key: "sourceUrl", label: "Source link", aliases: ["source url", "source link", "link to source", "page link"] },
+    { key: "retrievedOn", label: "Date found", aliases: ["retrieved", "retrieved on", "date found", "date", "found on"] },
+    { key: "notes", label: "Notes", aliases: ["notes", "note", "remarks", "comment", "comments"], wide: true }
+  ];
+
+  /* The ten fields that decide how usable a record is. */
+  var KEY_FIELDS = ["company", "contact", "email", "phone", "website", "city", "state", "industry", "products", "gstin"];
+
+  var STATUSES = ["New Lead", "Contacted", "Interested", "Quotation Sent", "Negotiation", "Order Confirmed", "Not Interested"];
+
+  function blank() {
+    var row = {};
+    for (var i = 0; i < FIELDS.length; i++) row[FIELDS[i].key] = "";
+    row.id = "";
+    row.verified = false;
+    row.status = "New Lead";
+    row.addedOn = "";
+    return row;
+  }
+
+  /* ---------- cleaning a record ---------- */
+
+  function clean(row) {
+    var out = blank();
+    for (var key in row) {
+      if (Object.prototype.hasOwnProperty.call(out, key)) out[key] = row[key];
+    }
+    for (var i = 0; i < FIELDS.length; i++) {
+      out[FIELDS[i].key] = String(out[FIELDS[i].key] == null ? "" : out[FIELDS[i].key]).trim();
+    }
+    out.gstin = out.gstin.toUpperCase().replace(/\s+/g, "");
+    out.email = out.email.replace(/\s+/g, "");
+    out.phone = out.phone.replace(/\s+/g, " ");
+    return out;
+  }
+
+  /* ---------- finding the same buyer twice ---------- */
+
+  /* Company names are written in many ways. "Sharma Textiles Pvt Ltd"
+     and "SHARMA TEXTILES PRIVATE LIMITED" are the same firm, so we
+     drop the legal words and the punctuation before comparing. */
+  var LEGAL_WORDS = ["pvt", "private", "ltd", "limited", "llp", "inc", "incorporated", "corp", "corporation", "co", "company", "and", "the"];
+
+  function nameKey(text) {
+    var words = String(text || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(" ")
+      .filter(function (word) { return word && LEGAL_WORDS.indexOf(word) === -1; });
+    return words.join(" ");
+  }
+
+  function digits(text) {
+    return String(text || "").replace(/[^0-9]/g, "");
+  }
+
+  /* The last ten digits of a phone number, so that +91 and 0
+     in front do not make two records look different. */
+  function phoneKey(text) {
+    var d = digits(text);
+    return d.length > 10 ? d.slice(-10) : d;
+  }
+
+  /* A short string that stands for "this is the same buyer".
+     The strongest proof wins: a GSTIN beats an email, an email
+     beats a phone, a phone beats a name. */
+  function dupKey(row) {
+    var r = clean(row);
+    if (r.gstin.length >= 15) return "gstin:" + r.gstin;
+    if (r.email && r.email.indexOf("@") !== -1) return "email:" + r.email.toLowerCase();
+    var p = phoneKey(r.phone);
+    if (p.length >= 8) return "phone:" + p;
+    var n = nameKey(r.company);
+    if (n) return "name:" + n;
+    return "";
+  }
+
+  /* Every key a row can be recognised by, not just the strongest one.
+     Used to warn about a likely duplicate even when the strongest
+     key is different. */
+  function allKeys(row) {
+    var r = clean(row);
+    var keys = [];
+    var n = nameKey(r.company);
+    if (n) keys.push("name:" + n);
+    if (r.email && r.email.indexOf("@") !== -1) keys.push("email:" + r.email.toLowerCase());
+    var p = phoneKey(r.phone);
+    if (p.length >= 8) keys.push("phone:" + p);
+    if (r.gstin.length >= 15) keys.push("gstin:" + r.gstin);
+    return keys;
+  }
+
+  /* ---------- how complete is a record ---------- */
+
+  function detail(row) {
+    var filled = 0;
+    for (var i = 0; i < KEY_FIELDS.length; i++) {
+      if (String(row[KEY_FIELDS[i]] || "").trim()) filled++;
+    }
+    return filled;
+  }
+
+  function detailLabel(row) {
+    return detail(row) + "/" + KEY_FIELDS.length;
+  }
+
+  /* ---------- importing a table ---------- */
+
+  /* Work out which of our fields each column is. Returns a list with
+     one entry per column: the field key, or "" when we do not know. */
+  function guessMap(headings) {
+    var map = [];
+    var used = {};
+
+    for (var c = 0; c < headings.length; c++) {
+      var match = "";
+      for (var f = 0; f < FIELDS.length; f++) {
+        if (used[FIELDS[f].key]) continue;
+        if (csv.matches(headings[c], FIELDS[f].aliases)) { match = FIELDS[f].key; break; }
+      }
+      if (match) used[match] = true;
+      map.push(match);
+    }
+    return map;
+  }
+
+  /* Turn rows of text into buyer records, using the column map.
+     `skipFirst` drops the heading row. */
+  function rowsToBuyers(rows, map, skipFirst) {
+    var out = [];
+    var start = skipFirst ? 1 : 0;
+
+    for (var r = start; r < rows.length; r++) {
+      var row = rows[r];
+      if (!row) continue;
+
+      var buyer = blank();
+      var any = false;
+      for (var c = 0; c < row.length; c++) {
+        var key = map[c];
+        if (!key) continue;
+        var value = String(row[c] == null ? "" : row[c]).trim();
+        if (!value) continue;
+        buyer[key] = value;
+        any = true;
+      }
+      if (!any) continue;
+      buyer = clean(buyer);
+      if (!buyer.company && !buyer.email && !buyer.phone) continue;
+      if (!buyer.company) buyer.company = buyer.email || buyer.phone;
+      out.push(buyer);
+    }
+    return out;
+  }
+
+  /* Sort incoming rows into new ones and repeats.
+     `mode` is "skip" or "update". */
+  function splitDuplicates(incoming, existing, mode) {
+    var known = {};
+    var i;
+
+    for (i = 0; i < existing.length; i++) {
+      var keys = allKeys(existing[i]);
+      for (var k = 0; k < keys.length; k++) known[keys[k]] = existing[i];
+    }
+
+    var fresh = [];
+    var repeats = [];
+
+    for (i = 0; i < incoming.length; i++) {
+      var row = incoming[i];
+      var rowKeys = allKeys(row);
+      var found = null;
+      for (var j = 0; j < rowKeys.length; j++) {
+        if (known[rowKeys[j]]) { found = known[rowKeys[j]]; break; }
+      }
+
+      if (found) {
+        repeats.push({ row: row, match: found, mode: mode });
+        /* A repeat inside the same file should not come in twice. */
+        for (var m = 0; m < rowKeys.length; m++) known[rowKeys[m]] = found;
+      } else {
+        fresh.push(row);
+        for (var n = 0; n < rowKeys.length; n++) known[rowKeys[n]] = row;
+      }
+    }
+
+    return { fresh: fresh, repeats: repeats };
+  }
+
+  /* Copy the filled fields of `from` onto `to`. Blanks never win. */
+  function mergeInto(to, from) {
+    for (var i = 0; i < FIELDS.length; i++) {
+      var key = FIELDS[i].key;
+      var value = String(from[key] || "").trim();
+      if (value) to[key] = value;
+    }
+    return to;
+  }
+
+  /* ---------- the Buyers page ---------- */
+
+  var els = {};
+  var editingId = "";
+  var filter = "all";
+  var sortBy = "added";
+  var query = "";
+
+  function newId() {
+    return "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function buyerById(id) {
+    var all = store.get().buyers;
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+
+  /* ---------- the form ---------- */
+
+  function fieldHtml(field) {
+    var tag = field.key === "notes"
+      ? '<textarea name="' + field.key + '" rows="3"></textarea>'
+      : '<input type="text" name="' + field.key + '" autocomplete="off">';
+    return '<label class="field' + (field.wide ? " span-2" : "") + '">' +
+             "<span>" + ui.esc(field.label) + "</span>" + tag +
+           "</label>";
+  }
+
+  function buildForm() {
+    var holder = document.getElementById("buyerFields");
+    if (!holder) return;
+
+    var html = "";
+    for (var i = 0; i < FIELDS.length; i++) html += fieldHtml(FIELDS[i]);
+    holder.innerHTML = html;
+  }
+
+  function fillForm(row) {
+    for (var i = 0; i < FIELDS.length; i++) {
+      var input = els.form.querySelector('[name="' + FIELDS[i].key + '"]');
+      if (input) input.value = row[FIELDS[i].key] || "";
+    }
+    var verified = document.getElementById("buyerVerified");
+    if (verified) verified.checked = !!row.verified;
+  }
+
+  function readForm() {
+    var row = blank();
+    for (var i = 0; i < FIELDS.length; i++) {
+      var input = els.form.querySelector('[name="' + FIELDS[i].key + '"]');
+      row[FIELDS[i].key] = input ? input.value : "";
+    }
+    var verified = document.getElementById("buyerVerified");
+    row.verified = !!(verified && verified.checked);
+    return clean(row);
+  }
+
+  function openForm(row) {
+    editingId = row ? row.id : "";
+    els.formCard.hidden = false;
+    els.formTitle.textContent = row ? "Edit this buyer" : "Add a buyer";
+    fillForm(row || blank());
+    els.formCard.scrollIntoView({ block: "start", behavior: "smooth" });
+    var first = els.form.querySelector('[name="company"]');
+    if (first) first.focus();
+  }
+
+  function closeForm() {
+    editingId = "";
+    els.formCard.hidden = true;
+    els.form.reset();
+  }
+
+  function saveForm() {
+    var row = readForm();
+
+    if (!row.company && !row.email && !row.phone) {
+      ui.toast("Add at least a company name, an email or a phone number.", "bad");
+      return;
+    }
+    if (!row.company) row.company = row.email || row.phone;
+
+    if (row.email && !App.ui.check.email(row.email)) {
+      ui.toast("That email address does not look right.", "bad");
+      return;
+    }
+    if (row.gstin && !App.ui.check.gstin(row.gstin)) {
+      ui.toast("That GSTIN is not valid. Check the 15 characters.", "bad");
+      return;
+    }
+
+    var all = store.get().buyers;
+
+    /* Warn about a repeat, unless we are editing that very record. */
+    var key = dupKey(row);
+    if (key) {
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === editingId) continue;
+        if (allKeys(all[i]).indexOf(key) !== -1) {
+          ui.toast("You already have " + all[i].company + " saved.", "warn");
+          return;
+        }
+      }
+    }
+
+    if (editingId) {
+      var existing = buyerById(editingId);
+      if (existing) {
+        for (var k in row) {
+          if (Object.prototype.hasOwnProperty.call(row, k)) existing[k] = row[k];
+        }
+        existing.id = editingId;
+        ui.toast("Buyer updated.", "ok");
+      }
+    } else {
+      row.id = newId();
+      row.addedOn = today();
+      all.push(row);
+      ui.toast("Buyer saved.", "ok");
+    }
+
+    store.save();
+    closeForm();
+    refresh();
+    if (App.onDataChanged) App.onDataChanged();
+  }
+
+  function remove(id) {
+    var row = buyerById(id);
+    if (!row) return;
+    if (!window.confirm("Delete " + row.company + "? This cannot be undone.")) return;
+
+    var all = store.get().buyers;
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === id) { all.splice(i, 1); break; }
+    }
+    store.save();
+    refresh();
+    if (App.onDataChanged) App.onDataChanged();
+    ui.toast("Buyer deleted.", "ok");
+  }
+
+  function toggleVerified(id) {
+    var row = buyerById(id);
+    if (!row) return;
+    row.verified = !row.verified;
+    if (row.verified && !row.verifiedOn) row.verifiedOn = today();
+    store.save();
+    refresh();
+    ui.toast(row.verified ? row.company + " marked verified." : row.company + " marked unverified.", "ok");
+  }
+
+  /* ---------- the list ---------- */
+
+  function matchesQuery(row, text) {
+    if (!text) return true;
+    var hay = "";
+    for (var i = 0; i < FIELDS.length; i++) hay += " " + String(row[FIELDS[i].key] || "");
+    return hay.toLowerCase().indexOf(text) !== -1;
+  }
+
+  function visibleRows() {
+    var all = store.get().buyers.slice();
+    var text = query.trim().toLowerCase();
+
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      var row = all[i];
+      if (filter === "verified" && !row.verified) continue;
+      if (filter === "unverified" && row.verified) continue;
+      if (!matchesQuery(row, text)) continue;
+      out.push(row);
+    }
+
+    out.sort(function (a, b) {
+      if (sortBy === "company") return String(a.company).localeCompare(String(b.company));
+      if (sortBy === "detail") return detail(b) - detail(a);
+      if (sortBy === "city") return String(a.city).localeCompare(String(b.city));
+      /* Newest first. */
+      return String(b.addedOn || "").localeCompare(String(a.addedOn || "")) ||
+             String(b.id).localeCompare(String(a.id));
+    });
+
+    return out;
+  }
+
+  function rowHtml(row) {
+    var bits = [];
+    if (row.contact) bits.push(ui.esc(row.contact) + (row.role ? " · " + ui.esc(row.role) : ""));
+    if (row.email) bits.push('<a href="mailto:' + ui.esc(row.email) + '">' + ui.esc(row.email) + "</a>");
+    if (row.phone) bits.push(ui.esc(row.phone));
+
+    var place = [row.city, row.state, row.country].filter(function (v) { return v; }).join(", ");
+
+    var where = [];
+    if (row.source) {
+      where.push(row.sourceUrl
+        ? '<a href="' + ui.esc(row.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + ui.esc(row.source) + "</a>"
+        : ui.esc(row.source));
+    }
+    if (row.retrievedOn) where.push("found " + ui.esc(row.retrievedOn));
+
+    return '<article class="record" data-id="' + ui.esc(row.id) + '">' +
+      '<div class="record-head">' +
+        "<h3>" + ui.esc(row.company) + "</h3>" +
+        '<span class="badge ' + (row.verified ? "badge-ok" : "badge-muted") + '">' +
+          (row.verified ? "Verified" : "Not verified") + "</span>" +
+        '<span class="badge badge-muted" title="How many of the ten key fields are filled">Detail ' +
+          detailLabel(row) + "</span>" +
+      "</div>" +
+      (bits.length ? '<p class="record-line">' + bits.join(" &nbsp;·&nbsp; ") + "</p>" : "") +
+      (place ? '<p class="record-line muted">' + ui.esc(place) + "</p>" : "") +
+      (row.industry || row.products
+        ? '<p class="record-line muted">' +
+            (row.industry ? ui.esc(row.industry) : "") +
+            (row.industry && row.products ? " · " : "") +
+            (row.products ? ui.esc(row.products) : "") +
+          "</p>"
+        : "") +
+      (row.gstin ? '<p class="record-line muted">GSTIN ' + ui.esc(row.gstin) + "</p>" : "") +
+      (where.length ? '<p class="record-line muted small">Source: ' + where.join(" · ") + "</p>" : "") +
+      (row.notes ? '<p class="record-note">' + ui.esc(row.notes) + "</p>" : "") +
+      '<div class="record-actions">' +
+        '<button class="btn btn-ghost btn-sm" data-act="edit">Edit</button>' +
+        '<button class="btn btn-ghost btn-sm" data-act="verify">' +
+          (row.verified ? "Mark unverified" : "Mark verified") + "</button>" +
+        '<button class="btn btn-danger btn-sm" data-act="delete">Delete</button>' +
+      "</div>" +
+    "</article>";
+  }
+
+  function draw() {
+    if (!els.list) return;
+
+    var rows = visibleRows();
+    var all = store.get().buyers;
+    var verified = 0;
+    for (var i = 0; i < all.length; i++) if (all[i].verified) verified++;
+
+    if (!all.length) {
+      els.list.innerHTML =
+        '<div class="empty">' +
+          '<span class="empty-icon" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>' +
+            '<circle cx="9.5" cy="7" r="4"/></svg>' +
+          "</span>" +
+          "<h2>No buyers saved yet</h2>" +
+          "<p>Add one by hand, or bring in a list from the <a href=\"#/find\">Find Buyers</a> page.</p>" +
+        "</div>";
+      els.count.textContent = "";
+      els.export.disabled = true;
+      return;
+    }
+
+    els.export.disabled = false;
+
+    if (!rows.length) {
+      els.list.innerHTML = '<p class="pick-empty">No buyer matches. Clear the search or change the filter.</p>';
+    } else {
+      var html = "";
+      for (var r = 0; r < rows.length; r++) html += rowHtml(rows[r]);
+      els.list.innerHTML = html;
+    }
+
+    els.count.textContent = all.length + (all.length === 1 ? " buyer" : " buyers") +
+      " · " + verified + " verified" +
+      (rows.length === all.length ? "" : " · showing " + rows.length);
+  }
+
+  function exportCsv() {
+    var rows = visibleRows();
+    if (!rows.length) { ui.toast("There is nothing to export.", "warn"); return; }
+
+    var headings = ["Company name", "Contact person", "Job title", "Email", "Phone", "Website",
+                    "Address", "Address line 2", "City", "State", "PIN code", "Country",
+                    "Industry", "Products", "GSTIN", "Verified", "Source", "Source link",
+                    "Date found", "Notes"];
+
+    var table = [headings];
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      table.push([row.company, row.contact, row.role, row.email, row.phone, row.website,
+                  row.address1, row.address2, row.city, row.state, row.pincode, row.country,
+                  row.industry, row.products, row.gstin, row.verified ? "Yes" : "No",
+                  row.source, row.sourceUrl, row.retrievedOn, row.notes]);
+    }
+
+    var blob = new Blob(["﻿" + csv.write(table)], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "buyers-" + today() + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+
+    ui.toast(rows.length + " buyers exported. Excel opens CSV files.", "ok");
+  }
+
+  /* ---------- start ---------- */
+
+  function refresh() {
+    draw();
+  }
+
+  function init() {
+    var page = document.getElementById("page-buyers");
+    if (!page || page.dataset.ready) return;
+    page.dataset.ready = "1";
+
+    els.formCard = document.getElementById("buyerFormCard");
+    els.form = document.getElementById("buyerForm");
+    els.formTitle = document.getElementById("buyerFormTitle");
+    els.list = document.getElementById("buyerList");
+    els.count = document.getElementById("buyerCount");
+    els.export = document.getElementById("buyerExport");
+
+    buildForm();
+
+    document.getElementById("buyerAdd").addEventListener("click", function () { openForm(null); });
+    document.getElementById("buyerCancel").addEventListener("click", closeForm);
+    els.form.addEventListener("submit", function (event) { event.preventDefault(); saveForm(); });
+
+    var search = document.getElementById("buyerSearch");
+    search.addEventListener("input", function () { query = search.value; draw(); });
+
+    document.getElementById("buyerFilter").addEventListener("change", function (event) {
+      filter = event.target.value; draw();
+    });
+    document.getElementById("buyerSort").addEventListener("change", function (event) {
+      sortBy = event.target.value; draw();
+    });
+    els.export.addEventListener("click", exportCsv);
+
+    els.list.addEventListener("click", function (event) {
+      var button = event.target.closest("button[data-act]");
+      if (!button) return;
+      var card = button.closest(".record");
+      if (!card) return;
+      var id = card.getAttribute("data-id");
+      var act = button.getAttribute("data-act");
+
+      if (act === "edit") { var row = buyerById(id); if (row) openForm(row); }
+      else if (act === "delete") remove(id);
+      else if (act === "verify") toggleVerified(id);
+    });
+
+    draw();
+  }
+
+  App.buyers = {
+    init: init,
+    refresh: refresh,
+    FIELDS: FIELDS,
+    STATUSES: STATUSES,
+    blank: blank,
+    clean: clean,
+    dupKey: dupKey,
+    allKeys: allKeys,
+    nameKey: nameKey,
+    phoneKey: phoneKey,
+    detail: detail,
+    guessMap: guessMap,
+    rowsToBuyers: rowsToBuyers,
+    splitDuplicates: splitDuplicates,
+    mergeInto: mergeInto,
+    newId: newId,
+    today: today
+  };
+
+})(window.App);

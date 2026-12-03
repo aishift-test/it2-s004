@@ -82,7 +82,7 @@ window.App = window.App || {};
     document.title = PAGES[name].title + " — TradeDesk";
 
     /* Some pages need to get themselves ready when first opened. */
-    if (name === "hsn" && App.hsn) App.hsn.init();
+    if (App[name] && typeof App[name].init === "function") App[name].init();
 
     setMenu(false);
     window.scrollTo(0, 0);
@@ -160,6 +160,12 @@ window.App = window.App || {};
       refreshChip();
       drawDashboard();
       if (App.settings) App.settings.showStorage();
+    };
+
+    /* Buyers, quotes or invoices changed: refresh what they change. */
+    App.onDataChanged = function () {
+      drawDashboard();
+      if (App.buyers && App.buyers.refresh) App.buyers.refresh();
     };
 
     refreshChip();
