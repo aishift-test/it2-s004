@@ -240,6 +240,56 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 .empty h2{margin-bottom:8px}
 .empty p{max-width:460px;margin:0 auto 8px}
 
+/* ---------- Steps, search results, sums ---------- */
+.small{font-size:12.5px}
+.note-big{font-size:13.5px;line-height:1.55;margin:0 0 16px}
+.note-big b{color:#6b4700}
+
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step-head h2{margin:0}
+.step-no{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+  background:var(--brand);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+}
+
+.picklist{list-style:none;margin:0;padding:0;max-height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r-sm)}
+.picklist:empty{display:none}
+.pick-empty{padding:16px;color:var(--muted);font-size:14px;text-align:center}
+.pick{
+  display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;
+  width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
+  padding:11px 14px;font:inherit;cursor:pointer;
+}
+.picklist li:last-child .pick{border-bottom:0}
+.pick:hover,.pick.is-active{background:#f2f6ff}
+.pick-code{font-weight:700;font-variant-numeric:tabular-nums;color:var(--brand-dk)}
+.pick-desc{font-size:14px;color:#344054}
+.pick-kind{
+  grid-column:2;font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--muted);
+}
+
+.chosen{background:#eef2fd;border:1px solid #dbe3fb;border-radius:var(--r-sm);padding:13px 15px;margin-top:14px}
+.chosen-head{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+.chosen-code{font-size:19px;font-weight:700;color:var(--brand-dk);font-variant-numeric:tabular-nums}
+.chosen-kind{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:#5a6b93}
+.chosen-desc{margin:0;font-size:14px;color:#344054}
+
+.confirmed{
+  background:var(--ok-bg);color:var(--ok);
+  border:1px solid rgba(15,123,79,.22);
+  border-radius:var(--r-sm);padding:10px 12px;font-size:13.5px;margin:14px 0 0;
+}
+
+.sum{width:100%;border-collapse:collapse;margin-top:4px}
+.sum th,.sum td{padding:9px 0;font-size:14.5px;border-bottom:1px solid var(--line)}
+.sum th{text-align:left;font-weight:500;color:var(--muted)}
+.sum td{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.sum tr:last-child th,.sum tr:last-child td{border-bottom:0}
+.sum-total th,.sum-total td{font-size:16px;font-weight:700;color:var(--ink);padding-top:12px;border-top:2px solid var(--line)}
+
 /* ---------- Stat tiles ---------- */
 .stat{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r);

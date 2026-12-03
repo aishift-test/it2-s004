@@ -81,6 +81,9 @@ window.App = window.App || {};
     subEl.textContent = PAGES[name].sub;
     document.title = PAGES[name].title + " — TradeDesk";
 
+    /* Some pages need to get themselves ready when first opened. */
+    if (name === "hsn" && App.hsn) App.hsn.init();
+
     setMenu(false);
     window.scrollTo(0, 0);
   }
