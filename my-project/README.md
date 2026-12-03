@@ -3,7 +3,8 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: planning. No application code written yet. Waiting for your approval.**
+**Status: Phase 1 done — the app shell, navigation and saved settings work.
+Phase 2 (HSN and GST lookup) is next.**
 
 ---
 
