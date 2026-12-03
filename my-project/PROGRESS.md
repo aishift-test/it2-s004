@@ -2,9 +2,10 @@
 
 ## Current phase
 
-**Phase 4 is done.** Each buyer now has a status, a follow-up date and a dated history of
-notes, and you can see at a glance who is due or overdue. Phase 5 (the selling price
-calculator) is next.
+**Phase 5 is done.** You can now work out what to charge: enter what a unit costs you,
+the fee, the profit you want and the GST rate you confirmed, and the app shows the price,
+the tax and your profit. You can also keep market prices you have seen, with the source
+and the date. Phase 6 (quotations) is next.
 
 ## Roadmap
 
@@ -15,7 +16,7 @@ calculator) is next.
 | 2 | HSN and GST lookup, from the bundled official data file | **Done** |
 | 3 | Buyer discovery: source directory, CSV import, de-duplication | **Done** |
 | 4 | Buyer management (CRM): statuses, notes, follow-ups | **Done** |
-| 5 | Market research and selling price calculator | Not started |
+| 5 | Market research and selling price calculator | **Done** |
 | 6 | Quotation generator and PDF export | Not started |
 | 7 | GST invoice generator | Not started |
 | 8 | Dashboard and reports | Not started |
@@ -337,14 +338,128 @@ file if the columns are there — that is what makes a backup restore work.
 
 ---
 
-## Next up — Phase 5
+## Phase 5 — done
 
-1. A market research page: what similar products sell for, and where the price comes from.
-2. A selling price calculator: cost, packing, transport, the platform fee, your margin,
-   and the GST rate you confirmed — out comes a price.
-3. Round pricing, and a price list you can keep.
-4. Every number shows where it came from. No made-up market prices.
+### Files changed
+
+| File | What changed |
+|---|---|
+| `js/pricing.js` | New. The price sum, the page, your saved price list, and market prices you have seen. |
+| `index.html` | The Market & Pricing page was an empty placeholder. It now has three steps and two lists. |
+| `css/app.css` | Styles for the profit-basis choice, the save row and the comparison box. |
+| `js/store.js` | A new saved list for market prices. |
+| `js/ui.js` | The date helpers moved here, so the buyers page and this page share one copy. |
+| `js/buyers.js` | Uses the shared date helpers. No behaviour change. |
+| `js/app.js` | Refreshes the pricing page when settings or data change. |
+
+### What works
+
+**Step 1 — what one unit costs you.** What you pay for a unit, packing, transport, and
+anything else, all per unit. They add up to your landed cost. You can also give the unit
+you sell in (per piece, per kg) and how many units are in the order.
+
+**Step 2 — what to charge.** The fee a platform or agent takes, the profit you want, the
+rounding, and the GST rate you choose from the official list.
+
+**Step 3 — your price.** A table that adds up:
+
+```
+What one unit costs you          ₹115.00
+Platform or agent fee @10%       − ₹16.00
+Your profit                      ₹29.00
+Your price, before tax           ₹160.00
+GST @18%                         + ₹28.80
+What the customer pays           ₹188.80
+```
+
+Then the totals for the whole order, and two things worth knowing:
+
+- **Rounding always goes up.** Rounding down would quietly eat your profit. The app says
+  how much rounding added.
+- **The same profit is shown both ways.** "25% on your cost" and "18.13% of the selling
+  price" are the same ₹29, but they are not the same number, and people mix them up
+  constantly. The app never shows only one.
+
+**You can also work backwards.** Choose "Check a price I already have in mind", type the
+price, and the app tells you what profit it leaves. If that is a loss, it says so.
+
+**Your saved prices.** Save a price with a name and an HSN code. Load one back into the
+calculator later and change one number. Delete ones you no longer use.
+
+**Prices you have seen in the market.** Write down a price, the unit, where you saw it and
+the date. The app:
+
+- shows how old each price is — "Seen today", "Seen 5 days ago", "Seen about 6 months ago";
+- **marks anything over three months old** and tells you to check it again;
+- **sorts by the date you saw it**, newest first, so a stale price cannot sit at the top
+  looking current;
+- compares your price with the ones you saved **in the same unit only**. Per kg and per
+  piece are not the same thing, so averaging them would be a made-up number. The app says
+  how many prices it left out and why.
+
+### The rule we built to
+
+**The app does not fetch market prices and never invents one.** There is no free and legal
+price feed for Indian trade goods. So the page asks you what you saw, keeps the source and
+the date with it, and says plainly that a comparison is only as good as what you wrote
+down. Your instruction was "never generate fictional buyer information" and "do not use
+hardcoded or fictional data" — this is those rules, built into the page.
+
+The GST rate is the same rule as Phase 2: **you** choose it from the official slab list.
+The app does not pick one for you, and the page says GST is added on top of your price and
+is not your money.
+
+### How it was tested
+
+- **83 logic tests** on the price sum, run outside the browser. Every one of them checks
+  that `price − fee − cost = profit` and `price + GST = what the customer pays`, so the
+  rows on screen can never disagree with each other.
+  - Markup on cost: ₹100 cost + 25% = **₹125**.
+  - Margin on price: ₹100 cost ÷ (1 − 20%) = **₹125** — the same price, a different sum.
+  - Platform fee: ₹100 cost, 25% markup, 10% fee → price **₹138.89**, fee ₹13.89, profit
+    still exactly ₹25.
+  - Fee **and** margin together: 10% + 15% → **₹133.33**, and the margin is still the 15%
+    that was asked for.
+  - GST is added on top and **does not change your profit**.
+  - Rounding: ₹143.75 up to the next ₹10 is ₹150, which is ₹6.25 more profit. Checked
+    across all five steps that rounding never rounds down.
+  - Refused, with a reason: no cost, a 100% fee, a fee and margin that add to 100% or more.
+  - A loss is worked out and shown, not hidden.
+  - Letters in a number box, and negative numbers, are ignored rather than turning into NaN.
+- **In a real browser:** the whole calculation changing as you type, both profit bases,
+  switching to check mode and back, saving a price, saving with no name, loading one back,
+  deleting one, adding a market price with the button and with Enter, every refusal
+  message, and everything still there after a reload.
+- **The date guard, twice over:** the browser's own date box refuses 30 February, and the
+  shared date reader refuses it too, so a bad date cannot get in by any route.
+- **Market ordering:** four prices added out of order come back newest-first, with the
+  undated one last.
+- **At 320, 375, 390, 430, 768, 1000 and 1440 px:** all 8 pages, no sideways scrolling,
+  no console errors. Screenshots checked by eye at desktop and phone width.
+- All 8 pages re-checked, so Phases 1 to 4 still work.
+
+### Bugs found and fixed while testing
+
+1. In "check a price" mode the page still said "you asked for 25% as a markup on your
+   cost", when you had not asked for any profit. It now says what the price you typed
+   leaves you.
+2. **Prices in a different unit were quietly left out of the average.** With two per-piece
+   prices and one per-kg price, the average used only the two and said nothing about the
+   third. The app now says how many prices it left out and why.
+3. The market list was in the order you typed the prices in, so a price you wrote down six
+   months ago could sit at the top looking current. It now sorts by the date you saw it.
+
+---
+
+## Next up — Phase 6
+
+1. Make a quotation for a saved buyer, using a price from your price list.
+2. The buyer's details, your company details and the GST split (CGST + SGST or IGST)
+   filled in for you, with the rate that price was saved at.
+3. A quotation number, a date, and how long the price holds.
+4. Preview it, then download it as a PDF you can send.
+5. Turn a quotation into an invoice later without typing anything twice.
 
 ## Open questions for you
 
-1. Nothing blocking. Phase 5 can start when you say go.
+1. Nothing blocking. Phase 6 can start when you say go.

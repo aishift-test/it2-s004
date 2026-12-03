@@ -3,10 +3,10 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: Phase 4 done — the app shell, saved settings, the HSN & GST lookup with the
-tax sum, buyer import and de-duplication, and the buyer CRM (seven statuses, a dated
-note history, follow-up dates and a due list) all work. Phase 5 (the selling price
-calculator) is next.**
+**Status: Phase 5 done — the app shell, saved settings, the HSN & GST lookup with the tax
+sum, buyer import and de-duplication, the buyer CRM (statuses, a dated note history,
+follow-up dates and a due list), and the selling price calculator with a saved price list
+and market prices you enter yourself all work. Phase 6 (quotations) is next.**
 
 ---
 
@@ -52,6 +52,26 @@ So the app does **not** invent buyer data. Instead it gives you:
    browser and never uploaded.
 3. **De-duplication** on the way in, and a **Detail** score on every record — how many of
    the ten key fields are filled. (It is not a score of how good a buyer is.)
+
+### Why there is no market price feed either
+
+The pricing page needs to know what similar products sell for. We looked, and the answer
+is the same shape as buyer discovery:
+
+- **No free and legal API** returns current Indian trade prices. The data sits behind paid
+  subscriptions (Agmarknet's own bulk feeds, commodity exchanges, paid market-research
+  platforms), and none of them is free for a student project.
+- **Published prices are usually asking prices**, not sale prices, and they go stale in
+  weeks.
+- The app's rules say **no paid services** and **no fictional data**. So we did not invent
+  a feed and we did not ship a hardcoded "typical price" table, which would be worse than
+  useless — it would look authoritative and be wrong.
+
+Instead the pricing page asks **you** what you saw, keeps the source and the date with it,
+tells you how old each price is, and marks anything over three months old. Averaging is
+done **only between prices in the same unit**, because per-kg and per-piece are not the
+same thing. The page says plainly that the app did not fetch these prices and cannot check
+them.
 
 ### How de-duplication works
 
@@ -170,7 +190,7 @@ my-project/
   js/sources.js     the directory of public buyer sources
   js/buyers.js      buyer records, de-duplication, the Buyers page
   js/find.js        the Find Buyers page and the CSV importer
-  js/pricing.js     selling price calculator
+  js/pricing.js     selling price calculator, saved prices, market prices
   js/quote.js       quotation generator
   js/invoice.js     GST invoice generator
   js/dashboard.js   numbers and charts
@@ -188,8 +208,10 @@ my-project/
    do not allow.
 3. **Not official e-invoicing.** We make a normal GST invoice. IRN generation, e-way bills and
    GST filing need a licensed GSP. The app will say this on the invoice screen.
-4. **No market price feed.** You enter the prices you observe. The app stores the source and
-   the date, and shows how old each price is.
+4. **No market price feed, and no made-up prices.** You enter the prices you observe. The
+   app stores the source and the date, shows how old each price is, marks anything over
+   three months old, and sorts by the date you saw it. A comparison is only as good as
+   what you wrote down — the app did not fetch those prices and cannot check them.
 5. **GST rates change, and we do not ship them.** The free rate files are out of date, so
    the app asks you to confirm the rate yourself and stamps the date on it. Always check
    against the official GST portal before you bill a customer.
@@ -210,6 +232,18 @@ my-project/
     appears in the due count, and a buyer marked Order Confirmed or Not Interested is
     treated as finished and drops off it. The app is a reminder list, not a calendar —
     it cannot send you anything.
+11. **The price calculator is arithmetic, not advice.** It works out the price that
+    follows from the numbers you type. It has no idea whether ₹160 is a price anyone will
+    pay. The market prices you enter are the only reality check, and only you can judge
+    them.
+12. **"Profit" means two different things, and the app always shows both.** 25% on your
+    cost and 25% of the selling price are not the same price. Every result shows the
+    profit as a markup on your cost *and* as a margin on the selling price, so the two
+    can never be confused.
+13. **The price list and market prices are not linked to buyers or quotations yet.** A
+    saved price carries its own GST rate and HSN code, and Phase 6 will use them when it
+    builds a quotation, so the rate on a quote matches the rate the price was worked out
+    at. Until then, the two pages are separate.
 
 ## 7. Cost
 
