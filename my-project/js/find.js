@@ -113,14 +113,22 @@ window.App = window.App || {};
     return buyers.rowsToBuyers(parsed, map, els.hasHeader.checked);
   }
 
+  function dupMode() {
+    var picked = document.querySelector('input[name="dupMode"]:checked');
+    return picked ? picked.value : "skip";
+  }
+
   function drawPreview() {
     var incoming = currentBuyers();
-    var split = buyers.splitDuplicates(incoming, store.get().buyers, els.dupMode.value);
+    var split = buyers.splitDuplicates(incoming, store.get().buyers, dupMode());
 
     var html = '<div class="import-sum">' +
       '<span class="badge badge-muted">' + incoming.length + " rows read</span>" +
       '<span class="badge badge-ok">' + split.fresh.length + " new</span>" +
       '<span class="badge badge-warn">' + split.repeats.length + " already saved</span>" +
+      (split.folded
+        ? '<span class="badge badge-muted">' + split.folded + " rows joined to a row above</span>"
+        : "") +
       "</div>";
 
     if (incoming.length && !incoming[0].company) {
@@ -152,15 +160,17 @@ window.App = window.App || {};
     }
 
     els.preview.innerHTML = html;
-    els.importGo.disabled = !split.fresh.length && !split.repeats.length;
-    els.importGo.textContent = split.fresh.length
-      ? "Import " + split.fresh.length + " new buyers"
+
+    var work = split.fresh.length + (dupMode() === "update" ? split.repeats.length : 0);
+    els.importGo.disabled = !work;
+    els.importGo.textContent = work
+      ? "Import " + work + (work === 1 ? " buyer" : " buyers")
       : "Nothing new to import";
   }
 
   function doImport() {
     var incoming = currentBuyers();
-    var mode = els.dupMode.value;
+    var mode = dupMode();
     var split = buyers.splitDuplicates(incoming, store.get().buyers, mode);
 
     var all = store.get().buyers;
@@ -217,7 +227,7 @@ window.App = window.App || {};
     els.paste = document.getElementById("csvPaste");
     els.file = document.getElementById("csvFile");
     els.hasHeader = document.getElementById("csvHeader");
-    els.dupMode = document.getElementById("csvDupMode");
+    els.dupField = document.querySelector(".radio-set");
     els.importCard = document.getElementById("importCard");
     els.mapWrap = document.getElementById("mapWrap");
     els.preview = document.getElementById("importPreview");
@@ -249,7 +259,7 @@ window.App = window.App || {};
     document.getElementById("csvExample").addEventListener("click", function () {
       els.paste.value =
         "Company name,Contact person,Email,Phone,City,State,Industry,Products,GSTIN,Source\n" +
-        "Example Textiles Pvt Ltd,Anil Sharma,anil@example.com,9820012345,Surat,Gujarat,Textiles,Cotton fabric,24AAAAA0000A1Z5,My own list";
+        "Example Textiles Pvt Ltd,Anil Sharma,anil@example.com,9820012345,Surat,Gujarat,Textiles,Cotton fabric,24AAAAA0000A1Z8,My own list";
       ui.toast("A sample line is in the box. Replace it with your own list.", "ok");
     });
 
@@ -270,7 +280,7 @@ window.App = window.App || {};
       drawPreview();
     });
 
-    els.dupMode.addEventListener("change", drawPreview);
+    if (els.dupField) els.dupField.addEventListener("change", drawPreview);
     els.importGo.addEventListener("click", doImport);
     document.getElementById("importCancel").addEventListener("click", cancelImport);
   }

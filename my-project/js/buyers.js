@@ -198,39 +198,64 @@ window.App = window.App || {};
     return out;
   }
 
-  /* Sort incoming rows into new ones and repeats.
-     `mode` is "skip" or "update". */
+  /* Sort incoming rows into three piles:
+
+       fresh    — buyers we do not have yet
+       repeats  — rows that match a buyer already saved
+       folded   — rows inside the same file that name the same company
+
+     A company often appears twice in one list, once with a phone
+     number and once with an email. Those two rows are one buyer,
+     so we join them together instead of throwing one away.
+     `mode` is "skip" or "update", and it only affects `repeats`. */
   function splitDuplicates(incoming, existing, mode) {
     var known = {};
-    var i;
+    var i, k;
 
     for (i = 0; i < existing.length; i++) {
       var keys = allKeys(existing[i]);
-      for (var k = 0; k < keys.length; k++) known[keys[k]] = existing[i];
+      for (k = 0; k < keys.length; k++) known[keys[k]] = existing[i];
     }
 
     var fresh = [];
+    var pending = {};   /* key -> a row we are about to add */
     var repeats = [];
+    var folded = 0;
 
     for (i = 0; i < incoming.length; i++) {
       var row = incoming[i];
       var rowKeys = allKeys(row);
-      var found = null;
-      for (var j = 0; j < rowKeys.length; j++) {
-        if (known[rowKeys[j]]) { found = known[rowKeys[j]]; break; }
+      var j;
+
+      /* 1. Do we already have this buyer saved? */
+      var saved = null;
+      for (j = 0; j < rowKeys.length; j++) {
+        if (known[rowKeys[j]]) { saved = known[rowKeys[j]]; break; }
+      }
+      if (saved) {
+        repeats.push({ row: row, match: saved, mode: mode });
+        for (j = 0; j < rowKeys.length; j++) known[rowKeys[j]] = saved;
+        continue;
       }
 
-      if (found) {
-        repeats.push({ row: row, match: found, mode: mode });
-        /* A repeat inside the same file should not come in twice. */
-        for (var m = 0; m < rowKeys.length; m++) known[rowKeys[m]] = found;
-      } else {
-        fresh.push(row);
-        for (var n = 0; n < rowKeys.length; n++) known[rowKeys[n]] = row;
+      /* 2. Is it a second row for a buyer we are about to add? */
+      var twin = null;
+      for (j = 0; j < rowKeys.length; j++) {
+        if (pending[rowKeys[j]]) { twin = pending[rowKeys[j]]; break; }
       }
+      if (twin) {
+        mergeInto(twin, row);
+        folded++;
+        for (j = 0; j < rowKeys.length; j++) pending[rowKeys[j]] = twin;
+        continue;
+      }
+
+      /* 3. Something new. */
+      fresh.push(row);
+      for (j = 0; j < rowKeys.length; j++) pending[rowKeys[j]] = row;
     }
 
-    return { fresh: fresh, repeats: repeats };
+    return { fresh: fresh, repeats: repeats, folded: folded };
   }
 
   /* Copy the filled fields of `from` onto `to`. Blanks never win. */
@@ -330,12 +355,15 @@ window.App = window.App || {};
     }
     if (!row.company) row.company = row.email || row.phone;
 
-    if (row.email && !App.ui.check.email(row.email)) {
-      ui.toast("That email address does not look right.", "bad");
+    /* The checks give back { ok: true } or { ok: false, why: "…" }. */
+    var emailCheck = ui.check.email(row.email);
+    if (!emailCheck.ok) {
+      ui.toast(emailCheck.why || "That email address does not look right.", "bad");
       return;
     }
-    if (row.gstin && !App.ui.check.gstin(row.gstin)) {
-      ui.toast("That GSTIN is not valid. Check the 15 characters.", "bad");
+    var gstinCheck = ui.check.gstin(row.gstin);
+    if (!gstinCheck.ok) {
+      ui.toast(gstinCheck.why || "That GSTIN is not valid.", "bad");
       return;
     }
 
@@ -439,6 +467,11 @@ window.App = window.App || {};
     if (row.contact) bits.push(ui.esc(row.contact) + (row.role ? " · " + ui.esc(row.role) : ""));
     if (row.email) bits.push('<a href="mailto:' + ui.esc(row.email) + '">' + ui.esc(row.email) + "</a>");
     if (row.phone) bits.push(ui.esc(row.phone));
+    if (row.website) {
+      var site = row.website.replace(/^https?:\/\//, "");
+      bits.push('<a href="' + ui.esc(/^https?:\/\//.test(row.website) ? row.website : "https://" + site) +
+        '" target="_blank" rel="noopener noreferrer">' + ui.esc(site) + "</a>");
+    }
 
     var place = [row.city, row.state, row.country].filter(function (v) { return v; }).join(", ");
 

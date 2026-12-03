@@ -120,6 +120,11 @@
               placeholder="Company name,Contact person,Email,Phone,City,State,Industry,Products,GSTIN,Source"></textarea>
           </label>
 
+          <label class="check">
+            <input type="checkbox" id="csvHeader" checked>
+            <span>The first row holds the column names</span>
+          </label>
+
           <div class="btn-row">
             <input type="file" id="csvFile" accept=".csv,.txt,text/csv" class="visually-hidden">
             <button class="btn btn-ghost" type="button" id="csvPick">Choose a CSV file</button>
@@ -132,11 +137,6 @@
 
         <div class="card" id="importCard" hidden>
           <h2>Check before you import</h2>
-
-          <label class="check">
-            <input type="checkbox" id="csvHeader" checked>
-            <span>The first row holds the column names</span>
-          </label>
 
           <div id="mapWrap"></div>
 
