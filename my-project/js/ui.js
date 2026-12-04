@@ -58,6 +58,68 @@ window.App = window.App || {};
     return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
   };
 
+  /* ---------- Amount in words ---------- */
+
+  /* Indian numbering: crore, lakh, thousand, hundred. Not million —
+     an Indian quotation that says "one million" looks wrong. */
+  var WORDS_ONES = ["", "one", "two", "three", "four", "five", "six", "seven",
+    "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+    "sixteen", "seventeen", "eighteen", "nineteen"];
+  var WORDS_TENS = ["", "", "twenty", "thirty", "forty", "fifty",
+    "sixty", "seventy", "eighty", "ninety"];
+
+  function under100(n) {
+    if (n < 20) return WORDS_ONES[n];
+    var ten = WORDS_TENS[Math.floor(n / 10)];
+    var one = WORDS_ONES[n % 10];
+    return one ? ten + "-" + one : ten;
+  }
+
+  function inIndianWords(n) {
+    if (n === 0) return "zero";
+
+    var parts = [];
+    var crore = Math.floor(n / 10000000);
+    var lakh = Math.floor((n % 10000000) / 100000);
+    var thousand = Math.floor((n % 100000) / 1000);
+    var hundred = Math.floor((n % 1000) / 100);
+    var rest = n % 100;
+
+    if (crore) parts.push(inIndianWords(crore) + " crore");
+    if (lakh) parts.push(under100(lakh) + " lakh");
+    if (thousand) parts.push(under100(thousand) + " thousand");
+    if (hundred) parts.push(WORDS_ONES[hundred] + " hundred");
+    if (rest) parts.push(under100(rest));
+
+    return parts.join(" ");
+  }
+
+  function capitalise(text) {
+    return String(text).replace(/(^|[\s-])([a-z])/g, function (all, before, letter) {
+      return before + letter.toUpperCase();
+    });
+  }
+
+  /* "Rupees One Lakh Five Thousand and Fifty Paise Only" */
+  ui.amountInWords = function (amount) {
+    var value = Number(amount);
+    if (!isFinite(value)) return "";
+
+    var negative = value < 0;
+    value = Math.abs(value);
+
+    /* Work in paise so that rounding is done once, on whole numbers. */
+    var totalPaise = Math.round(value * 100);
+    var rupees = Math.floor(totalPaise / 100);
+    var paise = totalPaise % 100;
+
+    var text = "Rupees " + capitalise(inIndianWords(rupees));
+    if (paise) text += " and " + capitalise(under100(paise)) + " Paise";
+    if (negative) text = "Minus " + text;
+
+    return text + " Only";
+  };
+
   /* ---------- Dates ---------- */
 
   /* Read "YYYY-MM-DD" into a real date, or null.
