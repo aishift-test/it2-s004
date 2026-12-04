@@ -193,10 +193,19 @@ window.App = window.App || {};
 
      Each line is taxed on its own, because each line has its own
      rate. The line results are then added up, which is what an
-     Indian invoice does. */
+     Indian invoice does.
+
+     When either state is missing the tax CANNOT be worked out, and
+     the app says so instead of guessing. It does not quietly
+     assume IGST. `known` tells the page which of the two it is. */
   function totals(quote) {
-    var same = sameStateFor(quote);
+    var seller = String(store.settings().state || "");
+    var place = String(quote.placeOfSupply || "");
+    var known = !!seller && !!place;
+    var same = known && seller === place;
+
     var out = {
+      known: known,
       sameState: same,
       taxable: 0, cgst: 0, sgst: 0, igst: 0, cess: 0, totalTax: 0, total: 0,
       lines: []
@@ -216,6 +225,13 @@ window.App = window.App || {};
       out.cess += tax.cess;
       out.totalTax += tax.totalTax;
       out.total += tax.total;
+    }
+
+    if (!known) {
+      /* No tax rows at all, and no total that pretends to include tax. */
+      out.cgst = 0; out.sgst = 0; out.igst = 0; out.cess = 0;
+      out.totalTax = 0;
+      out.total = out.taxable;
     }
 
     out.taxable = ui.round2(out.taxable);
@@ -443,30 +459,40 @@ window.App = window.App || {};
       slots[i].textContent = line && line.amount ? money(line.amount) : "";
     }
 
-    var html = '<table class="sum"><tbody>';
+    if (sum.taxable <= 0) {
+      els.totals.innerHTML =
+        '<table class="sum"><tbody></tbody></table>' +
+        '<p class="muted">Put a quantity and a rate on a line to see the total.</p>';
+      return;
+    }
 
-    if (sum.taxable > 0) {
-      html += row("Taxable value", money(sum.taxable));
+    var html = '<table class="sum"><tbody>' + row("Taxable value", money(sum.taxable));
+
+    if (sum.known) {
       if (sum.sameState) {
         html += row("CGST", money(sum.cgst));
         html += row("SGST", money(sum.sgst));
-      } else if (sum.igst) {
+      } else {
         html += row("IGST", money(sum.igst));
       }
       if (sum.cess) html += row("Compensation cess", money(sum.cess));
       html += '<tr class="sum-total"><th>Total</th><td>' + ui.esc(money(sum.total)) + "</td></tr>";
-      html += "</tbody></table>";
-      html += '<p class="hint">' + ui.esc(ui.amountInWords(sum.total)) + "</p>";
+    }
 
-      if (!sum.sameState) {
-        html += '<p class="hint">This is an <b>inter-state</b> supply, so it is IGST. ' +
-                "Choose the buyer's state in step 3 if that is wrong.</p>";
-      } else {
-        html += '<p class="hint">This is an <b>intra-state</b> supply, so it is CGST + SGST.</p>';
-      }
+    html += "</tbody></table>";
+
+    if (!sum.known) {
+      html += '<p class="hint is-bad">' +
+        (String(store.settings().state || "")
+          ? "Choose the <b>place of supply</b> in step 3. The app will not guess the tax."
+          : "Set your own <b>state</b> in Settings first. Without it the app cannot tell " +
+            "CGST + SGST from IGST, and it will not guess.") +
+        "</p>";
     } else {
-      html += "</tbody></table>";
-      html += '<p class="muted">Put a quantity and a rate on a line to see the total.</p>';
+      html += '<p class="hint">' + ui.esc(ui.amountInWords(sum.total)) + "</p>";
+      html += '<p class="hint">' + (sum.sameState
+        ? "This is an <b>intra-state</b> supply, so it is CGST + SGST."
+        : "This is an <b>inter-state</b> supply, so it is IGST.") + "</p>";
     }
 
     els.totals.innerHTML = html;
@@ -633,6 +659,18 @@ window.App = window.App || {};
       return;
     }
 
+    /* The tax cannot be worked out without both states, and the app
+       will not guess one. So the quotation is not saved until the
+       place of supply is chosen. */
+    if (!String(store.settings().state || "")) {
+      ui.toast("Set your own state in Settings first. Without it the tax split cannot be worked out.", "bad");
+      return;
+    }
+    if (!editing.placeOfSupply) {
+      ui.toast("Choose the place of supply in step 3. The tax depends on it.", "warn");
+      return;
+    }
+
     /* Two quotations must never share a number. */
     var quotes = store.get().quotes;
     var wanted = String(editing.number || "").trim() || nextNumber();
@@ -747,11 +785,13 @@ window.App = window.App || {};
       '<div><p class="doc-label">Place of supply</p>' +
         '<p class="doc-line">' +
           ui.esc(quote.placeOfSupply ? App.stateName(quote.placeOfSupply) : "not set") + "</p>" +
-        '<p class="doc-line">' + (sum.sameState ? "CGST + SGST" : "IGST") + "</p>" +
+        '<p class="doc-line">' +
+          (sum.known ? (sum.sameState ? "CGST + SGST" : "IGST") : "tax not worked out") +
+        "</p>" +
       "</div>" +
     "</div>";
 
-    html += '<table class="doc-table"><thead><tr>' +
+    html += '<div class="doc-table-wrap"><table class="doc-table"><thead><tr>' +
       "<th>#</th><th>Description</th><th>HSN</th>" +
       '<th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th>' +
       "</tr></thead><tbody>";
@@ -772,7 +812,7 @@ window.App = window.App || {};
       "</tr>";
     }
 
-    html += "</tbody></table>";
+    html += "</tbody></table></div>";
 
     html += '<div class="doc-bottom">' +
       '<div class="doc-terms">' +
@@ -782,15 +822,19 @@ window.App = window.App || {};
       "</div>" +
       '<div class="doc-totals"><table class="sum"><tbody>' +
         row("Taxable value", ui.money(sum.taxable, currency)) +
-        (sum.sameState
-          ? row("CGST", ui.money(sum.cgst, currency)) + row("SGST", ui.money(sum.sgst, currency))
-          : row("IGST", ui.money(sum.igst, currency))) +
-        (sum.cess ? row("Compensation cess", ui.money(sum.cess, currency)) : "") +
-        '<tr class="sum-total"><th>Total</th><td>' + ui.esc(ui.money(sum.total, currency)) + "</td></tr>" +
+        (sum.known
+          ? (sum.sameState
+              ? row("CGST", ui.money(sum.cgst, currency)) + row("SGST", ui.money(sum.sgst, currency))
+              : row("IGST", ui.money(sum.igst, currency))) +
+            (sum.cess ? row("Compensation cess", ui.money(sum.cess, currency)) : "") +
+            '<tr class="sum-total"><th>Total</th><td>' + ui.esc(ui.money(sum.total, currency)) + "</td></tr>"
+          : "") +
       "</tbody></table></div>" +
     "</div>";
 
-    html += '<p class="doc-words">' + ui.esc(ui.amountInWords(sum.total)) + "</p>";
+    html += sum.known
+      ? '<p class="doc-words">' + ui.esc(ui.amountInWords(sum.total)) + "</p>"
+      : '<p class="doc-words">Tax not worked out: the place of supply or your own state is missing.</p>';
 
     html += '<div class="doc-sign">' +
       "<p>For " + ui.esc(settings.companyName || "us") + "</p>" +
@@ -834,6 +878,14 @@ window.App = window.App || {};
     els.doc = document.getElementById("quoteDoc");
     els.viewStatus = document.getElementById("quoteStatus");
     els.viewNote = document.getElementById("quoteValidNote");
+
+    /* The status list is built here so the two lists can never drift apart. */
+    for (var s = 0; s < STATUSES.length; s++) {
+      var option = document.createElement("option");
+      option.value = STATUSES[s];
+      option.textContent = STATUSES[s];
+      els.viewStatus.appendChild(option);
+    }
 
     document.getElementById("quoteNew").addEventListener("click", function () { openEditor(null); });
     document.getElementById("quoteCancel").addEventListener("click", function () {
@@ -909,6 +961,13 @@ window.App = window.App || {};
       readForm();
     });
 
+    /* The place of supply decides CGST + SGST or IGST, so changing it
+       must redraw the tax straight away. */
+    els.form.elements.q_place.addEventListener("change", function () {
+      readForm();
+      drawTotals();
+    });
+
     els.search.addEventListener("input", drawList);
     els.filter.addEventListener("change", drawList);
 
@@ -931,13 +990,15 @@ window.App = window.App || {};
     drawList();
   }
 
-  /* Redraw when a buyer or a price changes somewhere else. */
+  /* Redraw when a buyer, a price or a setting changes somewhere else.
+     The tax depends on your own state, so an open editor is redrawn too. */
   function refresh() {
     if (!els.list) return;
     drawList();
+    if (editing && !els.editor.hidden) drawTotals();
   }
 
-  App.quote = {
+  App.quotes = {
     init: init,
     refresh: refresh,
     blank: blank,

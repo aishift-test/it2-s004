@@ -4,6 +4,7 @@
    2. Base          6. Buttons
    3. Sidebar       7. Toasts
    4. Topbar        8. Bigger screens
+                    9. Quotations and the printed page
    ============================================================ */
 
 /* ---------- 1. Tokens ---------- */
@@ -552,4 +553,125 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
   main{padding:24px 28px}
   .grid-4{grid-template-columns:repeat(4,1fr)}
   .save-bar{justify-content:flex-end}
+}
+
+/* ---------- 9. Quotations ---------- */
+
+/* One product line in the editor. */
+.line{
+  border:1px solid var(--line);border-radius:var(--r);
+  background:#fbfcfe;padding:14px;margin-top:14px;
+}
+.line-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.line-no{
+  flex:0 0 auto;width:22px;height:22px;border-radius:50%;
+  background:var(--brand);color:#fff;
+  font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.line-sum{
+  margin-left:auto;font-size:13.5px;font-weight:600;
+  font-variant-numeric:tabular-nums;color:#344054;
+}
+.line-drop{
+  flex:0 0 auto;border:0;background:none;cursor:pointer;
+  color:var(--muted);font-size:20px;line-height:1;padding:2px 5px;border-radius:6px;
+}
+.line-drop:hover{color:var(--bad)}
+#quoteAddLine{margin-top:14px}
+
+/* ---------- The quotation document ---------- */
+
+.doc{background:#fff;color:#1a2233;padding:24px 20px}
+
+.doc-top{
+  display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;
+  border-bottom:2px solid #1a2233;padding-bottom:14px;margin-bottom:16px;
+}
+.doc-seller{margin:0 0 5px;font-size:16px;font-weight:700;color:#1a2233;overflow-wrap:anywhere}
+.doc-line{margin:0 0 3px;font-size:12.5px;color:#475467;overflow-wrap:anywhere}
+.doc-meta{min-width:190px}
+.doc-kind{
+  margin:0 0 7px;font-size:17px;font-weight:700;
+  letter-spacing:.1em;color:#1a2233;
+}
+
+.doc-parties{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:18px}
+.doc-parties > div{flex:1 1 210px;min-width:0}
+.doc-label{
+  margin:0 0 6px;font-size:10.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+}
+
+/* The line table. It scrolls sideways on a narrow phone rather than
+   pushing the page wide, and it fits an A4 sheet when printed. */
+.doc-table-wrap{overflow-x:auto;margin-bottom:16px}
+.doc-table{width:100%;border-collapse:collapse;min-width:440px}
+.doc-table th,.doc-table td{
+  padding:8px 6px;font-size:12.5px;text-align:left;
+  vertical-align:top;border-bottom:1px solid var(--line);
+}
+.doc-table thead th{
+  font-size:10.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--muted);border-bottom:1.5px solid #1a2233;
+}
+.doc-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.doc-hsn{white-space:nowrap;color:#475467}
+.doc-unit{color:var(--muted);font-size:11.5px}
+
+.doc-bottom{display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+.doc-terms{flex:1 1 240px;min-width:0;font-size:12.5px;color:#475467}
+.doc-terms p{margin:0 0 7px;overflow-wrap:anywhere}
+.doc-totals{flex:0 1 270px;min-width:210px}
+.doc-totals .sum th,.doc-totals .sum td{font-size:13px;padding:6px 0}
+.doc-totals .sum-total th,.doc-totals .sum-total td{font-size:15px;padding-top:9px}
+
+.doc-words{
+  margin:0 0 22px;padding:9px 12px;border-radius:var(--r-sm);
+  background:#f5f7fb;font-size:12.5px;font-weight:600;color:#1a2233;
+}
+.doc-sign{text-align:right;font-size:12.5px;color:#475467}
+.doc-sign p{margin:0 0 4px}
+.doc-sign .doc-sign-line{
+  display:inline-block;margin-top:40px;padding-top:5px;
+  border-top:1px solid var(--muted);
+}
+.doc-foot{
+  margin:20px 0 0;padding-top:10px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--muted);
+}
+
+/* The buttons above the document sit on one line and stay put. */
+.view-bar{margin:0 0 14px}
+
+@media (min-width:700px){
+  .doc{padding:30px 28px}
+  .doc-meta{text-align:right}
+}
+
+/* ---------- 10. The printed page ---------- */
+
+/* "Print or save as PDF" should print the quotation, and nothing
+   else: no menu, no top bar, no buttons. This is the free way to
+   make a PDF, and the rupee sign comes out right because the
+   browser draws the page itself. */
+@media print{
+  body{background:#fff;font-size:12pt}
+  .sidebar,.topbar,.scrim,.foot,.toasts,.no-print{display:none!important}
+  .main{margin-left:0!important}
+  main{padding:0!important}
+  .page[hidden]{display:none!important}
+
+  .doc{
+    border:0;border-radius:0;box-shadow:none;
+    padding:0;margin:0;
+  }
+  .doc-table-wrap{overflow:visible}
+  .doc-table{min-width:0}
+  .doc-table thead{display:table-header-group}
+  .doc-table tr{page-break-inside:avoid}
+  .doc-parties,.doc-bottom,.doc-sign{page-break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+
+  @page{margin:14mm}
 }

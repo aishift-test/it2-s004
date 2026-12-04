@@ -161,6 +161,7 @@ window.App = window.App || {};
       drawDashboard();
       if (App.settings) App.settings.showStorage();
       if (App.pricing && App.pricing.refresh) App.pricing.refresh();
+      if (App.quotes && App.quotes.refresh) App.quotes.refresh();
     };
 
     /* Buyers, prices, quotes or invoices changed: refresh what they change. */
@@ -168,6 +169,7 @@ window.App = window.App || {};
       drawDashboard();
       if (App.buyers && App.buyers.refresh) App.buyers.refresh();
       if (App.pricing && App.pricing.refresh) App.pricing.refresh();
+      if (App.quotes && App.quotes.refresh) App.quotes.refresh();
     };
 
     refreshChip();

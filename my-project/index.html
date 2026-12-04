@@ -548,14 +548,229 @@
 
       <!-- ---------- QUOTATIONS ---------- -->
       <section class="page" id="page-quotes" hidden>
-        <div class="card empty">
-          <span class="empty-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>
-          </span>
-          <h2>No quotations yet</h2>
-          <p>This page arrives in <b>Phase 6</b>.</p>
-          <p class="muted">Make a quotation from a saved buyer, preview it, download it as a PDF, and turn it into an invoice later without typing anything twice.</p>
+
+        <!-- ========== the list ========== -->
+        <div id="quoteList">
+
+          <div class="note note-big">
+            <b>A quotation is an offer, not a tax invoice.</b>
+            It says what you will sell, at what price, until which date. The buyer's details
+            are <b>copied</b> onto it when you save, so a quotation you sent last month still
+            says what it said. Your data stays in this browser — nothing is uploaded.
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <label class="toolbar-search">
+                <span class="visually-hidden">Search your quotations</span>
+                <input type="search" id="quoteSearch" placeholder="Search number, buyer, product…" autocomplete="off">
+              </label>
+              <label class="toolbar-pick">
+                <span class="visually-hidden">Filter</span>
+                <select id="quoteFilter">
+                  <option value="all">All quotations</option>
+                  <option value="Draft">Draft</option>
+                  <option value="Sent">Sent</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Declined">Declined</option>
+                  <option value="expired">Ran out</option>
+                </select>
+              </label>
+              <div class="toolbar-buttons">
+                <button class="btn btn-primary" type="button" id="quoteNew">New quotation</button>
+              </div>
+            </div>
+            <p class="hint" id="quoteCount" role="status"></p>
+            <div id="quoteRecords"></div>
+          </div>
         </div>
+
+        <!-- ========== the editor ========== -->
+        <div id="quoteEditor" hidden>
+          <form id="quoteForm" novalidate>
+
+            <!-- STEP 1: who it is for -->
+            <div class="card">
+              <div class="step-head">
+                <span class="step-no">1</span>
+                <h2>Who it is for</h2>
+              </div>
+              <p class="muted">Pick a saved buyer and the boxes below fill in. You can type
+                 over anything. The buyer's name is the only box you must fill.</p>
+
+              <label class="field">
+                <span>Saved buyer</span>
+                <select id="quoteBuyerPick"></select>
+                <small class="hint">The buyer's state is read from the first two digits of
+                  their GSTIN, and that decides CGST + SGST or IGST.</small>
+              </label>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Company name</span>
+                  <input type="text" name="b_company" maxlength="120" placeholder="Patel Traders">
+                </label>
+                <label class="field">
+                  <span>Contact person <em>(optional)</em></span>
+                  <input type="text" name="b_contact" maxlength="80" placeholder="Mr. Rakesh Patel">
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Email <em>(optional)</em></span>
+                  <input type="email" name="b_email" maxlength="120" placeholder="buyer@example.com">
+                </label>
+                <label class="field">
+                  <span>Phone <em>(optional)</em></span>
+                  <input type="tel" name="b_phone" maxlength="20" placeholder="+91 98765 43210">
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Address line 1 <em>(optional)</em></span>
+                  <input type="text" name="b_address1" maxlength="120" placeholder="Shop 4, Ring Road">
+                </label>
+                <label class="field">
+                  <span>Address line 2 <em>(optional)</em></span>
+                  <input type="text" name="b_address2" maxlength="120" placeholder="Near Bus Stand">
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>City <em>(optional)</em></span>
+                  <input type="text" name="b_city" maxlength="60" placeholder="Ahmedabad">
+                </label>
+                <label class="field">
+                  <span>PIN code <em>(optional)</em></span>
+                  <input type="text" name="b_pincode" inputmode="numeric" maxlength="6" placeholder="380001">
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Buyer's GSTIN <em>(optional)</em></span>
+                <input type="text" name="b_gstin" maxlength="15" spellcheck="false" placeholder="24AAAAA0000A1Z5">
+                <small class="hint">Leave empty if the buyer is not registered. The app does
+                  not check this GSTIN — check it yourself on the GST portal.</small>
+              </label>
+            </div>
+
+            <!-- STEP 2: what you are selling -->
+            <div class="card">
+              <div class="step-head">
+                <span class="step-no">2</span>
+                <h2>What you are selling</h2>
+              </div>
+              <p class="muted">Each line carries its own GST rate, because different products
+                 have different rates. The app does not choose a rate for you.</p>
+
+              <label class="field">
+                <span>Add a line from your price list <em>(optional)</em></span>
+                <select id="quotePricePick"></select>
+                <small class="hint">A saved price brings its own GST rate and HSN code with it,
+                  so the rate here matches the rate it was worked out at.</small>
+              </label>
+
+              <div id="quoteLines"></div>
+
+              <button class="btn btn-ghost" type="button" id="quoteAddLine">Add another line</button>
+            </div>
+
+            <!-- STEP 3: dates, tax place and terms -->
+            <div class="card">
+              <div class="step-head">
+                <span class="step-no">3</span>
+                <h2>Number, dates and terms</h2>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Quotation number</span>
+                  <input type="text" name="q_number" maxlength="24" spellcheck="false">
+                  <small class="hint">The prefix comes from Settings. If the number is already
+                    used, the app saves it under the next free one and tells you.</small>
+                </label>
+                <label class="field">
+                  <span>Date</span>
+                  <input type="date" name="q_date">
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Price holds until</span>
+                  <input type="date" name="q_valid">
+                  <small class="hint">Most traders hold a price for 15 days. After that the
+                    buyer must ask again.</small>
+                </label>
+                <label class="field">
+                  <span>Place of supply</span>
+                  <select name="q_place" id="quotePlace">
+                    <option value="">— choose a state —</option>
+                  </select>
+                  <small class="hint">Where the goods go. Same state as you means CGST + SGST;
+                    a different state means IGST. The app cannot work out the tax without it.</small>
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Delivery terms <em>(optional)</em></span>
+                  <input type="text" name="q_delivery" maxlength="300">
+                </label>
+                <label class="field">
+                  <span>Payment terms <em>(optional)</em></span>
+                  <input type="text" name="q_payment" maxlength="300">
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Notes <em>(optional)</em></span>
+                <textarea name="q_notes" rows="2" maxlength="1000" placeholder="Freight extra. Goods once sold are not taken back."></textarea>
+              </label>
+
+              <div id="quoteTotals"></div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" id="quoteSave">Save and preview</button>
+              <button class="btn btn-ghost" type="button" id="quoteCancel">Cancel</button>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- ========== the document ========== -->
+        <div id="quoteView" hidden>
+
+          <div class="btn-row no-print view-bar">
+            <button class="btn btn-ghost" type="button" id="quoteBack">Back to the list</button>
+            <button class="btn btn-ghost" type="button" id="quoteEdit">Edit this quotation</button>
+            <button class="btn btn-primary" type="button" id="quotePrint">Print or save as PDF</button>
+          </div>
+
+          <div class="card doc" id="quoteDoc"></div>
+
+          <div class="card no-print">
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Where this quotation stands</span>
+                <select id="quoteStatus"></select>
+                <small class="hint">Your own record. The app never changes this by itself.</small>
+              </label>
+              <div class="field">
+                <span>Validity</span>
+                <p class="hint" id="quoteValidNote"></p>
+                <p class="hint">To make a PDF: press <b>Print or save as PDF</b>, then choose
+                  <b>Save as PDF</b> as the printer. That is the free way, and the ₹ sign
+                  prints correctly.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </section>
 
       <!-- ---------- INVOICES ---------- -->
@@ -776,6 +991,7 @@
 <script src="js/find.js"></script>
 <script src="js/hsn.js"></script>
 <script src="js/pricing.js"></script>
+<script src="js/quote.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
