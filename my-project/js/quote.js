@@ -556,6 +556,11 @@ window.App = window.App || {};
     if (code) form.elements.q_place.value = code;
 
     readForm();
+
+    /* The state is kept on the quotation so the printed address is
+       complete. There is no box for it — it comes from the record. */
+    editing.buyer.state = String(row.state || "");
+
     drawTotals();
     ui.toast("Filled in from " + (row.company || "that buyer") + ".", "ok");
   }
@@ -802,7 +807,7 @@ window.App = window.App || {};
       html += "<tr>" +
         '<td class="num">' + (i + 1) + "</td>" +
         "<td>" + ui.esc(line.name || "(no description)") +
-          (line.unit ? '<span class="doc-unit"> per ' + ui.esc(line.unit) + "</span>" : "") +
+          (line.unit ? '<span class="doc-unit"> · per ' + ui.esc(line.unit) + "</span>" : "") +
           (num(line.gstRate) ? '<span class="doc-unit"> · GST ' + ui.esc(line.gstRate) + "%</span>" : "") +
         "</td>" +
         '<td class="doc-hsn">' + ui.esc(line.hsn || "—") + "</td>" +

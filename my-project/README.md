@@ -3,10 +3,11 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: Phase 5 done — the app shell, saved settings, the HSN & GST lookup with the tax
+**Status: Phase 6 done — the app shell, saved settings, the HSN & GST lookup with the tax
 sum, buyer import and de-duplication, the buyer CRM (statuses, a dated note history,
-follow-up dates and a due list), and the selling price calculator with a saved price list
-and market prices you enter yourself all work. Phase 6 (quotations) is next.**
+follow-up dates and a due list), the selling price calculator with a saved price list and
+market prices you enter yourself, and the quotation generator with a printable PDF all
+work. Phase 7 (the GST invoice) is next.**
 
 ---
 
@@ -25,7 +26,9 @@ The whole app runs inside the browser, and your data is saved in your own browse
 | GST rate for a product | **No, by design** | The free files are out of date. You confirm the rate from the official slab list, and the app does the maths |
 | CGST / SGST / IGST maths | **Yes** | Plain arithmetic in the app |
 | Three selling price options | **Yes** | Your cost + your margin + your target |
+| A quotation, with the GST split | **Yes** | Built from a saved buyer and a saved price |
 | Quotation and invoice as PDF | **Yes** | The browser's own "Print to PDF" |
+| GST filing, e-invoicing, an IRN | **No** | Needs a licensed, paid GST Suvidha Provider |
 | Buyer lists | **Partly** | A directory of 17 real public sources, plus a CSV importer |
 | Buyer emails and phone numbers | **No** | No free and legal source gives these |
 | De-duplication | **Yes** | Matched on GSTIN, email, phone or company name |
@@ -72,6 +75,32 @@ tells you how old each price is, and marks anything over three months old. Avera
 done **only between prices in the same unit**, because per-kg and per-piece are not the
 same thing. The page says plainly that the app did not fetch these prices and cannot check
 them.
+
+### Why the PDF is the browser's own print window
+
+A quotation has to leave the app as a PDF you can email. There were three ways to do it,
+and we took the plainest one:
+
+- **A PDF library** (jsPDF and friends) is a file the browser must download before it can
+  make anything. On a slow connection, or offline, there is no PDF. It is also a
+  dependency to keep updating.
+- **Writing the PDF by hand** means building the file byte by byte. The rupee sign (₹) is
+  not in the standard PDF fonts, so it would come out as a box or a question mark on every
+  quotation — a wrong price on a real document.
+- **The browser's print window** is already there, needs nothing downloaded, works
+  offline, and draws the ₹ sign itself because the browser renders the page.
+
+So the app has a **print stylesheet**: press *Print or save as PDF* and everything except
+the quotation is hidden — no menu, no top bar, no buttons, no other pages. What comes out
+is one clean A4 page. The same button will print the GST invoice in Phase 7.
+
+### Why the app will not guess the tax split
+
+CGST + SGST or IGST depends on two states: yours, and where the goods are going. If either
+is missing, the app cannot know which it is, and it says so. The page shows the taxable
+value and **no tax rows at all**, and refuses to save the quotation. It does not quietly
+assume IGST. Assuming would put a plausible-looking wrong number on a document you send to
+a customer, which is worse than showing nothing.
 
 ### How de-duplication works
 
@@ -167,7 +196,7 @@ Customs Importer Master page did not load when we checked it. Both are out of sc
 | Logic | Plain JavaScript files, no modules | Works from a local folder with no server |
 | Stored data | `localStorage` + export/import to a JSON file | Free, no server |
 | HSN data | One bundled `.js` file, loaded only when needed | Instant, offline, free |
-| PDF | Browser "Print to PDF" | Free, no library |
+| PDF | Browser "Print to PDF" + a print stylesheet | Free, no library, and ₹ prints correctly |
 | CSV / Excel | CSV export; Excel opens CSV | Free |
 | Hosting | GitHub Pages | Free |
 
@@ -191,7 +220,7 @@ my-project/
   js/buyers.js      buyer records, de-duplication, the Buyers page
   js/find.js        the Find Buyers page and the CSV importer
   js/pricing.js     selling price calculator, saved prices, market prices
-  js/quote.js       quotation generator
+  js/quote.js       quotation generator, the printable document, the PDF button
   js/invoice.js     GST invoice generator
   js/dashboard.js   numbers and charts
   data/hsn.js       the HSN code list (16,825 codes, no rates)
@@ -240,10 +269,26 @@ my-project/
     cost and 25% of the selling price are not the same price. Every result shows the
     profit as a markup on your cost *and* as a margin on the selling price, so the two
     can never be confused.
-13. **The price list and market prices are not linked to buyers or quotations yet.** A
-    saved price carries its own GST rate and HSN code, and Phase 6 will use them when it
-    builds a quotation, so the rate on a quote matches the rate the price was worked out
-    at. Until then, the two pages are separate.
+13. **A quotation copies the buyer; it does not follow them.** The buyer's name, address
+    and GSTIN are written onto the quotation when you save it. If you change the buyer's
+    record later, the quotation you already sent still says what it said — which is what
+    you want when a price is being argued about. The buyer's id is kept too, so Phase 7
+    can still find the record.
+14. **The app will not guess the tax split.** If your own state is missing from Settings,
+    or the place of supply is not chosen, the page shows no tax rows at all and refuses to
+    save. It never quietly assumes IGST. A plausible-looking wrong number on a document you
+    send a customer is worse than no number.
+15. **The PDF is your browser's print window.** Press *Print or save as PDF*, then choose
+    "Save as PDF" as the printer. Every browser words this a little differently, and on a
+    phone the option is usually under "Share" or "Print". The app cannot make the file
+    itself — that would need a library or a paid service.
+16. **A quotation is not a tax invoice, and the app says so on the page.** It shows the tax
+    so the buyer knows what they will pay, but it carries no invoice number series and it
+    is not a document you can file GST with. Phase 7 builds the tax invoice.
+17. **The quotation number series is yours to keep straight.** The app refuses to save two
+    quotations with the same number and offers the next free one, but it cannot know what
+    you have written in a paper book or another system. If you already number quotations
+    elsewhere, set the starting number in Settings.
 
 ## 7. Cost
 

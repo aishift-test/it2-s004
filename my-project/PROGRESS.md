@@ -2,10 +2,10 @@
 
 ## Current phase
 
-**Phase 5 is done.** You can now work out what to charge: enter what a unit costs you,
-the fee, the profit you want and the GST rate you confirmed, and the app shows the price,
-the tax and your profit. You can also keep market prices you have seen, with the source
-and the date. Phase 6 (quotations) is next.
+**Phase 6 is done.** You can now make a quotation: pick a saved buyer, add lines from
+your saved prices, and the app fills in the buyer's details, your company details and the
+GST split. It gets a number, a date and a "price holds until" date, and it prints as a
+PDF you can send. Phase 7 (the GST invoice) is next.
 
 ## Roadmap
 
@@ -17,7 +17,7 @@ and the date. Phase 6 (quotations) is next.
 | 3 | Buyer discovery: source directory, CSV import, de-duplication | **Done** |
 | 4 | Buyer management (CRM): statuses, notes, follow-ups | **Done** |
 | 5 | Market research and selling price calculator | **Done** |
-| 6 | Quotation generator and PDF export | Not started |
+| 6 | Quotation generator and PDF export | **Done** |
 | 7 | GST invoice generator | Not started |
 | 8 | Dashboard and reports | Not started |
 | 9 | Testing, security, speed, deploy | Not started |
@@ -451,15 +451,118 @@ is not your money.
 
 ---
 
-## Next up — Phase 6
+## Phase 6 — done
 
-1. Make a quotation for a saved buyer, using a price from your price list.
-2. The buyer's details, your company details and the GST split (CGST + SGST or IGST)
-   filled in for you, with the rate that price was saved at.
-3. A quotation number, a date, and how long the price holds.
-4. Preview it, then download it as a PDF you can send.
-5. Turn a quotation into an invoice later without typing anything twice.
+### Files added or changed
+
+| File | What changed |
+|---|---|
+| `js/quote.js` | New. The quotation record, the tax sum, the list, the editor, the printable document and the PDF button. |
+| `index.html` | The Quotations page was an empty placeholder. It now has three views — the list, the editor and the document — and the page is in three steps. |
+| `css/app.css` | Styles for the product lines and the whole document, plus a **print stylesheet** that hides everything except the quotation. |
+| `js/app.js` | Refreshes the quotations page when settings or data change. |
+| `js/ui.js` | Nothing new in this phase, but the amount-in-words and date helpers added for it are used here. |
+
+### What works
+
+**The list.** Every quotation you have made, newest first, with its number, its buyer,
+the total, the status and how long the price still holds. Search by number, buyer or
+product. Filter by status, or by "ran out". A quotation whose "price holds until" date
+has passed is marked **Ran out** and says how many days ago.
+
+**Step 1 — who it is for.** Pick a saved buyer and the boxes fill in: company, contact,
+email, phone, address, PIN code and GSTIN. You can type over any of it. The buyer's state
+is read from the first two digits of their GSTIN, and that sets the place of supply, which
+decides CGST + SGST or IGST.
+
+**Step 2 — what you are selling.** Add a line from your saved price list and it brings its
+own HSN code, unit and **GST rate** with it, so the rate on the quotation is the rate the
+price was worked out at. Add as many lines as you like. **Each line carries its own rate**,
+because different products have different rates, and each line is taxed on its own before
+the lines are added up.
+
+**Step 3 — number, dates and terms.** A quotation number, a date, a "price holds until"
+date (15 days by default), the place of supply, and your delivery and payment terms from
+Settings. Underneath, the tax adds up live as you type, with the total in words —
+"Rupees Seven Thousand Thirty Only".
+
+**The document.** Press **Save and preview** and you get the quotation as it will print:
+your company block, the buyer block, the place of supply, the line table, the tax split,
+the total in words, the terms, a signature line, and a plain line saying it is a quotation
+and not a tax invoice.
+
+**The PDF.** Press **Print or save as PDF** and your own browser opens its print window.
+Choose "Save as PDF" as the printer. That is the whole thing — free, no library, no
+upload, and the ₹ sign prints correctly because the browser draws the page itself.
+
+**Where it stands.** Draft, Sent, Accepted or Declined. That is your own record; the app
+never changes it by itself.
+
+### Four decisions worth knowing
+
+1. **The buyer is copied onto the quotation, not linked to it.** If you rename a buyer or
+   move them to another city next month, a quotation you already sent still says what it
+   said. That matters when a price is being argued about. The buyer's id is kept as well,
+   so Phase 7 can still find the record.
+2. **Two quotations can never share a number.** If the number you typed is already used,
+   the app saves under the next free one and tells you which.
+3. **The app will not guess the tax split.** If your own state is not set in Settings, or
+   the place of supply is not chosen, the page shows the taxable value and **no tax rows at
+   all** — no CGST, no IGST, no total that pretends to include tax — and says what is
+   missing. The quotation cannot be saved until it is known. Quietly assuming IGST would
+   have been the easy thing to do, and it would have been wrong.
+4. **The PDF is the browser's print window, not a PDF library.** A library would mean
+   either a paid service or a file downloaded from the internet every time, and a
+   hand-written PDF would garble the ₹ sign, which is not in the standard PDF fonts.
+
+### How it was tested
+
+- **108 logic tests** on the quotation itself, run outside the browser: adding days across
+  month ends, a leap year and a year end; an impossible date counting as no date; the
+  number padding and the next-free-number search (including a gap in the middle); the tax
+  sum for one line, for two lines at different rates, with cess, with a fractional
+  quantity and at 0%; the buyer's state read from a GSTIN; expiry; and a full round trip
+  through save-and-reload.
+  - 25 × ₹160 at 18% to another state → taxable ₹4,000, IGST ₹720, total **₹4,720**.
+  - 40 × ₹55 at 5% on the same quotation → ₹2,200 + ₹110. Together: taxable ₹6,200,
+    IGST ₹830, total **₹7,030**.
+  - Within one state the same ₹1,600 becomes CGST ₹144 + SGST ₹144.
+  - **No seller state and no place of supply → no tax at all, and `total` equals the
+    taxable value**, so a missing state can never turn into a wrong IGST figure.
+- **111 browser tests** on the whole page: the empty list, opening the editor, picking a
+  buyer and a price, a second line at a different rate, saving, the document, the number
+  clash, every refusal, editing an old quotation, statuses, the expiry badge, both filters,
+  search, deleting, the dashboard tile, and the print view.
+- **44 more browser tests** at 320, 375, 390, 430, 768, 1000 and 1440 px: no sideways
+  scrolling in the list, the editor or the document, with a long product name and a long
+  note; no tap target under 32 px; and a fresh install with nothing set up at all.
+- **The printed page checked as a real PDF.** The document comes out as **one A4 page**,
+  with the ₹ sign, the words and the signature line all correct, and the menu, the top bar,
+  the buttons and the other pages left out.
+- The earlier **93 logic tests** on Phases 1 to 5 still pass.
+
+### Bugs found and fixed while testing
+
+1. **The Quotations page never opened at all.** The module was registered as `App.quote`
+   while the page is called `quotes`, so the app never called its start-up code. The page
+   was blank and nothing on it worked. The browser test caught it on the first run.
+2. **Changing the place of supply did not change the tax.** The CGST + SGST / IGST split
+   only caught up when you next touched another box. It now redraws the moment the place
+   of supply changes.
+
+---
+
+## Next up — Phase 7
+
+1. Turn an accepted quotation into a GST invoice, without typing anything twice.
+2. A tax invoice number from its own series, a date, and the buyer's details already filled.
+3. The tax invoice format: invoice number, date, buyer GSTIN, place of supply, HSN per line,
+   the CGST + SGST or IGST split, the total in words, and the signature block.
+4. Amount paid and amount outstanding, so a part payment can be recorded.
+5. The same print-to-PDF button, with the words "Tax Invoice" on it.
 
 ## Open questions for you
 
-1. Nothing blocking. Phase 6 can start when you say go.
+1. Nothing blocking. Phase 7 can start when you say go.
+2. Worth knowing: the app makes a **normal** GST invoice. It cannot file GST or generate an
+   IRN, because that needs a licensed paid service. The invoice screen will say so.
