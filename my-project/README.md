@@ -263,6 +263,7 @@ my-project/
   js/invoice.js     GST invoice generator, payments, the balance
   js/dashboard.js   numbers and charts
   data/hsn.js       the HSN code list (16,825 codes, no rates)
+  tests/            checks that run outside the browser (see below)
   tools/            scripts that build the data files
   README.md
   PROGRESS.md
@@ -345,6 +346,23 @@ my-project/
 21. **The invoice does not file anything.** It makes a document. Filing GSTR-1, matching
     input credit and paying tax are all outside this app, and always will be.
 
-## 7. Cost
+## 7. The checks
+
+None of this is needed to use the app. It is here so a change can be made without breaking
+something quietly. From the `my-project/` folder:
+
+```
+node tests/logic.js            # 129 checks — the plain functions of phases 1 to 5
+node tests/quote.js            # 108 checks — quotation dates, numbers and the tax sum
+node tests/invoice.js          # 133 checks — invoice numbers, payments and the balance
+node tests/browser-invoices.js #  50 checks — the real page in a real browser
+node tests/browser-widths.js   #  66 checks — no page slides sideways at 7 widths
+node tests/pdf.js              #  31 checks — a real PDF, read back as text
+```
+
+The last three need Playwright, and `tests/pdf.js` also needs `pdftotext` and `pdfinfo`
+(poppler-utils). Set `QA_DIR` if Playwright is installed somewhere other than `/tmp/qa`.
+
+## 8. Cost
 
 **Zero.** No paid API, no subscription, no server bill.

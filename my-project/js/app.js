@@ -165,6 +165,13 @@ window.App = window.App || {};
     /* Follow the address bar. */
     window.addEventListener("hashchange", function () { show(pageFromHash()); });
 
+    /* Tapping the link for the page you are already on does not change
+       the address, so nothing would happen. Close the menu anyway, so
+       a drawer does not stay open over the page on a phone. */
+    navEl.addEventListener("click", function (event) {
+      if (event.target.closest("a[data-page]")) setMenu(false);
+    });
+
     /* Settings were saved somewhere: refresh what they change. */
     App.onSettingsChanged = function () {
       refreshChip();
