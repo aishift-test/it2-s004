@@ -3,11 +3,12 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: Phase 6 done — the app shell, saved settings, the HSN & GST lookup with the tax
+**Status: Phase 7 done — the app shell, saved settings, the HSN & GST lookup with the tax
 sum, buyer import and de-duplication, the buyer CRM (statuses, a dated note history,
 follow-up dates and a due list), the selling price calculator with a saved price list and
-market prices you enter yourself, and the quotation generator with a printable PDF all
-work. Phase 7 (the GST invoice) is next.**
+market prices you enter yourself, the quotation generator with a printable PDF, and the
+GST tax invoice with its own number series, part payments and the same PDF all work.
+Phase 8 (the dashboard) is next.**
 
 ---
 
@@ -27,6 +28,9 @@ The whole app runs inside the browser, and your data is saved in your own browse
 | CGST / SGST / IGST maths | **Yes** | Plain arithmetic in the app |
 | Three selling price options | **Yes** | Your cost + your margin + your target |
 | A quotation, with the GST split | **Yes** | Built from a saved buyer and a saved price |
+| A GST tax invoice, with the GST split | **Yes** | Built from an accepted quotation, in one press |
+| A tax invoice number series | **Yes** | Its own series, and the number locks once issued |
+| Part payments and the balance | **Yes** | You record what arrived; the app works out the rest |
 | Quotation and invoice as PDF | **Yes** | The browser's own "Print to PDF" |
 | GST filing, e-invoicing, an IRN | **No** | Needs a licensed, paid GST Suvidha Provider |
 | Buyer lists | **Partly** | A directory of 17 real public sources, plus a CSV importer |
@@ -92,7 +96,8 @@ and we took the plainest one:
 
 So the app has a **print stylesheet**: press *Print or save as PDF* and everything except
 the quotation is hidden — no menu, no top bar, no buttons, no other pages. What comes out
-is one clean A4 page. The same button will print the GST invoice in Phase 7.
+is one clean A4 page. The same button prints the GST invoice, with the words **TAX
+INVOICE** at the top instead of **QUOTATION**.
 
 ### Why the app will not guess the tax split
 
@@ -101,6 +106,39 @@ is missing, the app cannot know which it is, and it says so. The page shows the 
 value and **no tax rows at all**, and refuses to save the quotation. It does not quietly
 assume IGST. Assuming would put a plausible-looking wrong number on a document you send to
 a customer, which is worse than showing nothing.
+
+### How a tax invoice is made
+
+Open an **accepted** quotation and press **Make an invoice**. The buyer, the lines, the
+HSN codes, the GST rates, the place of supply and your terms all come across — nothing is
+typed twice. The invoice gets its own number from its own series and a due date 30 days
+on. It also prints the quotation it came from, so the two can be put side by side.
+
+One quotation cannot quietly become two invoices: if an invoice already exists for it, the
+app says so and offers to open it. A **declined** quotation is refused outright.
+
+The tax is not worked out a second time. The invoice calls the same `totals()` function the
+quotation uses, so a quotation and the invoice made from it can never disagree — and if the
+rule ever changes, it changes in one place.
+
+### Why the invoice number locks, and the quotation number does not
+
+A quotation is an offer. An invoice is a tax document your buyer claims input credit on,
+and its number has to be unique and stay put. So the number is locked from the moment the
+invoice is marked **Issued**: the box is greyed out, and a hand-edited number is ignored on
+save. To undo an issued invoice, mark it **Cancelled** — the number stays used — and raise
+a new one.
+
+### How the app decides what is paid
+
+You record each payment that actually arrives: date, amount, how it came, and a note. The
+app adds them up and compares the total to the invoice, and that gives **Unpaid**, **Part
+paid** or **Paid**, plus the balance. You never type the balance, so it cannot be wrong. A
+payment of nothing, or one with letters in the amount, is dropped when the data is loaded,
+because an empty payment would make the balance lie.
+
+If more came in than the total, the balance reads zero and the extra is printed as
+"Received above the total" — swallowing it silently would be wrong.
 
 ### How de-duplication works
 
@@ -220,8 +258,9 @@ my-project/
   js/buyers.js      buyer records, de-duplication, the Buyers page
   js/find.js        the Find Buyers page and the CSV importer
   js/pricing.js     selling price calculator, saved prices, market prices
-  js/quote.js       quotation generator, the printable document, the PDF button
-  js/invoice.js     GST invoice generator
+  js/quote.js       quotation generator, the quotation list and editor
+  js/doc.js         the shared printable document (quotation and invoice)
+  js/invoice.js     GST invoice generator, payments, the balance
   js/dashboard.js   numbers and charts
   data/hsn.js       the HSN code list (16,825 codes, no rates)
   tools/            scripts that build the data files
@@ -272,8 +311,8 @@ my-project/
 13. **A quotation copies the buyer; it does not follow them.** The buyer's name, address
     and GSTIN are written onto the quotation when you save it. If you change the buyer's
     record later, the quotation you already sent still says what it said — which is what
-    you want when a price is being argued about. The buyer's id is kept too, so Phase 7
-    can still find the record.
+    you want when a price is being argued about. The buyer's id is kept too, so the
+    invoice made from the quotation can still find the record.
 14. **The app will not guess the tax split.** If your own state is missing from Settings,
     or the place of supply is not chosen, the page shows no tax rows at all and refuses to
     save. It never quietly assumes IGST. A plausible-looking wrong number on a document you
@@ -284,11 +323,27 @@ my-project/
     itself — that would need a library or a paid service.
 16. **A quotation is not a tax invoice, and the app says so on the page.** It shows the tax
     so the buyer knows what they will pay, but it carries no invoice number series and it
-    is not a document you can file GST with. Phase 7 builds the tax invoice.
-17. **The quotation number series is yours to keep straight.** The app refuses to save two
-    quotations with the same number and offers the next free one, but it cannot know what
-    you have written in a paper book or another system. If you already number quotations
-    elsewhere, set the starting number in Settings.
+    is not a document you can file GST with. The Invoices page makes the tax invoice.
+17. **Your number series is yours to keep straight.** The app refuses to save two
+    quotations, or two invoices, with the same number and offers the next free one, but it
+    cannot know what you have written in a paper book or another system. If you already
+    number documents elsewhere, set the starting number in Settings.
+18. **The invoice number locks once it is Issued.** A tax invoice number, once used, cannot
+    be given to a second invoice. So the box is greyed out from that moment, and the app
+    ignores any hand-edited number on save. If an issued invoice must be undone, mark it
+    **Cancelled** — the number stays used — and raise a new one. Deleting an issued invoice
+    is possible, but the app warns you first, because a buyer may be holding a copy.
+19. **"Paid" is worked out, never typed.** It comes from the payments you record against
+    the invoice total, so the page cannot claim money that did not arrive. If more came in
+    than the total, the balance reads zero and the extra is shown as "Received above the
+    total". Recording a payment is your record of what arrived — the app cannot see your
+    bank account and does not try to.
+20. **A tax invoice is not an e-invoice.** No IRN is generated and no e-way bill is
+    attached, because both need a licence from a paid GST Suvidha Provider. The app says
+    this on the screen and on the printed page, and it never claims a compliance it cannot
+    deliver. If your turnover puts you under e-invoicing rules, use your GSP's portal.
+21. **The invoice does not file anything.** It makes a document. Filing GSTR-1, matching
+    input credit and paying tax are all outside this app, and always will be.
 
 ## 7. Cost
 

@@ -330,6 +330,7 @@ window.App = window.App || {};
   var els = {};
   var editing = null;   /* the invoice being written */
   var viewing = null;   /* the invoice on screen */
+  var pending = "";     /* an invoice waiting to be opened on this page */
 
   function showView(which) {
     els.list.hidden = which !== "list";
@@ -829,13 +830,18 @@ window.App = window.App || {};
       "It is not an e-invoice: no IRN has been generated, and no e-way bill is attached."
     ];
 
+    var meta = [
+      ["Date", prettyDate(inv.date)],
+      ["Due date", prettyDate(inv.dueDate)]
+    ];
+    /* The quotation it came from is printed on the invoice, so the
+       buyer can put the two side by side. */
+    if (inv.quoteNumber) meta.push(["Against quotation", inv.quoteNumber]);
+
     els.doc.innerHTML = App.doc.build(inv, {
       kind: "TAX INVOICE",
       totals: sum,
-      meta: [
-        ["Date", prettyDate(inv.date)],
-        ["Due date", prettyDate(inv.dueDate)]
-      ],
+      meta: meta,
       extraTotals: extra,
       wordsLabel: "Total in words",
       afterWords: paymentsHtml(inv),
@@ -861,12 +867,12 @@ window.App = window.App || {};
     var left = outstanding(inv);
 
     if (inv.status !== "Issued") {
-      els.payNote.innerHTML = inv.status === "Cancelled"
+      els.paySummary.innerHTML = inv.status === "Cancelled"
         ? "This invoice is <b>Cancelled</b>. Payments are not counted on a cancelled invoice."
         : "This invoice is still a <b>draft</b>. Mark it <b>Issued</b> when you send it to the " +
           "buyer — then the number is fixed and payments can be recorded.";
     } else {
-      els.payNote.innerHTML =
+      els.paySummary.innerHTML =
         ui.esc(money(paid)) + " of " + ui.esc(money(sum.total)) + " received · " +
         (left > 0 ? "<b>" + ui.esc(money(left)) + " still to come in</b>" : "<b>paid in full</b>") +
         (overpaid(inv) > 0 ? " · " + ui.esc(money(overpaid(inv))) + " over the total" : "");
@@ -975,9 +981,9 @@ window.App = window.App || {};
     if (already) {
       if (window.confirm("Quotation " + q.number + " already has invoice " +
                          already.number + ".\n\nOpen that invoice?")) {
-        App.go("invoices");
-        init();
-        openView(already.id);
+        pending = already.id;
+        if (window.location.hash === "#/invoices") open();
+        else App.go("invoices");
       }
       return false;
     }
@@ -999,9 +1005,14 @@ window.App = window.App || {};
     store.save();
     if (App.onDataChanged) App.onDataChanged();
 
-    App.go("invoices");
-    init();
-    openView(inv.id);
+    /* The invoices page opens the new invoice. Setting the hash
+       fires its own event a moment later, so the invoice is left
+       here and picked up by open() — otherwise that event would
+       put the list back on screen and hide what we just made. */
+    pending = inv.id;
+    if (window.location.hash === "#/invoices") open();
+    else App.go("invoices");
+
     ui.toast("Invoice " + inv.number + " made from quotation " + q.number +
              ". Mark it Issued when you send it.", "ok");
     return true;
@@ -1030,7 +1041,10 @@ window.App = window.App || {};
     els.viewNote = document.getElementById("invoiceDueNote");
     els.numberNote = document.getElementById("invoiceNumberNote");
     els.quoteNote = document.getElementById("invoiceQuoteNote");
-    els.payNote = document.getElementById("invoicePayNote");
+    /* Careful: the summary line and the note box on a payment are two
+       different things. They used to share a name, and the summary
+       was written into the payment box. */
+    els.paySummary = document.getElementById("invoicePayNote");
     els.payBox = document.getElementById("invoicePayBox");
     els.payList = document.getElementById("invoicePayList");
     els.payDate = document.getElementById("payDate");
@@ -1194,8 +1208,23 @@ window.App = window.App || {};
     if (viewing && !els.view.hidden) drawDoc();
   }
 
+  /* Coming back to this page starts on the list — unless an invoice
+     was just made from a quotation, which is waiting to be shown. */
+  function open() {
+    if (!els.list) return;
+    if (pending) {
+      var id = pending;
+      pending = "";
+      openView(id);
+      return;
+    }
+    showView("list");
+    drawList();
+  }
+
   App.invoices = {
     init: init,
+    open: open,
     refresh: refresh,
     blank: blank,
     clean: clean,

@@ -904,8 +904,16 @@ window.App = window.App || {};
     if (editing && !els.editor.hidden) drawTotals();
   }
 
+  /* Coming back to this page always starts on the list. */
+  function open() {
+    if (!els.list) return;
+    showView("list");
+    drawList();
+  }
+
   App.quotes = {
     init: init,
+    open: open,
     refresh: refresh,
     blank: blank,
     clean: clean,

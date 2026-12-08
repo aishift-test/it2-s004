@@ -84,6 +84,12 @@ window.App = window.App || {};
     /* Some pages need to get themselves ready when first opened. */
     if (App[name] && typeof App[name].init === "function") App[name].init();
 
+    /* Pages that have more than one view start on their main view
+       every time you come back to them. So tapping "Quotations" in
+       the menu always shows your list, not the last document you
+       happened to be looking at. */
+    if (App[name] && typeof App[name].open === "function") App[name].open();
+
     setMenu(false);
     window.scrollTo(0, 0);
   }

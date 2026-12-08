@@ -2,10 +2,11 @@
 
 ## Current phase
 
-**Phase 6 is done.** You can now make a quotation: pick a saved buyer, add lines from
-your saved prices, and the app fills in the buyer's details, your company details and the
-GST split. It gets a number, a date and a "price holds until" date, and it prints as a
-PDF you can send. Phase 7 (the GST invoice) is next.
+**Phase 7 is done.** You can now turn an accepted quotation into a **GST tax invoice**
+without typing anything twice. The invoice gets its own number series, a due date, the
+buyer's details and the tax split carried across, and it prints as a PDF. You record the
+payments that actually arrive, and the app works out **Paid**, **Part paid** and the
+balance from them. Phase 8 (dashboard and reports) is next.
 
 ## Roadmap
 
@@ -18,7 +19,7 @@ PDF you can send. Phase 7 (the GST invoice) is next.
 | 4 | Buyer management (CRM): statuses, notes, follow-ups | **Done** |
 | 5 | Market research and selling price calculator | **Done** |
 | 6 | Quotation generator and PDF export | **Done** |
-| 7 | GST invoice generator | Not started |
+| 7 | GST invoice generator | **Done** |
 | 8 | Dashboard and reports | Not started |
 | 9 | Testing, security, speed, deploy | Not started |
 
@@ -552,17 +553,124 @@ never changes it by itself.
 
 ---
 
-## Next up — Phase 7
+## Phase 7 — done
 
-1. Turn an accepted quotation into a GST invoice, without typing anything twice.
-2. A tax invoice number from its own series, a date, and the buyer's details already filled.
-3. The tax invoice format: invoice number, date, buyer GSTIN, place of supply, HSN per line,
-   the CGST + SGST or IGST split, the total in words, and the signature block.
-4. Amount paid and amount outstanding, so a part payment can be recorded.
-5. The same print-to-PDF button, with the words "Tax Invoice" on it.
+### Files added or changed
+
+| File | What changed |
+|---|---|
+| `js/invoice.js` | New. The invoice record, the payment record, the list, the editor, the document and the PDF button. |
+| `js/doc.js` | New. The shared printable document. A quotation and a tax invoice are the same shape, so there is **one** builder and both pages use it. A change to the layout cannot fix one page and break the other. |
+| `js/quote.js` | The quotation document now goes through `js/doc.js`, and the quotation view has a **Make an invoice** button. |
+| `index.html` | The Invoices page was an empty placeholder. It now has three views, a three-step editor, and a payment section. |
+| `css/app.css` | Styles for the cancelled and warning banners, the payments list and the payment rows, plus a print rule so an ordinary invoice stays on one sheet. |
+| `js/ui.js` | The "next free number" search moved here, so quotations and invoices share one rule. Also found and fixed a wrong GSTIN example in an error message. |
+| `js/app.js` | The money tiles on the dashboard are now worked out from the invoices themselves. Pages with more than one view open on their list every time. |
+
+### What works
+
+**Making an invoice.** Open an **accepted** quotation and press **Make an invoice**. The
+buyer, the lines, the HSN codes, the GST rates, the place of supply and your terms all come
+across. Nothing is typed twice. The invoice gets its own number from its own series
+(`INV-001`, `INV-002`, …), today's date, and a due date 30 days on that you can change.
+
+**The tax invoice document.** Your company block, the buyer's block, the place of supply,
+the line table with an HSN code on every line, the CGST + SGST or IGST split, the total in
+words, the terms, a signature line, and the words **TAX INVOICE** at the top. It also
+prints the quotation it came from, so the buyer can put the two side by side.
+
+**Money received.** Record each payment that actually arrives — date, amount, how it came,
+and a note. The app then shows **Unpaid**, **Part paid** or **Paid**, and the balance, on
+the page, in the list and on the printed document. The payments appear on the document
+under the amount in words, so a part payment is visible on the paper too.
+
+**The number is fixed once issued.** While an invoice is a **Draft** you can change
+anything. Mark it **Issued** when it goes to the buyer, and from then on the number is
+locked — the box is greyed out, and even a hand-edited box is ignored on save. If it must
+be undone, mark it **Cancelled** and raise a new one: the cancelled number stays used, so
+it can never be given to a second invoice. That is how a tax invoice number is meant to
+work.
+
+**The list.** Every invoice with its number, buyer, total, status and payment state.
+Search by number, buyer, product or the quotation it came from. Filter by status, by
+"still owed", or by "overdue".
+
+**The PDF.** The same free route: your browser's print window, then "Save as PDF".
+
+### Five decisions worth knowing
+
+1. **"Paid" is never typed.** It is worked out from the payments you record, against the
+   invoice total. So the page can never claim money that did not arrive. A payment of
+   nothing, or one with letters in the amount, is dropped when the data is loaded.
+2. **The tax maths is not written a second time.** The invoice calls the same `totals()`
+   function the quotation uses. A quotation and the invoice made from it can therefore
+   never disagree about the tax, and if the rule changes it changes in one place.
+3. **The invoice number is locked, the quotation number is not.** A quotation is an offer;
+   an invoice is a tax document the buyer claims input credit on.
+4. **An overpayment is shown, not hidden.** If more came in than the total, the balance
+   reads zero and the extra is printed as "Received above the total". Silently swallowing
+   it would have been wrong.
+5. **It says plainly that it is not e-invoicing.** No IRN is generated and no e-way bill is
+   attached, because both need a paid licence. The screen and the printed page both say so.
+   The app never claims a compliance it cannot deliver.
+
+### How it was tested
+
+- **133 logic tests** on the invoice itself: its own number series and the next-free-number
+  search; a quotation carried across field by field; the tax sum for one state, two states,
+  and no place of supply at all; part payments, full payment, an overpayment, a one-paise
+  shortfall and a junk amount; overdue and not-overdue; the number lock; the money summary;
+  and the printed document, including that **no tax row is printed when the tax is not
+  known**.
+- **50 browser tests** driving the real page: a quotation becomes an invoice, the number
+  reads `INV-001`, the document says TAX INVOICE and carries the buyer's GSTIN, the
+  inter-state split is IGST with no CGST row, the payment box is hidden on a draft, the
+  number box is locked once issued **and a hand-edited box is ignored on save**, a part
+  payment of ₹500 leaves ₹1,388 due, filling the balance reads "paid in full", the list and
+  the dashboard follow, a second invoice gets `INV-002`, the same quotation cannot become
+  two invoices, a declined quotation is refused, and with no seller state **no tax row is
+  printed at all**.
+- **66 browser tests** at 320, 375, 390, 430, 768, 1000 and 1440 px: no sideways scrolling
+  on any of the eight pages, in either editor, in either document, or with the side menu
+  open.
+- **31 checks on a real PDF**, made headlessly and read back with `pdftotext`: the invoice
+  and the quotation each come out as **one A4 page**, with the ₹ sign, the HSN code, the
+  buyer's GSTIN, the IGST row, the amount in words, the amount received, the balance due
+  and the signature line all correct — and with the menu, the top bar and the buttons left
+  out.
+- The earlier **237 logic tests** on Phases 1 to 6 still pass.
+
+### Bugs found and fixed while testing
+
+1. **The payments summary was being written into the payment note box.** Two different
+   things on the invoice page shared one variable name, so the sentence "This invoice is
+   still a draft" appeared inside a text box instead of beside it. Caught by the browser
+   test.
+2. **The signature block fell onto a second page.** A one-page invoice came out as two
+   pages, with only the last line of small print on page 2. The print stylesheet now
+   tightens the gaps, and a test reads the page count back out of the PDF.
+3. **The app's own GSTIN example was rejected by the app.** The placeholder
+   `24AAAAA0000A1Z5` shown as an example in three places fails the app's own check-digit
+   test; the correct one is `24AAAAA0000A1Z8`. Found by working the checksum out by hand.
+4. **Coming back to a page showed the last document, not the list.** Tapping "Quotations"
+   in the menu could drop you back on a document you had opened ten minutes earlier. Pages
+   with more than one view now open on their list every time.
+
+---
+
+## Next up — Phase 8
+
+1. A dashboard that answers three questions at a glance: what came in, what is still owed,
+   and who I should chase today.
+2. A monthly figure for invoiced, received and outstanding money.
+3. A short "chase list": issued invoices past their due date, longest overdue first.
+4. A simple report you can export as CSV, so the numbers can go into a spreadsheet.
+5. Nothing on this page may invent a number: every figure comes from the invoices and
+   payments already recorded.
 
 ## Open questions for you
 
-1. Nothing blocking. Phase 7 can start when you say go.
+1. Nothing blocking. Phase 8 can start when you say go.
 2. Worth knowing: the app makes a **normal** GST invoice. It cannot file GST or generate an
-   IRN, because that needs a licensed paid service. The invoice screen will say so.
+   IRN, because that needs a licensed paid service. Both the invoice screen and the printed
+   page say so in plain words.

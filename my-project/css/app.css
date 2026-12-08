@@ -699,7 +699,15 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
   .doc-table{min-width:0}
   .doc-table thead{display:table-header-group}
   .doc-table tr{page-break-inside:avoid}
-  .doc-parties,.doc-bottom,.doc-sign,.doc-pays{page-break-inside:avoid}
+  .doc-parties,.doc-bottom,.doc-sign,.doc-pays,.doc-foot{page-break-inside:avoid}
+
+  /* A one-page document is the whole point: a signature block or a
+     line of small print that slips onto a second sheet looks like a
+     mistake. These tighten the gaps so an ordinary invoice fits. */
+  .doc-sign .doc-sign-line{margin-top:24px}
+  .doc-words{margin-bottom:12px}
+  .doc-pays{margin-bottom:12px}
+  .doc-foot{margin-top:12px;padding-top:8px}
   a{color:inherit;text-decoration:none}
 
   @page{margin:14mm}
