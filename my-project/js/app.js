@@ -103,22 +103,26 @@ window.App = window.App || {};
     if (!holder) return;
 
     var all = store.get();
-    var invoiced = 0;
-    for (var i = 0; i < all.invoices.length; i++) {
-      invoiced += Number(all.invoices[i].total) || 0;
-    }
+    var currency = store.settings().currency || "INR";
+
+    /* The money tiles are worked out from the invoices themselves,
+       not from a number saved beside them. So a part payment, or an
+       edit to an invoice, shows up here straight away. */
+    var money = App.invoices ? App.invoices.summary() : { issued: 0, billed: 0, outstanding: 0 };
 
     var tiles = [
       { k: "Saved buyers", v: all.buyers.length },
       { k: "Quotations", v: all.quotes.length },
-      { k: "Invoices", v: all.invoices.length },
-      { k: "Total invoiced", v: ui.money(invoiced, store.settings().currency) }
+      { k: "Invoiced", v: ui.money(money.billed, currency), sub: money.issued + " issued" },
+      { k: "Still to come in", v: ui.money(money.outstanding, currency) }
     ];
 
     var html = "";
     for (var t = 0; t < tiles.length; t++) {
       html += '<div class="stat"><span class="k">' + ui.esc(tiles[t].k) +
-              '</span><span class="v">' + ui.esc(tiles[t].v) + "</span></div>";
+              '</span><span class="v">' + ui.esc(tiles[t].v) +
+              (tiles[t].sub ? " <small>" + ui.esc(tiles[t].sub) + "</small>" : "") +
+              "</span></div>";
     }
     holder.innerHTML = html;
   }
@@ -162,6 +166,7 @@ window.App = window.App || {};
       if (App.settings) App.settings.showStorage();
       if (App.pricing && App.pricing.refresh) App.pricing.refresh();
       if (App.quotes && App.quotes.refresh) App.quotes.refresh();
+      if (App.invoices && App.invoices.refresh) App.invoices.refresh();
     };
 
     /* Buyers, prices, quotes or invoices changed: refresh what they change. */
@@ -170,6 +175,7 @@ window.App = window.App || {};
       if (App.buyers && App.buyers.refresh) App.buyers.refresh();
       if (App.pricing && App.pricing.refresh) App.pricing.refresh();
       if (App.quotes && App.quotes.refresh) App.quotes.refresh();
+      if (App.invoices && App.invoices.refresh) App.invoices.refresh();
     };
 
     refreshChip();

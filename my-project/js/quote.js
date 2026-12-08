@@ -77,26 +77,11 @@ window.App = window.App || {};
   }
 
   /* A number that is not already used. Used when the one you typed
-     is taken, so two quotations can never share a number. */
+     is taken, so two quotations can never share a number. The rule
+     itself lives in ui.js, because invoices need the same rule. */
   function freeNumber(wanted, quotes, ignoreId) {
-    var taken = {};
-    for (var i = 0; i < quotes.length; i++) {
-      if (quotes[i].id !== ignoreId) taken[String(quotes[i].number || "").toUpperCase()] = true;
-    }
-
-    var text = String(wanted || "").trim();
-    if (text && !taken[text.toUpperCase()]) return text;
-
-    /* Bump the number on the end until we find a free one. */
-    var match = text.match(/^(.*?)(\d+)$/);
-    var stem = match ? match[1] : (String(store.settings().quotePrefix || "QTN").trim() || "QTN") + "-";
-    var start = match ? Number(match[2]) : 1;
-
-    for (var n = start; n < start + 5000; n++) {
-      var candidate = stem + pad3(n);
-      if (!taken[candidate.toUpperCase()]) return candidate;
-    }
-    return text || "QTN-001";
+    var prefix = String(store.settings().quotePrefix || "QTN").trim() || "QTN";
+    return ui.freeNumber(wanted, quotes, ignoreId, prefix);
   }
 
   /* A fresh quotation, with your own terms filled in. */
@@ -815,6 +800,18 @@ window.App = window.App || {};
     });
     document.getElementById("quoteEdit").addEventListener("click", function () {
       if (viewing) openEditor(viewing);
+    });
+
+    /* An accepted quotation becomes a tax invoice without anything
+       being typed twice. The invoice page does the work, so this
+       page does not need to know how an invoice is built. */
+    document.getElementById("quoteInvoice").addEventListener("click", function () {
+      if (!viewing) return;
+      if (!App.invoices) {
+        ui.toast("The invoices page is not loaded.", "bad");
+        return;
+      }
+      App.invoices.makeFromQuote(viewing);
     });
 
     els.viewStatus.addEventListener("change", function () {

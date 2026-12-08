@@ -192,7 +192,7 @@ window.App = window.App || {};
       return { ok: false, why: "A GSTIN has 15 characters. This one has " + text.length + "." };
     }
     if (!GSTIN_SHAPE.test(text)) {
-      return { ok: false, why: "The shape looks wrong. It should be like 24AAAAA0000A1Z5." };
+      return { ok: false, why: "The shape looks wrong. It should be like 24AAAAA0000A1Z8." };
     }
     if (App.states && !App.stateName(text.slice(0, 2))) {
       return { ok: false, why: "The first two digits are not a known state code." };
@@ -256,6 +256,47 @@ window.App = window.App || {};
       hintEl.textContent = result.why;
     }
   };
+
+  /* ---------- document numbers ---------- */
+
+  /* A number written as 001, 012, 123. */
+  function pad3(n) {
+    var text = String(Math.max(1, Math.round(Number(n) || 1)));
+    while (text.length < 3) text = "0" + text;
+    return text;
+  }
+
+  /* A document number that is not already used.
+
+     `records` is a list of saved quotations or invoices, each with an
+     id and a number. If `wanted` is free it is kept as it is. If it
+     is taken, the number on the end is moved up until a free one is
+     found. So two documents can never share a number, which matters
+     most for tax invoices: an invoice number, once used, cannot be
+     given to a second invoice. */
+  ui.freeNumber = function (wanted, records, ignoreId, stem) {
+    var taken = {};
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].id !== ignoreId) {
+        taken[String(records[i].number || "").toUpperCase()] = true;
+      }
+    }
+
+    var text = String(wanted || "").trim();
+    if (text && !taken[text.toUpperCase()]) return text;
+
+    var match = text.match(/^(.*?)(\d+)$/);
+    var head = match ? match[1] : (String(stem || "").trim() || "DOC") + "-";
+    var start = match ? Number(match[2]) : 1;
+
+    for (var n = start; n < start + 5000; n++) {
+      var candidate = head + pad3(n);
+      if (!taken[candidate.toUpperCase()]) return candidate;
+    }
+    return text || head + pad3(1);
+  };
+
+  ui.pad3 = pad3;
 
   App.ui = ui;
 

@@ -651,7 +651,7 @@
 
               <label class="field">
                 <span>Buyer's GSTIN <em>(optional)</em></span>
-                <input type="text" name="b_gstin" maxlength="15" spellcheck="false" placeholder="24AAAAA0000A1Z5">
+                <input type="text" name="b_gstin" maxlength="15" spellcheck="false" placeholder="24AAAAA0000A1Z8">
                 <small class="hint">Leave empty if the buyer is not registered. The app does
                   not check this GSTIN — check it yourself on the GST portal.</small>
               </label>
@@ -748,6 +748,7 @@
           <div class="btn-row no-print view-bar">
             <button class="btn btn-ghost" type="button" id="quoteBack">Back to the list</button>
             <button class="btn btn-ghost" type="button" id="quoteEdit">Edit this quotation</button>
+            <button class="btn btn-ghost" type="button" id="quoteInvoice">Make an invoice</button>
             <button class="btn btn-primary" type="button" id="quotePrint">Print or save as PDF</button>
           </div>
 
@@ -775,14 +776,262 @@
 
       <!-- ---------- INVOICES ---------- -->
       <section class="page" id="page-invoices" hidden>
-        <div class="card empty">
-          <span class="empty-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6"/><path d="M9 11h6"/></svg>
-          </span>
-          <h2>No invoices yet</h2>
-          <p>This page arrives in <b>Phase 7</b>.</p>
-          <p class="muted">This makes a normal GST invoice: CGST, SGST or IGST, amount in words, and payment status. It is not official e-invoicing. IRN and e-way bills need a paid licence, so they stay out.</p>
+
+        <!-- ========== the list ========== -->
+        <div id="invoiceList">
+
+          <div class="note note-big">
+            <b>An invoice asks for money. It is also a tax document.</b>
+            Your buyer uses it to claim input credit, so its number matters.
+            Once an invoice is <b>Issued</b>, the number is fixed and cannot be changed —
+            if you must undo it, mark it <b>Cancelled</b> and raise a new one.
+            <br><br>
+            <b>This is not e-invoicing.</b> No IRN is generated and no e-way bill is attached.
+            Those need a paid licence from the government portal, so the app does not pretend
+            to do them.
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <label class="toolbar-search">
+                <span class="visually-hidden">Search your invoices</span>
+                <input type="search" id="invoiceSearch" placeholder="Search number, buyer, product…" autocomplete="off">
+              </label>
+              <label class="toolbar-pick">
+                <span class="visually-hidden">Filter</span>
+                <select id="invoiceFilter">
+                  <option value="all">All invoices</option>
+                  <option value="Draft">Draft</option>
+                  <option value="Issued">Issued</option>
+                  <option value="unpaid">Still owed</option>
+                  <option value="overdue">Overdue</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </label>
+              <div class="toolbar-buttons">
+                <button class="btn btn-primary" type="button" id="invoiceNew">New invoice</button>
+              </div>
+            </div>
+            <p class="hint" id="invoiceCount" role="status"></p>
+            <div id="invoiceRecords"></div>
+          </div>
         </div>
+
+        <!-- ========== the editor ========== -->
+        <div id="invoiceEditor" hidden>
+          <form id="invoiceForm" novalidate>
+
+            <!-- STEP 1: who it is for -->
+            <div class="card">
+              <div class="step-head">
+                <span class="step-no">1</span>
+                <h2>Who it is for</h2>
+              </div>
+              <p class="muted" id="invoiceQuoteNote" hidden></p>
+              <p class="muted">Pick a saved buyer and the boxes below fill in. You can type
+                 over anything. The buyer's name is the only box you must fill.</p>
+
+              <label class="field">
+                <span>Saved buyer</span>
+                <select id="invoiceBuyerPick"></select>
+                <small class="hint">The buyer's state is read from the first two digits of
+                  their GSTIN, and that decides CGST + SGST or IGST.</small>
+              </label>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Company name</span>
+                  <input type="text" name="b_company" maxlength="120" placeholder="Patel Traders">
+                </label>
+                <label class="field">
+                  <span>Contact person <em>(optional)</em></span>
+                  <input type="text" name="b_contact" maxlength="80" placeholder="Mr. Rakesh Patel">
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Email <em>(optional)</em></span>
+                  <input type="email" name="b_email" maxlength="120" placeholder="buyer@example.com">
+                </label>
+                <label class="field">
+                  <span>Phone <em>(optional)</em></span>
+                  <input type="tel" name="b_phone" maxlength="20" placeholder="+91 98765 43210">
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Address line 1 <em>(optional)</em></span>
+                  <input type="text" name="b_address1" maxlength="120" placeholder="Shop 4, Ring Road">
+                </label>
+                <label class="field">
+                  <span>Address line 2 <em>(optional)</em></span>
+                  <input type="text" name="b_address2" maxlength="120" placeholder="Near Bus Stand">
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>City <em>(optional)</em></span>
+                  <input type="text" name="b_city" maxlength="60" placeholder="Ahmedabad">
+                </label>
+                <label class="field">
+                  <span>PIN code <em>(optional)</em></span>
+                  <input type="text" name="b_pincode" inputmode="numeric" maxlength="6" placeholder="380001">
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Buyer's GSTIN <em>(optional)</em></span>
+                <input type="text" name="b_gstin" maxlength="15" spellcheck="false" placeholder="24AAAAA0000A1Z8">
+                <small class="hint">A registered buyer needs this on the invoice to claim input
+                  credit. The app does not check it — check it yourself on the GST portal.</small>
+              </label>
+            </div>
+
+            <!-- STEP 2: what you are selling -->
+            <div class="card">
+              <div class="step-head">
+                <span class="step-no">2</span>
+                <h2>What you are selling</h2>
+              </div>
+              <p class="muted">Each line carries its own GST rate and its own HSN code, because
+                 different products have different rates.</p>
+
+              <div id="invoiceLines"></div>
+
+              <button class="btn btn-ghost" type="button" id="invoiceAddLine">Add another line</button>
+            </div>
+
+            <!-- STEP 3: number, dates and terms -->
+            <div class="card">
+              <div class="step-head">
+                <span class="step-no">3</span>
+                <h2>Number, dates and terms</h2>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Invoice number</span>
+                  <input type="text" name="i_number" maxlength="24" spellcheck="false">
+                  <small class="hint" id="invoiceNumberNote"></small>
+                </label>
+                <label class="field">
+                  <span>Invoice date</span>
+                  <input type="date" name="i_date">
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Payment due by</span>
+                  <input type="date" name="i_due">
+                  <small class="hint">Usually 30 days. The app shows the invoice as overdue
+                    after this date, until it is paid.</small>
+                </label>
+                <label class="field">
+                  <span>Place of supply</span>
+                  <select name="i_place" id="invoicePlace">
+                    <option value="">— choose a state —</option>
+                  </select>
+                  <small class="hint">Where the goods go. Same state as you means CGST + SGST;
+                    a different state means IGST. The app cannot work out the tax without it.</small>
+                </label>
+              </div>
+
+              <div class="grid grid-2">
+                <label class="field">
+                  <span>Delivery terms <em>(optional)</em></span>
+                  <input type="text" name="i_delivery" maxlength="300">
+                </label>
+                <label class="field">
+                  <span>Payment terms <em>(optional)</em></span>
+                  <input type="text" name="i_payment" maxlength="300">
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Notes <em>(optional)</em></span>
+                <textarea name="i_notes" rows="2" maxlength="1000" placeholder="Goods once sold are not taken back."></textarea>
+              </label>
+
+              <div id="invoiceTotals"></div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" id="invoiceSave">Save and preview</button>
+              <button class="btn btn-ghost" type="button" id="invoiceCancel">Cancel</button>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- ========== the document ========== -->
+        <div id="invoiceView" hidden>
+
+          <div class="btn-row no-print view-bar">
+            <button class="btn btn-ghost" type="button" id="invoiceBack">Back to the list</button>
+            <button class="btn btn-ghost" type="button" id="invoiceEdit">Edit this invoice</button>
+            <button class="btn btn-primary" type="button" id="invoicePrint">Print or save as PDF</button>
+          </div>
+
+          <div class="card doc" id="invoiceDoc"></div>
+
+          <div class="card no-print">
+            <div class="grid grid-2">
+              <label class="field">
+                <span>Where this invoice stands</span>
+                <select id="invoiceStatus"></select>
+                <small class="hint">Mark it <b>Issued</b> when it goes to the buyer. From then
+                  on the number is fixed and payments can be recorded.</small>
+              </label>
+              <div class="field">
+                <span>Payment</span>
+                <p class="hint" id="invoicePayNote"></p>
+                <p class="hint" id="invoiceDueNote"></p>
+              </div>
+            </div>
+
+            <div id="invoicePayBox" hidden>
+              <h3>Record a payment</h3>
+              <p class="muted small">Record what actually arrived. The app works out
+                <b>Paid</b>, <b>Part paid</b> and the balance from these entries — you never
+                type the balance yourself, so it cannot be wrong.</p>
+
+              <div class="grid grid-4">
+                <label class="field">
+                  <span>Date received</span>
+                  <input type="date" id="payDate">
+                </label>
+                <label class="field">
+                  <span>Amount</span>
+                  <input type="number" id="payAmount" min="0" step="0.01" placeholder="0.00">
+                </label>
+                <label class="field">
+                  <span>How it came</span>
+                  <select id="payMode"></select>
+                </label>
+                <label class="field">
+                  <span>Note <em>(optional)</em></span>
+                  <input type="text" id="payNote" maxlength="80" placeholder="UPI ref 8821">
+                </label>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-primary" type="button" id="payAdd">Record this payment</button>
+                <button class="btn btn-ghost" type="button" id="payFull">Fill the whole balance</button>
+              </div>
+
+              <div id="invoicePayList"></div>
+            </div>
+
+            <p class="hint">To make a PDF: press <b>Print or save as PDF</b>, then choose
+              <b>Save as PDF</b> as the printer. That is the free way, and the ₹ sign
+              prints correctly.</p>
+          </div>
+        </div>
+
       </section>
 
       <!-- ---------- SETTINGS ---------- -->
@@ -862,7 +1111,7 @@
             <div class="grid grid-2">
               <label class="field">
                 <span>GSTIN</span>
-                <input type="text" name="gstin" id="gstinInput" maxlength="15" placeholder="24AAAAA0000A1Z5" spellcheck="false">
+                <input type="text" name="gstin" id="gstinInput" maxlength="15" placeholder="24AAAAA0000A1Z8" spellcheck="false">
                 <small class="hint" id="gstinHint">15 characters. We check the format and the check digit.</small>
               </label>
               <label class="field">
@@ -993,6 +1242,7 @@
 <script src="js/pricing.js"></script>
 <script src="js/doc.js"></script>
 <script src="js/quote.js"></script>
+<script src="js/invoice.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

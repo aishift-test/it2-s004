@@ -4,7 +4,9 @@
    2. Base          6. Buttons
    3. Sidebar       7. Toasts
    4. Topbar        8. Bigger screens
-                    9. Quotations and the printed page
+                    9. Quotations
+                   10. The tax invoice
+                   11. The printed page
    ============================================================ */
 
 /* ---------- 1. Tokens ---------- */
@@ -641,6 +643,33 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
   font-size:11.5px;color:var(--muted);
 }
 
+/* ---------- 10. The tax invoice ---------- */
+
+/* A cancelled invoice must never be mistaken for a live one, so the
+   warning sits at the top of the document, not in the small print. */
+.doc-cancelled{
+  margin:0 0 14px;padding:10px 14px;border-radius:var(--r-sm);
+  border:2px solid var(--bad);color:var(--bad);
+  font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+}
+.doc-warn{
+  margin:0 0 14px;padding:10px 14px;border-radius:var(--r-sm);
+  border:1px solid var(--warn);background:#fffaf0;
+  font-size:12.5px;font-weight:600;color:#7a4a00;
+}
+
+/* The payments received, listed under the amount in words. */
+.doc-pays{margin:0 0 22px}
+.doc-pays .sum{max-width:340px}
+.doc-pays .sum th,.doc-pays .sum td{font-size:12px;padding:5px 0}
+
+/* One recorded payment on the view page. */
+.pay-line{
+  display:flex;gap:12px;align-items:center;justify-content:space-between;
+  padding:8px 0;border-bottom:1px solid var(--line);
+}
+.pay-line span{min-width:0;overflow-wrap:anywhere}
+
 /* The buttons above the document sit on one line and stay put. */
 .view-bar{margin:0 0 14px}
 
@@ -649,7 +678,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
   .doc-meta{text-align:right}
 }
 
-/* ---------- 10. The printed page ---------- */
+/* ---------- 11. The printed page ---------- */
 
 /* "Print or save as PDF" should print the quotation, and nothing
    else: no menu, no top bar, no buttons. This is the free way to
@@ -670,7 +699,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
   .doc-table{min-width:0}
   .doc-table thead{display:table-header-group}
   .doc-table tr{page-break-inside:avoid}
-  .doc-parties,.doc-bottom,.doc-sign{page-break-inside:avoid}
+  .doc-parties,.doc-bottom,.doc-sign,.doc-pays{page-break-inside:avoid}
   a{color:inherit;text-decoration:none}
 
   @page{margin:14mm}
