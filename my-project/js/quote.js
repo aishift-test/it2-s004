@@ -739,117 +739,21 @@ window.App = window.App || {};
 
   function drawDoc() {
     var quote = viewing;
-    var settings = store.settings();
     var sum = totals(quote);
-    var currency = settings.currency || "INR";
 
-    var seller = [];
-    if (settings.addressLine1) seller.push(settings.addressLine1);
-    if (settings.addressLine2) seller.push(settings.addressLine2);
-    var town = [settings.city, settings.state ? App.stateName(settings.state) : "", settings.pincode]
-      .filter(Boolean).join(" ");
-    if (town) seller.push(town);
-    if (settings.phone) seller.push("Phone: " + settings.phone);
-    if (settings.email) seller.push("Email: " + settings.email);
-    if (settings.gstin) seller.push("GSTIN: " + settings.gstin);
-    if (settings.pan) seller.push("PAN: " + settings.pan);
+    els.doc.innerHTML = App.doc.build(quote, {
+      kind: "QUOTATION",
+      totals: sum,
+      meta: [
+        ["Date", prettyDate(quote.date)],
+        ["Valid until", prettyDate(quote.validUntil)]
+      ],
+      footer: [
+        "This is a quotation, not a tax invoice. Prices hold until " +
+        prettyDate(quote.validUntil) + "."
+      ]
+    });
 
-    var buyer = [];
-    if (quote.buyer.contact) buyer.push(quote.buyer.contact);
-    if (quote.buyer.address1) buyer.push(quote.buyer.address1);
-    if (quote.buyer.address2) buyer.push(quote.buyer.address2);
-    var btown = [quote.buyer.city,
-                 quote.buyer.state ? App.stateName(quote.buyer.state) : "",
-                 quote.buyer.pincode].filter(Boolean).join(" ");
-    if (btown) buyer.push(btown);
-    if (quote.buyer.phone) buyer.push("Phone: " + quote.buyer.phone);
-    if (quote.buyer.email) buyer.push("Email: " + quote.buyer.email);
-    if (quote.buyer.gstin) buyer.push("GSTIN: " + quote.buyer.gstin);
-
-    var html = "";
-
-    html += '<div class="doc-top">' +
-      "<div>" +
-        '<p class="doc-seller">' + ui.esc(settings.companyName || "Your company name") + "</p>" +
-        seller.map(function (line) { return '<p class="doc-line">' + ui.esc(line) + "</p>"; }).join("") +
-        (!seller.length ? '<p class="doc-line muted">Add your address in Settings.</p>' : "") +
-      "</div>" +
-      '<div class="doc-meta">' +
-        '<p class="doc-kind">QUOTATION</p>' +
-        '<p class="doc-line"><b>' + ui.esc(quote.number) + "</b></p>" +
-        '<p class="doc-line">Date: ' + ui.esc(prettyDate(quote.date)) + "</p>" +
-        '<p class="doc-line">Valid until: ' + ui.esc(prettyDate(quote.validUntil)) + "</p>" +
-      "</div>" +
-    "</div>";
-
-    html += '<div class="doc-parties">' +
-      '<div><p class="doc-label">To</p>' +
-        '<p class="doc-seller">' + ui.esc(quote.buyer.company) + "</p>" +
-        buyer.map(function (line) { return '<p class="doc-line">' + ui.esc(line) + "</p>"; }).join("") +
-      "</div>" +
-      '<div><p class="doc-label">Place of supply</p>' +
-        '<p class="doc-line">' +
-          ui.esc(quote.placeOfSupply ? App.stateName(quote.placeOfSupply) : "not set") + "</p>" +
-        '<p class="doc-line">' +
-          (sum.known ? (sum.sameState ? "CGST + SGST" : "IGST") : "tax not worked out") +
-        "</p>" +
-      "</div>" +
-    "</div>";
-
-    html += '<div class="doc-table-wrap"><table class="doc-table"><thead><tr>' +
-      "<th>#</th><th>Description</th><th>HSN</th>" +
-      '<th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th>' +
-      "</tr></thead><tbody>";
-
-    for (var i = 0; i < quote.lines.length; i++) {
-      var line = quote.lines[i];
-      var lineSum = sum.lines[i];
-      html += "<tr>" +
-        '<td class="num">' + (i + 1) + "</td>" +
-        "<td>" + ui.esc(line.name || "(no description)") +
-          (line.unit ? '<span class="doc-unit"> · per ' + ui.esc(line.unit) + "</span>" : "") +
-          (num(line.gstRate) ? '<span class="doc-unit"> · GST ' + ui.esc(line.gstRate) + "%</span>" : "") +
-        "</td>" +
-        '<td class="doc-hsn">' + ui.esc(line.hsn || "—") + "</td>" +
-        '<td class="num">' + ui.esc(line.qty) + "</td>" +
-        '<td class="num">' + ui.esc(ui.money(num(line.rate), currency)) + "</td>" +
-        '<td class="num">' + ui.esc(ui.money(lineSum ? lineSum.amount : 0, currency)) + "</td>" +
-      "</tr>";
-    }
-
-    html += "</tbody></table></div>";
-
-    html += '<div class="doc-bottom">' +
-      '<div class="doc-terms">' +
-        (quote.termsDelivery ? "<p><b>Delivery:</b> " + ui.esc(quote.termsDelivery) + "</p>" : "") +
-        (quote.termsPayment ? "<p><b>Payment:</b> " + ui.esc(quote.termsPayment) + "</p>" : "") +
-        (quote.notes ? "<p><b>Notes:</b> " + ui.esc(quote.notes) + "</p>" : "") +
-      "</div>" +
-      '<div class="doc-totals"><table class="sum"><tbody>' +
-        row("Taxable value", ui.money(sum.taxable, currency)) +
-        (sum.known
-          ? (sum.sameState
-              ? row("CGST", ui.money(sum.cgst, currency)) + row("SGST", ui.money(sum.sgst, currency))
-              : row("IGST", ui.money(sum.igst, currency))) +
-            (sum.cess ? row("Compensation cess", ui.money(sum.cess, currency)) : "") +
-            '<tr class="sum-total"><th>Total</th><td>' + ui.esc(ui.money(sum.total, currency)) + "</td></tr>"
-          : "") +
-      "</tbody></table></div>" +
-    "</div>";
-
-    html += sum.known
-      ? '<p class="doc-words">' + ui.esc(ui.amountInWords(sum.total)) + "</p>"
-      : '<p class="doc-words">Tax not worked out: the place of supply or your own state is missing.</p>';
-
-    html += '<div class="doc-sign">' +
-      "<p>For " + ui.esc(settings.companyName || "us") + "</p>" +
-      '<p class="doc-sign-line">Authorised signatory</p>' +
-    "</div>";
-
-    html += '<p class="doc-foot">This is a quotation, not a tax invoice. ' +
-      "Prices hold until " + ui.esc(prettyDate(quote.validUntil)) + ".</p>";
-
-    els.doc.innerHTML = html;
     els.viewStatus.value = quote.status;
     els.viewNote.textContent = validWords(quote);
     els.viewNote.className = isExpired(quote) ? "hint is-bad" : "hint";
