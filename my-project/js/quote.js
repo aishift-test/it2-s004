@@ -251,6 +251,7 @@ window.App = window.App || {};
   var els = {};
   var editing = null;    /* the quotation being written */
   var viewing = null;    /* the quotation on screen */
+  var pending = "";      /* a quotation waiting to be opened on this page */
 
   function money(value) {
     return ui.money(value, store.settings().currency || "INR");
@@ -907,13 +908,37 @@ window.App = window.App || {};
   /* Coming back to this page always starts on the list. */
   function open() {
     if (!els.list) return;
+
+    /* A quotation asked for from another page — the dashboard, for
+       example — is opened instead of the list. */
+    if (pending) {
+      var id = pending;
+      pending = "";
+      openView(id);
+      return;
+    }
+
     showView("list");
     drawList();
+  }
+
+  /* Open one quotation from another page. */
+  function openId(id) {
+    var found = null;
+    var quotes = store.get().quotes;
+    for (var i = 0; i < quotes.length; i++) if (quotes[i].id === id) found = quotes[i];
+    if (!found) return false;
+
+    pending = id;
+    if (window.location.hash === "#/quotes") open();
+    else App.go("quotes");
+    return true;
   }
 
   App.quotes = {
     init: init,
     open: open,
+    openId: openId,
     refresh: refresh,
     blank: blank,
     clean: clean,

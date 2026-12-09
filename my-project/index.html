@@ -87,10 +87,66 @@
       <!-- ---------- DASHBOARD ---------- -->
       <section class="page" id="page-dashboard" hidden>
         <div class="grid grid-4" id="dashStats"></div>
-        <div class="card">
-          <h2>Welcome</h2>
-          <p class="muted">This is your workspace. Start with <a href="#/settings">Settings</a> and add your company details. Then the other pages fill up as we build them.</p>
-          <p class="muted">Your data never leaves this browser. Use <a href="#/settings">Settings &rarr; Your data</a> to keep a backup file.</p>
+
+        <!-- A brand-new install gets a short to-do list, not five
+             empty boxes. This hides itself once you have one record. -->
+        <div class="card" id="dashEmpty" hidden>
+          <h2>Welcome to TradeDesk</h2>
+          <p class="muted">This is your workspace. Nothing is saved yet, so here is the
+             order that works best.</p>
+          <ol class="steps">
+            <li><b>Fill in your company details.</b> Open <a href="#/settings">Settings</a>.
+              Your name, address, GSTIN and bank details go on every document.</li>
+            <li><b>Save a few buyers.</b> The <a href="#/find">Find Buyers</a> page has real
+              public directories you can read, and an importer for a list you already have.</li>
+            <li><b>Work out a price.</b> The <a href="#/pricing">Market &amp; Pricing</a> page
+              turns your cost into a selling price you can defend.</li>
+            <li><b>Send a quotation.</b> On the <a href="#/quotes">Quotations</a> page, pick a
+              saved buyer and a saved price, then print it or save it as a PDF.</li>
+            <li><b>Raise the invoice.</b> When the buyer says yes, the accepted quotation
+              becomes a GST invoice on the <a href="#/invoices">Invoices</a> page. Record each
+              payment there, and this dashboard fills itself in.</li>
+          </ol>
+          <p class="muted small">Your data never leaves this browser. Use
+            <a href="#/settings">Settings &rarr; Your data</a> to keep a backup file.</p>
+        </div>
+
+        <div id="dashBody" hidden>
+
+          <div class="card">
+            <h2>What came in</h2>
+            <p class="muted small">Money you recorded as received, month by month. A payment
+              is counted on the day it arrived, not the day the invoice was raised.</p>
+            <div id="dashMoneyIn"></div>
+          </div>
+
+          <div class="card">
+            <h2>What is still owed</h2>
+            <p class="muted small">Only issued invoices are counted. A draft has not been
+              sent, and a cancelled invoice is not owed.</p>
+            <div id="dashOwed"></div>
+          </div>
+
+          <div class="card">
+            <h2>Who to chase today</h2>
+            <p class="muted small">Late payments first, then quotations that have run out of
+              time, then follow-up dates that have arrived. Tap a row to open it.</p>
+            <div id="dashChase"></div>
+          </div>
+
+          <div class="card">
+            <h2>Where your buyers stand</h2>
+            <p class="muted small">Tap a stage to see those buyers.</p>
+            <div id="dashPipeline"></div>
+          </div>
+
+          <div class="card">
+            <h2>Recent activity</h2>
+            <p class="muted small">Built from the dates already on your quotations, invoices
+              and buyer notes. There is no second list to keep.</p>
+            <div id="dashActivity"></div>
+          </div>
+
         </div>
       </section>
 
@@ -1243,6 +1299,7 @@
 <script src="js/doc.js"></script>
 <script src="js/quote.js"></script>
 <script src="js/invoice.js"></script>
+<script src="js/dashboard.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

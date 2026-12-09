@@ -7,6 +7,7 @@
                     9. Quotations
                    10. The tax invoice
                    11. The printed page
+                   12. The dashboard
    ============================================================ */
 
 /* ---------- 1. Tokens ---------- */
@@ -711,4 +712,91 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
   a{color:inherit;text-decoration:none}
 
   @page{margin:14mm}
+}
+
+/* ---------- 12. The dashboard ----------
+
+   Five questions on one page. Every box here is filled by
+   js/dashboard.js from the records on the other pages. */
+
+/* The first-run to-do list. */
+.steps{
+  margin:0 0 14px;padding-left:20px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.steps li{padding-left:2px}
+.steps li b{font-weight:650}
+
+/* --- What came in: one bar per month ---
+   The track is the full height; the fill is a percentage of it.
+   The fill is absolutely placed, so the percentage always has a
+   real height to work against. */
+.bars{
+  display:flex;align-items:flex-end;gap:8px;
+  height:160px;margin:4px 0 10px;
+}
+.bar{
+  flex:1 1 0;min-width:0;height:100%;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  align-items:center;gap:6px;
+}
+.bar-value{
+  font-size:12px;font-weight:600;color:var(--muted);
+  white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+}
+.bar-track{
+  position:relative;width:100%;flex:1 1 auto;min-height:44px;
+  background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);
+  overflow:hidden;
+}
+.bar-fill{
+  position:absolute;left:0;right:0;bottom:0;
+  background:var(--brand);border-radius:var(--r-sm);
+}
+.bar.is-empty .bar-fill{display:none}
+.bar-label{font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* --- What is still owed: four age buckets --- */
+.aging{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.age{
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  background:var(--surface);padding:12px;
+}
+.age .k{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.age .v{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.age .n{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.age.is-warn{background:var(--warn-bg);border-color:var(--warn-bg)}
+.age.is-warn .v{color:var(--warn)}
+.age.is-bad{background:var(--bad-bg);border-color:var(--bad-bg)}
+.age.is-bad .v{color:var(--bad)}
+
+/* --- Who to chase today --- */
+.chase{display:flex;flex-direction:column;gap:8px}
+.chase-row{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;
+  width:100%;text-align:left;cursor:pointer;
+  font:inherit;color:inherit;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:11px 13px;
+}
+.chase-row:hover{border-color:var(--brand);background:#f7f9ff}
+.chase-row:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.chase-main{flex:1 1 200px;min-width:0}
+.chase-title{display:block;font-weight:600;overflow-wrap:anywhere}
+.chase-sub{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.chase-amt{font-weight:650;white-space:nowrap;margin-left:auto}
+
+/* --- Recent activity --- */
+.feed{list-style:none;margin:0;padding:0}
+.feed li{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;
+  padding:9px 0;border-bottom:1px solid var(--line);
+}
+.feed li:last-child{border-bottom:0}
+.feed-date{flex:0 0 92px;color:var(--muted);font-size:12.5px}
+.feed-text{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.feed-amt{font-weight:600;white-space:nowrap;margin-left:auto}
+
+@media (min-width:1000px){
+  .aging{grid-template-columns:repeat(4,1fr)}
 }

@@ -178,7 +178,10 @@ function yes(name, got) { ok(name, !!got, true); }
   await page.waitForTimeout(300);
   const dash = await page.textContent('#dashStats');
   yes('the dashboard shows the invoiced money', dash.includes('1,888.00'));
-  yes('the dashboard shows nothing outstanding', dash.includes('Still to come in'));
+  /* The tile was called "Still to come in" before the dashboard grew
+     a page of its own; it is "Still owed" now. */
+  yes('the dashboard shows nothing outstanding',
+    dash.includes('Still owed') && dash.includes('₹0.00'));
 
   /* ---------- a second invoice gets a new number ---------- */
   await page.evaluate(() => { window.location.hash = '#/invoices'; });

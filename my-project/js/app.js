@@ -102,35 +102,13 @@ window.App = window.App || {};
     chipEl.title = name ? name : "Add your company name in Settings";
   }
 
-  /* ---------- the dashboard tiles ---------- */
+  /* ---------- the dashboard ----------
+
+     The dashboard owns its own page now: see js/dashboard.js.
+     It is asked to redraw whenever settings or records change. */
 
   function drawDashboard() {
-    var holder = document.getElementById("dashStats");
-    if (!holder) return;
-
-    var all = store.get();
-    var currency = store.settings().currency || "INR";
-
-    /* The money tiles are worked out from the invoices themselves,
-       not from a number saved beside them. So a part payment, or an
-       edit to an invoice, shows up here straight away. */
-    var money = App.invoices ? App.invoices.summary() : { issued: 0, billed: 0, outstanding: 0 };
-
-    var tiles = [
-      { k: "Saved buyers", v: all.buyers.length },
-      { k: "Quotations", v: all.quotes.length },
-      { k: "Invoiced", v: ui.money(money.billed, currency), sub: money.issued + " issued" },
-      { k: "Still to come in", v: ui.money(money.outstanding, currency) }
-    ];
-
-    var html = "";
-    for (var t = 0; t < tiles.length; t++) {
-      html += '<div class="stat"><span class="k">' + ui.esc(tiles[t].k) +
-              '</span><span class="v">' + ui.esc(tiles[t].v) +
-              (tiles[t].sub ? " <small>" + ui.esc(tiles[t].sub) + "</small>" : "") +
-              "</span></div>";
-    }
-    holder.innerHTML = html;
+    if (App.dashboard && App.dashboard.refresh) App.dashboard.refresh();
   }
 
   /* ---------- start ---------- */

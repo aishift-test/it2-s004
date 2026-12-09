@@ -954,6 +954,20 @@ window.App = window.App || {};
     draw();
   }
 
+  /* Open the Buyers page looking at one thing: a search word, a
+     status, or nothing at all. The dashboard uses this, so tapping
+     "follow up today" takes you to that buyer, not to a long list. */
+  function focus(text, status) {
+    query = String(text || "");
+    filter = status ? "status:" + status : "all";
+
+    if (els.search) els.search.value = query;
+    if (els.filter) els.filter.value = filter;
+    if (els.list) draw();
+
+    if (window.location.hash !== "#/buyers") App.go("buyers");
+  }
+
   function init() {
     var page = document.getElementById("page-buyers");
     if (!page || page.dataset.ready) return;
@@ -975,7 +989,13 @@ window.App = window.App || {};
     els.form.addEventListener("submit", function (event) { event.preventDefault(); saveForm(); });
 
     var search = document.getElementById("buyerSearch");
+    els.search = search;
     search.addEventListener("input", function () { query = search.value; draw(); });
+
+    /* Another page may have asked for one buyer before this page was
+       ever opened, so the controls start from what was asked for. */
+    search.value = query;
+    els.filter.value = filter;
 
     els.filter.addEventListener("change", function (event) {
       filter = event.target.value; draw();
@@ -1048,6 +1068,7 @@ window.App = window.App || {};
   App.buyers = {
     init: init,
     refresh: refresh,
+    focus: focus,
     FIELDS: FIELDS,
     MAP_FIELDS: MAP_FIELDS,
     STATUSES: STATUSES,

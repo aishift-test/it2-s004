@@ -967,6 +967,22 @@ window.App = window.App || {};
     ui.toast("Payment removed.", "ok");
   }
 
+  /* ---------- opening one invoice from another page ---------- */
+
+  /* The dashboard uses this, so tapping a late payment takes you
+     straight to that invoice instead of the list. */
+  function openId(id) {
+    var found = null;
+    var invoices = store.get().invoices;
+    for (var i = 0; i < invoices.length; i++) if (invoices[i].id === id) found = invoices[i];
+    if (!found) return false;
+
+    pending = id;
+    if (window.location.hash === "#/invoices") open();
+    else App.go("invoices");
+    return true;
+  }
+
   /* ---------- an invoice from a quotation ---------- */
 
   function makeFromQuote(quote) {
@@ -1225,6 +1241,7 @@ window.App = window.App || {};
   App.invoices = {
     init: init,
     open: open,
+    openId: openId,
     refresh: refresh,
     blank: blank,
     clean: clean,
