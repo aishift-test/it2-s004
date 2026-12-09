@@ -2,11 +2,12 @@
 
 ## Current phase
 
-**Phase 7 is done.** You can now turn an accepted quotation into a **GST tax invoice**
-without typing anything twice. The invoice gets its own number series, a due date, the
-buyer's details and the tax split carried across, and it prints as a PDF. You record the
-payments that actually arrive, and the app works out **Paid**, **Part paid** and the
-balance from them. Phase 8 (dashboard and reports) is next.
+**Phase 8 is done.** The Dashboard is now a real page. It answers three questions: what came
+in, what is still owed, and who to chase today. Six months of payments show as bars, the
+money owed is split into four age buckets, and a chase list puts the most overdue first and
+opens the invoice, the quotation or the buyer when you tap it. Every number is read back
+from the records on the other pages — nothing is typed in twice. The one item from the
+Phase 8 list still open is the **CSV report**, which moves to Phase 9.
 
 ## Roadmap
 
@@ -20,8 +21,8 @@ balance from them. Phase 8 (dashboard and reports) is next.
 | 5 | Market research and selling price calculator | **Done** |
 | 6 | Quotation generator and PDF export | **Done** |
 | 7 | GST invoice generator | **Done** |
-| 8 | Dashboard and reports | Not started |
-| 9 | Testing, security, speed, deploy | Not started |
+| 8 | Dashboard: what came in, what is owed, who to chase | **Done** |
+| 9 | Reports (CSV), date ranges, and the final polish | Not started |
 
 ### Why phase 2 and 3 swapped places
 
@@ -658,19 +659,102 @@ Search by number, buyer, product or the quotation it came from. Filter by status
 
 ---
 
-## Next up — Phase 8
+## Phase 8 — done
 
-1. A dashboard that answers three questions at a glance: what came in, what is still owed,
-   and who I should chase today.
-2. A monthly figure for invoiced, received and outstanding money.
-3. A short "chase list": issued invoices past their due date, longest overdue first.
-4. A simple report you can export as CSV, so the numbers can go into a spreadsheet.
-5. Nothing on this page may invent a number: every figure comes from the invoices and
-   payments already recorded.
+### Files added or changed
+
+| File | What changed |
+|---|---|
+| `js/dashboard.js` | New. The whole page: the tiles, the month bars, the age buckets, the chase list, the buyer stages and the activity feed. |
+| `index.html` | The Dashboard page was four tiles and a welcome note. It now has a first-run to-do list and five working cards. |
+| `css/app.css` | Styles for the month bars, the age buckets, the chase rows and the activity feed. The bars stand up on a wide screen and lie down on a phone. |
+| `js/app.js` | The dashboard draws itself now, so the tiles moved out of the shell. The shell only asks it to redraw when something changes. |
+| `js/invoice.js` | New `openId(id)`, so another page can open one invoice. |
+| `js/quote.js` | New `openId(id)`, and the page can now be asked to open one quotation. |
+| `js/buyers.js` | New `focus(text, status)`, so another page can open the buyer list already searched or filtered. |
+
+### What works
+
+**The tiles.** Invoiced, Came in, Still owed and Overdue, each with a count beside it.
+They are worked out from the invoices every time the page is drawn, so recording a payment
+changes them straight away.
+
+**What came in.** Six months of payments as bars, tallest month first, with the amount on
+each bar and the six-month total underneath. A payment counts on the day the money arrived,
+not the day the invoice was raised — so a March invoice paid in May shows up in May.
+
+**What is still owed.** Four buckets: not yet due, 1–30 days late, 31–60 days late, over 60
+days late. Each shows the money and how many invoices are in it. A bucket with nothing in it
+is left plain; a red box reading ₹0.00 would look like an alarm going off.
+
+**Who to chase today.** One list, most overdue first: late invoices, then quotations that
+have run out of time, then follow-up dates that have arrived. On the same day, a row worth
+money comes before a row that is only a phone call. Tap a row and it opens — the invoice,
+the quotation, or the buyer with the list already searched to them.
+
+**Where your buyers stand** and **Recent activity.** The stage strip works like the one on
+the Buyers page and filters when tapped. The activity feed is built from dates that are
+already on your records, so there is no second log to keep up to date.
+
+### Four decisions worth knowing
+
+1. **Only issued invoices count as money.** A draft has not been sent, so it is not billed.
+   A cancelled invoice is not owed. Both are left out of every figure on the page, and the
+   draft count is shown in words instead of being hidden.
+2. **Nothing on this page is typed in twice.** There is no "monthly target" box and no
+   "amount received" box to fill in. Every number is read back from the invoices, the
+   payments, the quotations and the buyer notes.
+3. **A payment is counted once, on its own date.** The bars come from the payment dates, not
+   the invoice dates. Money that arrived before the six months shown is still counted in the
+   total under the bars, so the total is never wrong — only the bars are windowed.
+4. **The bars change shape, not meaning.** On a wide screen they stand up; on a phone they
+   lie down as a label, a bar and an amount on one line. The share of the tallest bar is
+   worked out once in JavaScript and handed to the stylesheet, so both shapes come from one
+   number.
+
+### How it was tested
+
+- `node tests/dashboard.js` — **52 checks**. Which invoices count and which do not, the
+  bucket boundaries, a payment older than the six months shown, the order of the chase list,
+  and the activity feed. Every bucket is checked to add up to the outstanding total.
+- `node tests/browser-dashboard.js` — **59 checks** in a real browser. A fresh install sees
+  the to-do list and no empty boxes. With records loaded, the tiles read ₹4,720.00 invoiced,
+  ₹1,560.00 in, ₹3,160.00 owed and ₹1,980.00 overdue. Tapping the first chase row opens
+  INV-003; tapping a follow-up row lands on the Buyers page with that buyer already in the
+  search box. Also checks that the bars lie down on a 390 px phone and that nothing slides
+  sideways.
+- The earlier **370 logic tests** and the three earlier browser suites still pass, at
+  **628 checks in total**.
+
+### Bugs found and fixed while testing
+
+1. **Tapping a chase row filtered the buyer list but never went there.** `focus()` set the
+   search box and the filter, then stopped. The browser test caught it: the Buyers page was
+   still hidden. It now navigates as well.
+2. **The buyer filter showed "All buyers" while the list was filtered.** Asking for one
+   buyer before the Buyers page had ever been opened set the filter in memory, but the
+   dropdown had no way to know. The controls now start from whatever was asked for.
+3. **The month amounts were cut off on a phone.** Six columns of rupee amounts do not fit in
+   390 px, so the last bar read "₹1,3…". The bars lie down on a narrow screen instead.
+4. **The dashboard test asserted a tile label that had been renamed.** An older browser test
+   looked for "Still to come in", which became "Still owed". The test was updated, not the
+   label.
+
+---
+
+## Next up — Phase 9
+
+1. **A CSV report.** The numbers on the dashboard, and the invoice list behind them, written
+   out as a file you can open in Excel or Google Sheets. This was on the Phase 8 list and is
+   the one item not built yet.
+2. **A date range.** The dashboard shows the last six months. Being able to ask for a
+   financial year, or this month, would make it a report rather than a glance.
+3. **A nudge for a stale buyer.** Someone with a follow-up date in the past and no note for
+   weeks is worth surfacing on its own.
 
 ## Open questions for you
 
-1. Nothing blocking. Phase 8 can start when you say go.
+1. Nothing blocking. Phase 9 can start when you say go.
 2. Worth knowing: the app makes a **normal** GST invoice. It cannot file GST or generate an
    IRN, because that needs a licensed paid service. Both the invoice screen and the printed
    page say so in plain words.

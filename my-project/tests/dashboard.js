@@ -142,6 +142,7 @@ ok('outstanding', p.outstanding, 2860);
 ok('unpaid count', p.unpaid, 3);
 ok('overdue amount', p.overdue, 2180);
 ok('overdue count', p.overdueCount, 2);
+ok('payments counted', p.payments, 3);
 
 ok('bucket not yet due', p.buckets[0].amount, 680);
 ok('bucket not yet due count', p.buckets[0].count, 1);

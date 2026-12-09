@@ -140,6 +140,7 @@ window.App = window.App || {};
       received: 0,
       outstanding: 0,
       unpaid: 0,
+      payments: 0,
       overdue: 0,
       overdueCount: 0,
       drafts: 0,
@@ -160,6 +161,7 @@ window.App = window.App || {};
       var left = App.invoices.outstanding(inv);
 
       out.issued++;
+      out.payments += inv.paid.length;
       out.billed = ui.round2(out.billed + App.invoices.totals(inv).total);
       out.received = ui.round2(out.received + App.invoices.paidTotal(inv));
       out.outstanding = ui.round2(out.outstanding + left);
@@ -327,7 +329,8 @@ window.App = window.App || {};
     var p = picture();
     var tiles = [
       { k: "Invoiced", v: money(p.billed), sub: p.issued + " issued" },
-      { k: "Came in", v: money(p.received), sub: p.unpaid + " still to pay" },
+      { k: "Came in", v: money(p.received),
+        sub: p.payments + (p.payments === 1 ? " payment" : " payments") },
       { k: "Still owed", v: money(p.outstanding), sub: p.unpaid + " unpaid" },
       { k: "Overdue", v: money(p.overdue), sub: p.overdueCount + " late" }
     ];
@@ -357,13 +360,16 @@ window.App = window.App || {};
     var html = '<div class="bars">';
     for (var m = 0; m < data.months.length; m++) {
       var month = data.months[m];
-      var height = data.highest > 0 ? Math.round((month.total / data.highest) * 100) : 0;
-      if (height > 100) height = 100;
+      var share = data.highest > 0 ? Math.round((month.total / data.highest) * 100) : 0;
+      if (share > 100) share = 100;
 
+      /* The share is handed to the stylesheet as a custom property,
+         so the same number can be a height on a wide screen and a
+         width on a phone. */
       html += '<div class="bar' + (month.total > 0 ? "" : " is-empty") + '">' +
         '<span class="bar-value">' +
           (month.total > 0 ? ui.esc(money(month.total)) : "&mdash;") + "</span>" +
-        '<span class="bar-track"><span class="bar-fill" style="height:' + height + '%"></span></span>' +
+        '<span class="bar-track"><span class="bar-fill" style="--share:' + share + '%"></span></span>' +
         '<span class="bar-label">' + ui.esc(month.label) + "</span>" +
         "</div>";
     }
@@ -383,7 +389,10 @@ window.App = window.App || {};
     var html = '<div class="aging">';
     for (var b = 0; b < p.buckets.length; b++) {
       var bucket = p.buckets[b];
-      html += '<div class="age ' + bucket.cls + '">' +
+      /* An empty bucket is not a problem, so it is not coloured. A
+         red box reading ₹0.00 looks like an alarm going off. */
+      var cls = bucket.amount > 0 ? bucket.cls : "is-ok";
+      html += '<div class="age ' + cls + '">' +
         '<span class="k">' + ui.esc(bucket.key) + "</span>" +
         '<span class="v">' + ui.esc(money(bucket.amount)) + "</span>" +
         '<span class="n">' + bucket.count +

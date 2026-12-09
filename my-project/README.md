@@ -3,12 +3,13 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: Phase 7 done — the app shell, saved settings, the HSN & GST lookup with the tax
+**Status: Phase 8 done — the app shell, saved settings, the HSN & GST lookup with the tax
 sum, buyer import and de-duplication, the buyer CRM (statuses, a dated note history,
 follow-up dates and a due list), the selling price calculator with a saved price list and
-market prices you enter yourself, the quotation generator with a printable PDF, and the
-GST tax invoice with its own number series, part payments and the same PDF all work.
-Phase 8 (the dashboard) is next.**
+market prices you enter yourself, the quotation generator with a printable PDF, the GST tax
+invoice with its own number series and part payments, and the dashboard — what came in, what
+is still owed and who to chase today — all work. Phase 9 (a CSV report and the final
+polish) is next.**
 
 ---
 
@@ -140,6 +141,29 @@ because an empty payment would make the balance lie.
 If more came in than the total, the balance reads zero and the extra is printed as
 "Received above the total" — swallowing it silently would be wrong.
 
+### How the dashboard adds up
+
+The Dashboard answers three questions and adds nothing up twice. **Invoiced**, **Came in**
+and **Still owed** are the same figures the Invoices page shows, read back from the invoices
+and their payments every time the page is drawn. Only **Issued** invoices count: a draft has
+not been sent, and a cancelled invoice is not owed.
+
+**What came in** is six months of payments as bars. A payment is counted on the day the
+money arrived, not the day the invoice was raised, so a March invoice paid in May shows up
+in May. Money that arrived before the six months shown still counts in the total under the
+bars — only the bars are windowed, so the total is never short.
+
+**What is still owed** splits the unpaid balance into not yet due, 1–30 days late, 31–60
+days late, and over 60 days late. The four buckets always add up to the outstanding total.
+
+**Who to chase today** is one list, most overdue first: late invoices, then quotations that
+have run out of time, then buyer follow-up dates that have arrived. On the same day a row
+worth money comes before a row that is only a phone call. Tapping a row opens the invoice,
+the quotation, or the buyer with the list already searched to them.
+
+There is no "amount received" box anywhere on this page. If it is not on an invoice, it is
+not on the dashboard.
+
 ### How de-duplication works
 
 A row is matched against what you already have, strongest proof first:
@@ -261,7 +285,7 @@ my-project/
   js/quote.js       quotation generator, the quotation list and editor
   js/doc.js         the shared printable document (quotation and invoice)
   js/invoice.js     GST invoice generator, payments, the balance
-  js/dashboard.js   numbers and charts
+  js/dashboard.js   the dashboard: money in, money owed, who to chase
   data/hsn.js       the HSN code list (16,825 codes, no rates)
   tests/            checks that run outside the browser (see below)
   tools/            scripts that build the data files
@@ -352,16 +376,19 @@ None of this is needed to use the app. It is here so a change can be made withou
 something quietly. From the `my-project/` folder:
 
 ```
-node tests/logic.js            # 129 checks — the plain functions of phases 1 to 5
-node tests/quote.js            # 108 checks — quotation dates, numbers and the tax sum
-node tests/invoice.js          # 133 checks — invoice numbers, payments and the balance
-node tests/browser-invoices.js #  50 checks — the real page in a real browser
-node tests/browser-widths.js   #  66 checks — no page slides sideways at 7 widths
-node tests/pdf.js              #  31 checks — a real PDF, read back as text
+node tests/logic.js             # 129 checks — the plain functions of phases 1 to 5
+node tests/quote.js             # 108 checks — quotation dates, numbers and the tax sum
+node tests/invoice.js           # 133 checks — invoice numbers, payments and the balance
+node tests/dashboard.js         #  52 checks — what counts as money in and money owed
+node tests/browser-invoices.js  #  50 checks — the real page in a real browser
+node tests/browser-dashboard.js #  59 checks — the dashboard, tapped and read back
+node tests/browser-widths.js    #  66 checks — no page slides sideways at 7 widths
+node tests/pdf.js               #  31 checks — a real PDF, read back as text
 ```
 
-The last three need Playwright, and `tests/pdf.js` also needs `pdftotext` and `pdfinfo`
-(poppler-utils). Set `QA_DIR` if Playwright is installed somewhere other than `/tmp/qa`.
+**628 checks in total.** The last four need Playwright, and `tests/pdf.js` also needs
+`pdftotext` and `pdfinfo` (poppler-utils). Set `QA_DIR` if Playwright is installed somewhere
+other than `/tmp/qa`.
 
 ## 8. Cost
 

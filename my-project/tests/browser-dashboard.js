@@ -131,14 +131,27 @@ const SEED = `(() => {
   const bars = await page.$$eval('#dashMoneyIn .bar', ns => ns.map(n => ({
     label: n.querySelector('.bar-label').textContent,
     value: n.querySelector('.bar-value').textContent,
-    height: n.querySelector('.bar-fill').style.height
+    share: n.querySelector('.bar-fill').style.getPropertyValue('--share')
   })));
   ok('six months of bars', bars.length, 6);
   const thisMonth = new Date().toLocaleDateString('en-IN', { month: 'short' });
   yes('the last bar is this month', bars[5].label.indexOf(thisMonth) === 0);
   yes('this month holds both payments', /1,360\.00/.test(bars[5].value));
-  yes('this month is the tallest bar', bars[5].height, '100%');
-  yes('an empty month is drawn empty', bars[0].height === '' || bars[0].height === '0%');
+  yes('this month is the tallest bar', bars[5].share, '100%');
+  yes('an empty month is drawn empty', bars[0].share === '0%');
+
+  /* The same six bars must lie down on a phone, not squeeze into
+     six columns of money text that cannot fit. */
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.waitForTimeout(250);
+  const laid = await page.$eval('#dashMoneyIn .bar',
+    n => getComputedStyle(n).flexDirection);
+  ok('on a phone the bars lie down', laid, 'row');
+  const sideways = await page.evaluate(() =>
+    document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  ok('and nothing slides sideways', sideways, false);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.waitForTimeout(250);
   const moneyInNote = await page.textContent('#dashMoneyIn');
   yes('the note totals all payments', /1,360\.00 came in over the last 6 months/.test(moneyInNote));
   yes('the note counts the payments', /from 2 payments/.test(moneyInNote));
@@ -154,9 +167,12 @@ const SEED = `(() => {
   ok('1-30 days late', [ages[1].k, ages[1].v], ['1–30 days late', '₹1,000.00']);
   ok('31-60 days late', [ages[2].k, ages[2].v], ['31–60 days late', '₹1,180.00']);
   ok('over 60 days late', [ages[3].k, ages[3].v], ['Over 60 days late', '₹0.00']);
-  ok('the late buckets are coloured', await page.$$eval('#dashOwed .age',
-    ns => ns.map(n => n.className.replace('age ', ''))),
-    ['is-ok', 'is-warn', 'is-warn', 'is-bad']);
+  /* A bucket with money in it is coloured by how late it is. An
+     empty bucket is left plain: a red box reading ₹0.00 would look
+     like an alarm going off. */
+  ok('the buckets are coloured by how late they are',
+    await page.$$eval('#dashOwed .age', ns => ns.map(n => n.className.replace('age ', ''))),
+    ['is-ok', 'is-warn', 'is-warn', 'is-ok']);
 
   /* ---------- who to chase today ---------- */
   const chase = await page.$$eval('#dashChase .chase-row', ns => ns.map(n => ({
