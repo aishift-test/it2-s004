@@ -8,6 +8,7 @@
                    10. The tax invoice
                    11. The printed page
                    12. The dashboard
+                   13. The CSV exports
    ============================================================ */
 
 /* ---------- 1. Tokens ---------- */
@@ -813,4 +814,20 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 
 @media (min-width:1000px){
   .aging{grid-template-columns:repeat(4,1fr)}
+}
+
+/* ---------- 13. The CSV exports ----------
+
+   Three small buttons under the invoice count. They sit inside the
+   list card, so they are out of the way while you are writing a
+   document and back as soon as you return to the list. */
+.export-bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--line);
+}
+.export-bar + #invoiceRecords{margin-top:14px}
+.export-label{
+  font-size:12.5px;font-weight:600;color:var(--muted);
+  margin-right:2px;
 }

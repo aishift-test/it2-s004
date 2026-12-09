@@ -2,12 +2,10 @@
 
 ## Current phase
 
-**Phase 8 is done.** The Dashboard is now a real page. It answers three questions: what came
-in, what is still owed, and who to chase today. Six months of payments show as bars, the
-money owed is split into four age buckets, and a chase list puts the most overdue first and
-opens the invoice, the quotation or the buyer when you tap it. Every number is read back
-from the records on the other pages — nothing is typed in twice. The one item from the
-Phase 8 list still open is the **CSV report**, which moves to Phase 9.
+**Phase 9 is done.** The Invoices page has three export buttons: **Invoices**, **Invoice
+lines** and **Payments**. Each writes a CSV file that Excel and Google Sheets open, with the
+money as plain numbers a spreadsheet can add up, and the file follows whatever search and
+filter are on screen. That was the last item on the reports list.
 
 ## Roadmap
 
@@ -22,7 +20,8 @@ Phase 8 list still open is the **CSV report**, which moves to Phase 9.
 | 6 | Quotation generator and PDF export | **Done** |
 | 7 | GST invoice generator | **Done** |
 | 8 | Dashboard: what came in, what is owed, who to chase | **Done** |
-| 9 | Reports (CSV), date ranges, and the final polish | Not started |
+| 9 | CSV reports: the invoice register, the lines and the payments | **Done** |
+| 10 | Date ranges, a monthly summary export, and the final polish | Not started |
 
 ### Why phase 2 and 3 swapped places
 
@@ -742,19 +741,87 @@ already on your records, so there is no second log to keep up to date.
 
 ---
 
-## Next up — Phase 9
+## Phase 9 — done
 
-1. **A CSV report.** The numbers on the dashboard, and the invoice list behind them, written
-   out as a file you can open in Excel or Google Sheets. This was on the Phase 8 list and is
-   the one item not built yet.
-2. **A date range.** The dashboard shows the last six months. Being able to ask for a
-   financial year, or this month, would make it a report rather than a glance.
-3. **A nudge for a stale buyer.** Someone with a follow-up date in the past and no note for
-   weeks is worth surfacing on its own.
+### Files added or changed
+
+| File | What changed |
+|---|---|
+| `js/report.js` | New. The three CSV tables and the file download. |
+| `js/invoice.js` | Three export buttons under the invoice count, and the message that says how many rows were written. |
+| `index.html` | The export row in the invoice list, and the new script. |
+| `css/app.css` | The export row: a labelled strip of three small buttons. |
+
+### What works
+
+Three buttons sit under the invoice count: **Invoices**, **Invoice lines** and **Payments**.
+Each one writes a CSV file and the browser saves it. Excel and Google Sheets open a CSV
+without being asked twice.
+
+**Invoices** — one row per invoice: the number, the dates, the status, the buyer and their
+GSTIN, the place of supply, the tax split, the total, what came in, the balance, the payment
+state, and how many days late it is.
+
+**Invoice lines** — one row per line, so the HSN codes can be totalled on their own. Each
+row carries the product, the HSN, the unit, the quantity, the rate, the taxable value, the
+GST rate and the tax on that line.
+
+**Payments** — one row per payment received: which invoice it belongs to, when it arrived,
+how much, how it came and the note.
+
+### Four decisions worth knowing
+
+1. **Money is written as a plain number.** `1180.00`, never `₹1,180.00`. A spreadsheet adds
+   up a column of plain numbers; a rupee sign or a thousands comma turns the cell into text
+   and the column then refuses to total. The heading says what the column is, so nothing is
+   lost. The tests check for both the sign and the comma.
+2. **The file starts with a byte-order mark.** Without it, Excel on Windows reads the file
+   in the old code page and the ₹ sign comes out as rubbish. The mark is invisible in the
+   spreadsheet.
+3. **The export follows what is on screen.** Filter to **Overdue** and the file holds the
+   overdue invoices. Search for a buyer and the file holds that buyer. What you can see is
+   what you get, and the message afterwards says so.
+4. **A cancelled invoice is in the register, but it is not money.** It is a real document
+   with a number that has been used, so it belongs in the list. But it has no payment state
+   and it is never counted as late — "Unpaid" beside a cancelled invoice would look like
+   money you are owed.
+
+### How it was tested
+
+- `node tests/report.js` — **77 checks**. The headings, the column count, the tax landing in
+  the right column for a one-state and a two-state invoice, the day counts, and the four
+  kinds of invoice that must not be called late. Every table is written out and read back
+  through the app's own CSV reader, and the result must be identical — including a company
+  name with a comma and a quote mark in it, and a note with a line break.
+- `node tests/browser-report.js` — **61 checks** in a real browser. It presses each button,
+  catches the file the browser saves, and reads it back. It checks the file name, the
+  byte-order mark, that no cell holds a ₹ or a thousands comma, that filtering to Overdue
+  writes only the two late invoices, and that searching for a buyer narrows the file too.
+  It also checks that an empty result says so instead of writing a file with only headings.
+- The earlier suites still pass: **766 checks in total**.
+
+### Bugs found and fixed while testing
+
+1. **The first version of the test expected the wrong number.** It asked for ₹560.00 of IGST
+   on an invoice whose IGST is ₹60.00 — 2 × ₹250 is ₹500, and 12% of that is ₹60. The code
+   was right and the test was wrong, so the test was corrected.
+
+---
+
+## Next up — Phase 10
+
+1. **A date range.** The dashboard shows the last six months and the register shows
+   everything. Being able to ask for one financial year, or this month, would turn both into
+   a report rather than a glance.
+2. **A monthly summary export.** The dashboard's own numbers — money in per month, and the
+   four age buckets — as a small CSV, so the picture can go into a spreadsheet alongside the
+   register.
+3. **A nudge for a stale buyer.** Someone whose follow-up date has passed and who has had no
+   note for weeks is worth surfacing on its own.
 
 ## Open questions for you
 
-1. Nothing blocking. Phase 9 can start when you say go.
+1. Nothing blocking. Phase 10 can start when you say go.
 2. Worth knowing: the app makes a **normal** GST invoice. It cannot file GST or generate an
    IRN, because that needs a licensed paid service. Both the invoice screen and the printed
    page say so in plain words.

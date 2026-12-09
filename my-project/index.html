@@ -869,6 +869,16 @@
               </div>
             </div>
             <p class="hint" id="invoiceCount" role="status"></p>
+
+            <!-- The exports follow the search and filter above, so
+                 what is on screen is what lands in the file. -->
+            <div class="export-bar">
+              <span class="export-label">Export for Excel:</span>
+              <button class="btn btn-ghost btn-sm" type="button" id="exportInvoices">Invoices</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="exportLines">Invoice lines</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="exportPayments">Payments</button>
+            </div>
+
             <div id="invoiceRecords"></div>
           </div>
         </div>
@@ -1299,6 +1309,7 @@
 <script src="js/doc.js"></script>
 <script src="js/quote.js"></script>
 <script src="js/invoice.js"></script>
+<script src="js/report.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/app.js"></script>
 </body>

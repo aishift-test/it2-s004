@@ -3,13 +3,13 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: Phase 8 done — the app shell, saved settings, the HSN & GST lookup with the tax
+**Status: Phase 9 done — the app shell, saved settings, the HSN & GST lookup with the tax
 sum, buyer import and de-duplication, the buyer CRM (statuses, a dated note history,
 follow-up dates and a due list), the selling price calculator with a saved price list and
 market prices you enter yourself, the quotation generator with a printable PDF, the GST tax
-invoice with its own number series and part payments, and the dashboard — what came in, what
-is still owed and who to chase today — all work. Phase 9 (a CSV report and the final
-polish) is next.**
+invoice with its own number series and part payments, the dashboard — what came in, what is
+still owed and who to chase today — and three CSV exports that Excel and Google Sheets can
+add up. Phase 10 (date ranges and the final polish) is next.**
 
 ---
 
@@ -33,6 +33,7 @@ The whole app runs inside the browser, and your data is saved in your own browse
 | A tax invoice number series | **Yes** | Its own series, and the number locks once issued |
 | Part payments and the balance | **Yes** | You record what arrived; the app works out the rest |
 | Quotation and invoice as PDF | **Yes** | The browser's own "Print to PDF" |
+| Reports for Excel or Sheets | **Yes** | Three CSV exports: the invoice register, the lines and the payments |
 | GST filing, e-invoicing, an IRN | **No** | Needs a licensed, paid GST Suvidha Provider |
 | Buyer lists | **Partly** | A directory of 17 real public sources, plus a CSV importer |
 | Buyer emails and phone numbers | **No** | No free and legal source gives these |
@@ -164,6 +165,24 @@ the quotation, or the buyer with the list already searched to them.
 There is no "amount received" box anywhere on this page. If it is not on an invoice, it is
 not on the dashboard.
 
+### How the CSV exports are written
+
+Three buttons under the invoice count write a file each: the **invoice register**, one row
+per invoice; the **invoice lines**, one row per line so the HSN codes can be totalled on
+their own; and the **payments**, one row per payment received.
+
+Two rules make the file usable in a spreadsheet:
+
+1. **Money is a plain number.** `1180.00`, never `₹1,180.00`. Excel and Google Sheets add up
+   a column of plain numbers; a rupee sign or a thousands comma turns the cell into text and
+   the column refuses to total. The heading says what the column is.
+2. **The file starts with a byte-order mark.** Without it, Excel on Windows reads the file
+   in the old code page and the ₹ sign elsewhere in the app comes out as rubbish.
+
+The export follows the search and the filter that are on screen. Filter to **Overdue** and
+the file holds the overdue invoices. A **cancelled** invoice stays in the register, because
+its number has been used — but it has no payment state and is never counted as late.
+
 ### How de-duplication works
 
 A row is matched against what you already have, strongest proof first:
@@ -286,6 +305,7 @@ my-project/
   js/doc.js         the shared printable document (quotation and invoice)
   js/invoice.js     GST invoice generator, payments, the balance
   js/dashboard.js   the dashboard: money in, money owed, who to chase
+  js/report.js      the three CSV exports and the file download
   data/hsn.js       the HSN code list (16,825 codes, no rates)
   tests/            checks that run outside the browser (see below)
   tools/            scripts that build the data files
@@ -380,13 +400,15 @@ node tests/logic.js             # 129 checks — the plain functions of phases 1
 node tests/quote.js             # 108 checks — quotation dates, numbers and the tax sum
 node tests/invoice.js           # 133 checks — invoice numbers, payments and the balance
 node tests/dashboard.js         #  52 checks — what counts as money in and money owed
+node tests/report.js            #  77 checks — the three CSV tables, read back
 node tests/browser-invoices.js  #  50 checks — the real page in a real browser
 node tests/browser-dashboard.js #  59 checks — the dashboard, tapped and read back
+node tests/browser-report.js    #  61 checks — the export buttons, and the files they write
 node tests/browser-widths.js    #  66 checks — no page slides sideways at 7 widths
 node tests/pdf.js               #  31 checks — a real PDF, read back as text
 ```
 
-**628 checks in total.** The last four need Playwright, and `tests/pdf.js` also needs
+**766 checks in total.** The last five need Playwright, and `tests/pdf.js` also needs
 `pdftotext` and `pdfinfo` (poppler-utils). Set `QA_DIR` if Playwright is installed somewhere
 other than `/tmp/qa`.
 

@@ -967,6 +967,31 @@ window.App = window.App || {};
     ui.toast("Payment removed.", "ok");
   }
 
+  /* ---------- the CSV exports ---------- */
+
+  /* One button, one table. The export follows the search and the
+     filter that are on screen, so what you can see is what you get:
+     filter to Overdue, and the file holds the overdue ones. */
+  function exportReport(kind) {
+    var rows = invoiceRows();
+    var n = App.report.count(kind, rows);
+
+    if (!n) {
+      ui.toast(kind === "payments"
+        ? "No payments recorded yet, so there is nothing to export."
+        : "Nothing to export with this search and filter.", "warn");
+      return 0;
+    }
+
+    var onScreen = els.filter.value !== "all" || String(els.search.value || "").trim();
+
+    return App.report.download(kind, rows, function (written) {
+      ui.toast(written + " " + App.report.what(kind) + (written === 1 ? "" : "s") +
+               " exported" + (onScreen ? " from what is on screen" : "") +
+               ". Excel opens CSV files.", "ok");
+    });
+  }
+
   /* ---------- opening one invoice from another page ---------- */
 
   /* The dashboard uses this, so tapping a late payment takes you
@@ -1083,6 +1108,10 @@ window.App = window.App || {};
     }
 
     document.getElementById("invoiceNew").addEventListener("click", function () { openEditor(null); });
+
+    document.getElementById("exportInvoices").addEventListener("click", function () { exportReport("invoices"); });
+    document.getElementById("exportLines").addEventListener("click", function () { exportReport("lines"); });
+    document.getElementById("exportPayments").addEventListener("click", function () { exportReport("payments"); });
     document.getElementById("invoiceCancel").addEventListener("click", function () {
       showView("list");
       drawList();
