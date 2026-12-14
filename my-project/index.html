@@ -581,7 +581,7 @@
 
           <button class="btn btn-primary" type="button" id="rateConfirm">Confirm this rate</button>
           <p class="confirmed" id="rateConfirmedAt" hidden></p>
-          <p class="hint">Based on <a href="https://www.cbic.gov.in/entities/gst-rates" target="_blank" rel="noopener">Notification No. 09/2025-Central Tax (Rate)</a>, in force from 22 September 2025. The 12% and 28% bands no longer apply to most goods.</p>
+          <p class="hint">Based on <a href="https://www.cbic.gov.in/entities/gst-rates" target="_blank" rel="noopener">Notification No. 09/2025-Central Tax (Rate)</a>, in force from 22 September 2025. The 28% band was dropped, and the 12% band is left for a few goods only, such as building bricks.</p>
         </div>
 
         <!-- STEP 3: work out the tax -->
@@ -1075,8 +1075,9 @@
               <label class="field">
                 <span>Where this invoice stands</span>
                 <select id="invoiceStatus"></select>
-                <small class="hint">Mark it <b>Issued</b> when it goes to the buyer. From then
-                  on the number is fixed and payments can be recorded.</small>
+                <small class="hint"><b>Draft</b> while you are still working on it.
+                  <b>Issued</b> once it has gone to the buyer. <b>Cancelled</b> if it
+                  should never have been raised.</small>
               </label>
               <div class="field">
                 <span>Payment</span>
@@ -1258,8 +1259,10 @@
                 <input type="text" name="deliveryTerms" placeholder="Ex-works, 7 days">
               </label>
               <label class="field">
-                <span>Default profit margin (%)</span>
+                <span>Default profit (%)</span>
                 <input type="number" name="defaultMargin" min="0" max="500" step="0.5" placeholder="25">
+                <small class="hint">Fills in the profit box on Market &amp; Pricing. You can
+                  change it there, and choose whether it is on your cost or on the price.</small>
               </label>
               <label class="field">
                 <span>Currency</span>

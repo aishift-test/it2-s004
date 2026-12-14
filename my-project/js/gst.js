@@ -38,8 +38,8 @@ window.App = window.App || {};
     notification: "Notification No. 09/2025-Central Tax (Rate), in force from 22 September 2025",
     portal: "https://services.gst.gov.in/services/searchtp",
     cbic: "https://www.cbic.gov.in/entities/gst-rates",
-    note: "The 12% and 28% bands were removed for most goods on 22 September 2025. " +
-          "28% no longer applies to goods."
+    note: "The 28% band was dropped on 22 September 2025. The 12% band is left " +
+          "for a few goods only, such as building bricks."
   };
 
   /* Find a slab by its rate. */

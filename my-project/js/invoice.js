@@ -433,7 +433,7 @@ window.App = window.App || {};
           ui.esc(dueWords(inv) || "no due date") +
           (inv.quoteNumber ? " · from quotation " + ui.esc(inv.quoteNumber) : "") +
           (inv.status === "Issued" && outstanding(inv) > 0
-            ? " · " + ui.esc(money(outstanding(inv))) + " outstanding"
+            ? " · " + ui.esc(money(outstanding(inv))) + " still owed"
             : "") +
         "</p>" +
         '<div class="btn-row">' +

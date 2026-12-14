@@ -128,6 +128,38 @@ function ok(name, got, want) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
 
+  /* ---------- the money words follow the currency ----------
+
+     This file is the one place that loads every page with settings
+     already saved, so the settings-to-pricing hand-over is checked
+     here. The rounding words name the money you quote in, and they
+     must be written again when the currency changes. */
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => { window.location.hash = '#/settings'; });
+  await page.waitForTimeout(200);
+  await page.selectOption('#page-settings [name="currency"]', 'USD');
+  await page.click('#page-settings button[type="submit"]');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { window.location.hash = '#/pricing'; });
+  await page.waitForTimeout(300);
+
+  const roundLabels = await page.$$eval(
+    '#page-pricing [name="roundTo"] option', os => os.map(o => o.textContent));
+  ok('rounding words follow the currency',
+    roundLabels[3], 'Round up to the next USD 10');
+
+  await page.selectOption('#page-pricing [name="currency"]', 'INR').catch(() => {});
+  await page.evaluate(() => { window.location.hash = '#/settings'; });
+  await page.waitForTimeout(200);
+  await page.selectOption('#page-settings [name="currency"]', 'INR');
+  await page.click('#page-settings button[type="submit"]');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { window.location.hash = '#/pricing'; });
+  await page.waitForTimeout(300);
+  const backToRupees = await page.$$eval(
+    '#page-pricing [name="roundTo"] option', os => os.map(o => o.textContent));
+  ok('and back to rupees', backToRupees[3], 'Round up to the next ₹10');
+
   ok('no page errors', errors, []);
 
   await browser.close();

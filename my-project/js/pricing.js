@@ -735,6 +735,11 @@ window.App = window.App || {};
   /* Redraw when something else changes the saved data. */
   function refresh() {
     if (!els.form) return;
+    /* The rounding words carry the money you quote in, so they are
+       written again whenever the settings change. */
+    var wanted = els.form.elements.roundTo.value;
+    buildRoundList();
+    els.form.elements.roundTo.value = wanted;
     drawSaved();
     drawMarket();
   }

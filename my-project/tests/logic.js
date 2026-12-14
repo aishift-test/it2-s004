@@ -39,6 +39,19 @@ ok('money lakh', ui.money(105000, 'INR'), '₹1,05,000.00');
 ok('money other currency', ui.money(10, 'USD'), 'USD 10.00');
 ok('round2', ui.round2(1.005), 1.01);
 ok('round2 down', ui.round2(2.344), 2.34);
+ok('currencySign rupees', ui.currencySign('INR'), '₹');
+ok('currencySign missing means rupees', ui.currencySign(''), '₹');
+ok('currencySign dollars', ui.currencySign('USD'), 'USD ');
+ok('currencySign dirham', ui.currencySign('aed'), 'AED ');
+
+/* The rounding words follow the money you are quoting in. */
+store.load();
+store.settings().currency = 'INR';
+ok('round words rupees', pricing.roundWords(10), 'Round up to the next ₹10');
+ok('round words none', pricing.roundWords(0), 'Do not round');
+store.settings().currency = 'USD';
+ok('round words dollars', pricing.roundWords(50), 'Round up to the next USD 50');
+store.settings().currency = 'INR';
 
 /* ---------- ui: safe text ---------- */
 ok('esc script', ui.esc('<script>'), '&lt;script&gt;');

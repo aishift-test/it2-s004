@@ -121,7 +121,7 @@ function yes(name, got) { ok(name, !!got, true); }
   await page.waitForTimeout(300);
   ok('the number box is locked', await page.isDisabled('#invoiceForm [name="i_number"]'), true);
   yes('the editor says why',
-    (await page.textContent('#invoiceNumberNote')).includes('fixed'));
+    (await page.textContent('#invoiceNumberNote')).includes('cannot change'));
 
   /* Typing in a locked box must not change the number. */
   await page.evaluate(() => {
