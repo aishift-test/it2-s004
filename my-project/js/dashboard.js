@@ -11,6 +11,11 @@
    already saved on the other pages. Nothing is typed in twice, and
    nothing is invented: if there are no invoices, there is no money
    on this page either.
+
+   The date range at the top changes the questions that are about a
+   stretch of time: what you billed and what came in. It does not
+   change what is owed, because an invoice that was not paid last
+   year is still not paid today.
    ============================================================ */
 window.App = window.App || {};
 
@@ -20,7 +25,8 @@ window.App = window.App || {};
   var ui = App.ui;
   var store = App.store;
 
-  /* Six months of money coming in is enough to see a trend. */
+  /* Six months of money coming in is enough to see a trend. Used
+     only for "all time", which has no fixed window of its own. */
   var MONTHS = 6;
 
   /* How many rows the chase list and the activity feed show. */
@@ -49,6 +55,11 @@ window.App = window.App || {};
   /* "2026-12" for a date. */
   function monthKey(date) {
     return date.getFullYear() + "-" + pad2(date.getMonth() + 1);
+  }
+
+  /* The date range chosen at the top of the page. */
+  function range() {
+    return App.period.current();
   }
 
   function buyerName(buyer) {
@@ -80,27 +91,47 @@ window.App = window.App || {};
 
   /* ---------- 1. what came in ---------- */
 
-  /* Money received, month by month, read from the payment dates.
-     A payment is counted on the day the money arrived, not on the
-     day the invoice was raised. */
-  function moneyIn() {
+  /* The months the bars show.
+
+     A chosen range shows its own months — one for a month, twelve
+     for a financial year, April to March. "All time" has no window
+     of its own, so it shows the last six months, which is enough to
+     see a trend without turning the card into a wall of bars. */
+  function barMonths(one) {
+    var fixed = App.period.months(one);
+    if (fixed) {
+      for (var f = 0; f < fixed.length; f++) {
+        fixed[f].total = 0;
+        fixed[f].count = 0;
+      }
+      return fixed;
+    }
+
     var now = new Date();
     var months = [];
-    var at = {};          /* "2026-12" -> the month in the list */
-    var back, key, when;
-
-    for (back = MONTHS - 1; back >= 0; back--) {
-      when = new Date(now.getFullYear(), now.getMonth() - back, 1);
-      key = monthKey(when);
-      at[key] = {
-        key: key,
+    for (var back = MONTHS - 1; back >= 0; back--) {
+      var when = new Date(now.getFullYear(), now.getMonth() - back, 1);
+      months.push({
+        key: monthKey(when),
         label: MONTH_NAMES[when.getMonth()] + " " + String(when.getFullYear()).slice(2),
         total: 0,
         count: 0
-      };
-      months.push(at[key]);
+      });
     }
+    return months;
+  }
 
+  /* Money received, month by month, read from the payment dates.
+     A payment is counted on the day the money arrived, not on the
+     day the invoice was raised. */
+  function moneyIn(one) {
+    one = one || range();
+
+    var months = barMonths(one);
+    var at = {};          /* "2026-12" -> the month in the list */
+    for (var b = 0; b < months.length; b++) at[months[b].key] = months[b];
+
+    var fixed = !!one.from;
     var invoices = liveInvoices();
     var total = 0;
     var payments = 0;
@@ -109,30 +140,59 @@ window.App = window.App || {};
     for (var i = 0; i < invoices.length; i++) {
       var paid = invoices[i].paid || [];
       for (var p = 0; p < paid.length; p++) {
-        var on = String(paid[p].on || "").slice(0, 7);
-        /* Money that came in before the six months shown is left out
-           of the bars, but still counted in the total below them. */
+        var on = paid[p].on;
+        var amount = Number(paid[p].amount || 0);
+
+        /* Inside a chosen range, money from outside it is not
+           counted at all. Under "all time" every payment is counted
+           in the total, and the ones older than the six months shown
+           are reported underneath as money that came in earlier. */
+        if (fixed && !App.period.holds(one, on)) continue;
+
         payments++;
-        total = ui.round2(total + Number(paid[p].amount || 0));
-        if (!at[on]) continue;
-        at[on].total = ui.round2(at[on].total + Number(paid[p].amount || 0));
-        at[on].count++;
+        total = ui.round2(total + amount);
+
+        var key = App.period.monthOf(on);
+        if (!at[key]) continue;
+        at[key].total = ui.round2(at[key].total + amount);
+        at[key].count++;
       }
     }
 
+    var shown = 0;
+    var shownCount = 0;
     for (var m = 0; m < months.length; m++) {
+      shown = ui.round2(shown + months[m].total);
+      shownCount += months[m].count;
       if (months[m].total > highest) highest = months[m].total;
     }
 
-    return { months: months, highest: highest, total: total, payments: payments };
+    return {
+      months: months,
+      highest: highest,
+      shown: shown,
+      shownCount: shownCount,
+      total: total,
+      payments: payments,
+      older: ui.round2(total - shown),
+      olderCount: payments - shownCount,
+      name: one.name || "",
+      fixed: fixed,
+      range: one
+    };
   }
 
   /* ---------- 2. what is still owed ---------- */
 
   /* One walk through the issued invoices gives every money number on
      the page: what you billed, what came in, what is left, and how
-     late the late part is. */
-  function picture() {
+     late the late part is.
+
+     What you billed and what came in follow the date range. What is
+     left and how late it is do not: those are true today, whatever
+     range is chosen. */
+  function picture(one) {
+    one = one || range();
     var invoices = issuedInvoices();
 
     var out = {
@@ -145,6 +205,7 @@ window.App = window.App || {};
       overdueCount: 0,
       drafts: 0,
       issued: 0,
+      range: one,
       buckets: [
         { key: "Not yet due", cls: "is-ok", amount: 0, count: 0 },
         { key: "1–30 days late", cls: "is-warn", amount: 0, count: 0 },
@@ -159,11 +220,21 @@ window.App = window.App || {};
     for (var i = 0; i < invoices.length; i++) {
       var inv = invoices[i];
       var left = App.invoices.outstanding(inv);
+      var inside = App.period.holds(one, inv.date);
 
-      out.issued++;
-      out.payments += inv.paid.length;
-      out.billed = ui.round2(out.billed + App.invoices.totals(inv).total);
-      out.received = ui.round2(out.received + App.invoices.paidTotal(inv));
+      if (inside) {
+        out.issued++;
+        out.billed = ui.round2(out.billed + App.invoices.totals(inv).total);
+      }
+
+      /* Money is counted on the day it arrived, so an invoice from
+         March with a payment in April belongs to April. */
+      for (var q = 0; q < inv.paid.length; q++) {
+        if (!App.period.holds(one, inv.paid[q].on)) continue;
+        out.payments++;
+        out.received = ui.round2(out.received + Number(inv.paid[q].amount || 0));
+      }
+
       out.outstanding = ui.round2(out.outstanding + left);
 
       if (left <= 0) continue;
@@ -265,7 +336,8 @@ window.App = window.App || {};
 
   /* A short feed of what actually happened, built from the dates
      already on your records. There is no separate log to keep. */
-  function activity() {
+  function activity(one) {
+    one = one || range();
     var events = [];
     var i, j;
 
@@ -313,12 +385,19 @@ window.App = window.App || {};
       }
     }
 
-    events.sort(function (a, b) {
+    /* The feed follows the date range too, so "this financial year"
+       means the whole page, not only the money. */
+    var inside = [];
+    for (i = 0; i < events.length; i++) {
+      if (App.period.holds(one, events[i].on)) inside.push(events[i]);
+    }
+
+    inside.sort(function (a, b) {
       if (a.on === b.on) return 0;
       return a.on < b.on ? 1 : -1;
     });
 
-    return events;
+    return inside;
   }
 
   /* ---------- the page ---------- */
@@ -326,11 +405,16 @@ window.App = window.App || {};
   function drawTiles() {
     if (!els.stats) return;
 
-    var p = picture();
+    var one = range();
+    var p = picture(one);
+    /* The money-in tile and the bars are read from the same walk, so
+       the tile can never disagree with the bars under it. */
+    var inflow = moneyIn(one);
+
     var tiles = [
       { k: "Invoiced", v: money(p.billed), sub: p.issued + " issued" },
-      { k: "Came in", v: money(p.received),
-        sub: p.payments + (p.payments === 1 ? " payment" : " payments") },
+      { k: "Came in", v: money(inflow.total),
+        sub: inflow.payments + (inflow.payments === 1 ? " payment" : " payments") },
       { k: "Still owed", v: money(p.outstanding), sub: p.unpaid + " unpaid" },
       { k: "Overdue", v: money(p.overdue), sub: p.overdueCount + " late" }
     ];
@@ -342,18 +426,34 @@ window.App = window.App || {};
               ' <small>' + ui.esc(tiles[t].sub) + "</small></span></div>";
     }
     els.stats.innerHTML = html;
+
+    /* Say which numbers follow the range and which do not. Two of
+       the four tiles change when the range changes and two do not,
+       and a page that does not say so is a page that misleads. */
+    if (els.note) {
+      var name = one.name || one.label;
+      els.note.textContent = one.from
+        ? "Invoiced and Came in are for " + name +
+          ". Still owed and Overdue are as they stand today."
+        : "";
+      els.note.hidden = !one.from;
+    }
   }
 
   function drawMoneyIn() {
     if (!els.moneyIn) return;
 
-    var data = moneyIn();
+    var one = range();
+    var data = moneyIn(one);
 
     if (!data.payments) {
-      els.moneyIn.innerHTML =
-        '<p class="pick-empty">Nothing yet. Open an <a href="#/invoices">invoice</a>, ' +
-        "mark it <b>Issued</b>, then record each payment as it arrives. " +
-        "Those payments are what this page counts.</p>";
+      els.moneyIn.innerHTML = one.from
+        ? '<p class="pick-empty">No payment was recorded in ' +
+          ui.esc(one.name || one.label) +
+          '. Choose <b>All time</b> above to see every payment.</p>'
+        : '<p class="pick-empty">Nothing yet. Open an <a href="#/invoices">invoice</a>, ' +
+          "mark it <b>Issued</b>, then record each payment as it arrives. " +
+          "Those payments are what this page counts.</p>";
       return;
     }
 
@@ -375,9 +475,23 @@ window.App = window.App || {};
     }
     html += "</div>";
 
-    html += '<p class="hint">' + ui.esc(money(data.total)) + " came in over the last " +
-      data.months.length + " months, from " + data.payments +
-      (data.payments === 1 ? " payment." : " payments.") + "</p>";
+    /* Under a chosen range the bars are the whole story. Under "all
+       time" they are only the last six months, so money that came in
+       earlier is named underneath rather than quietly dropped. */
+    if (data.fixed) {
+      html += '<p class="hint">' + ui.esc(money(data.shown)) + " came in in " +
+        ui.esc(one.name || one.label) + ", from " + data.shownCount +
+        (data.shownCount === 1 ? " payment." : " payments.") + "</p>";
+    } else {
+      html += '<p class="hint">' + ui.esc(money(data.shown)) + " came in over the last " +
+        data.months.length + " months, from " + data.shownCount +
+        (data.shownCount === 1 ? " payment." : " payments.");
+      if (data.older > 0) {
+        html += " A further " + ui.esc(money(data.older)) + " came in earlier, from " +
+          data.olderCount + (data.olderCount === 1 ? " payment." : " payments.");
+      }
+      html += "</p>";
+    }
 
     els.moneyIn.innerHTML = html;
   }
@@ -475,10 +589,14 @@ window.App = window.App || {};
   function drawActivity() {
     if (!els.activity) return;
 
-    var events = activity();
+    var one = range();
+    var events = activity(one);
     if (!events.length) {
-      els.activity.innerHTML = '<p class="pick-empty">Nothing has happened yet. ' +
-        "Raise a quotation or an invoice, or write a note on a buyer.</p>";
+      els.activity.innerHTML = one.from
+        ? '<p class="pick-empty">Nothing happened in ' + ui.esc(one.name || one.label) +
+          '. Choose <b>All time</b> above to see everything.</p>'
+        : '<p class="pick-empty">Nothing has happened yet. ' +
+          "Raise a quotation or an invoice, or write a note on a buyer.</p>";
       return;
     }
 
@@ -509,6 +627,8 @@ window.App = window.App || {};
 
     if (els.empty) els.empty.hidden = !nothing;
     if (els.body) els.body.hidden = nothing;
+    /* There is nothing to pick a date range for on an empty install. */
+    if (els.periodRow) els.periodRow.hidden = nothing;
     return nothing;
   }
 
@@ -557,6 +677,13 @@ window.App = window.App || {};
     els.chase = document.getElementById("dashChase");
     els.pipeline = document.getElementById("dashPipeline");
     els.activity = document.getElementById("dashActivity");
+    els.period = document.getElementById("dashPeriod");
+    els.periodRow = document.getElementById("dashPeriodRow");
+    els.note = document.getElementById("dashNote");
+
+    /* The date range. One choice, shared with the Invoices page. */
+    App.period.mount(els.period);
+    App.period.watch(function () { refresh(); });
 
     /* Tapping a row takes you to the thing it is talking about. */
     if (els.chase) {

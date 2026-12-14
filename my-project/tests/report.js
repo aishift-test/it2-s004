@@ -16,7 +16,7 @@ const JS = path.join(__dirname, '..', 'js');
 const ctx = { window: {} };
 vm.createContext(ctx);
 
-for (const f of ['states.js', 'store.js', 'ui.js', 'csv.js', 'gst.js', 'buyers.js',
+for (const f of ['states.js', 'store.js', 'ui.js', 'csv.js', 'period.js', 'gst.js', 'buyers.js',
                  'pricing.js', 'quote.js', 'doc.js', 'invoice.js', 'report.js']) {
   vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), ctx, { filename: f });
 }

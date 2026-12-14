@@ -9,6 +9,7 @@
                    11. The printed page
                    12. The dashboard
                    13. The CSV exports
+                   14. The date range
    ============================================================ */
 
 /* ---------- 1. Tokens ---------- */
@@ -818,7 +819,7 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 
 /* ---------- 13. The CSV exports ----------
 
-   Three small buttons under the invoice count. They sit inside the
+   Four small buttons under the invoice count. They sit inside the
    list card, so they are out of the way while you are writing a
    document and back as soon as you return to the list. */
 .export-bar{
@@ -831,3 +832,38 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
   font-size:12.5px;font-weight:600;color:var(--muted);
   margin-right:2px;
 }
+
+/* ---------- 14. The date range ----------
+
+   One row of buttons: all time, this month, this financial year,
+   last financial year. The same row appears on the dashboard and on
+   the invoices page, because it is one choice, not two.
+
+   The chosen one is filled in, so a glance is enough. A row of
+   outlined buttons all the same would leave you reading them. */
+.period-row{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+  margin:0 0 14px;
+}
+.period-row .period-label{
+  font-size:12.5px;font-weight:600;color:var(--muted);
+}
+.period-bar{display:flex;flex-wrap:wrap;gap:6px}
+.period-btn{
+  font:inherit;font-size:13px;
+  padding:6px 12px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);color:var(--ink);cursor:pointer;
+}
+.period-btn:hover{border-color:var(--brand);color:var(--brand-dk)}
+.period-btn:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.period-btn.is-on{
+  background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;
+}
+
+/* The exact days, so "this year" is never a guess. */
+.period-words{
+  flex:1 1 100%;margin:0;font-size:12.5px;color:var(--muted);
+}
+
+/* On the invoices page the row sits inside the list card. */
+#invoicePeriodRow{margin:14px 0 0}

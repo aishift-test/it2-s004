@@ -340,14 +340,25 @@ window.App = window.App || {};
 
   /* ---------- the list ---------- */
 
-  function invoiceRows() {
+  /* The invoices on screen.
+
+     `usePeriod` is true for the list you look at, so the list and the
+     register you export are the same rows. The payments export and
+     the monthly summary ask for the list without the date range,
+     because money that arrived this month belongs in this month even
+     when the invoice it pays for is older. */
+  function invoiceRows(usePeriod) {
     var all = store.get().invoices;
     var search = String(els.search.value || "").trim().toLowerCase();
     var filter = els.filter.value;
+    var one = App.period.current();
+    var byDate = usePeriod === false ? null : one;
 
     var out = [];
     for (var i = 0; i < all.length; i++) {
       var inv = clean(all[i]);
+
+      if (byDate && !App.period.holds(byDate, inv.date)) continue;
 
       if (filter === "overdue") {
         if (!isOverdue(inv)) continue;
@@ -377,8 +388,11 @@ window.App = window.App || {};
     var all = store.get().invoices;
     var sum = summary();
 
+    var one = App.period.current();
+
     els.count.textContent = all.length
       ? rows.length + " of " + all.length + " invoice" + (all.length === 1 ? "" : "s") +
+        (one.from ? " · " + one.name : "") +
         " · " + money(sum.outstanding) + " still to come in"
       : "";
 
@@ -969,27 +983,56 @@ window.App = window.App || {};
 
   /* ---------- the CSV exports ---------- */
 
-  /* One button, one table. The export follows the search and the
-     filter that are on screen, so what you can see is what you get:
-     filter to Overdue, and the file holds the overdue ones. */
+  /* One button, one table. The export follows the search, the filter
+     and the date range that are on screen, so what you can see is
+     what you get: filter to Overdue, and the file holds the overdue
+     ones.
+
+     The payments and the monthly summary are read from the whole
+     list and then filtered by their own dates inside the report, so
+     a payment that arrived this month is in this month's file even
+     when the invoice it pays for was raised last year. */
   function exportReport(kind) {
-    var rows = invoiceRows();
-    var n = App.report.count(kind, rows);
+    var whole = kind === "payments" || kind === "summary";
+    var rows = invoiceRows(!whole);
+    var one = App.period.current();
+    var n = App.report.count(kind, rows, one);
 
     if (!n) {
-      ui.toast(kind === "payments"
-        ? "No payments recorded yet, so there is nothing to export."
-        : "Nothing to export with this search and filter.", "warn");
+      ui.toast(nothingToSay(kind, one, els.filter.value !== "all" ||
+                           !!String(els.search.value || "").trim()), "warn");
       return 0;
     }
 
     var onScreen = els.filter.value !== "all" || String(els.search.value || "").trim();
+    var where = [];
+    if (one.from) where.push(one.name || one.label);
+    if (onScreen) where.push("what is on screen");
 
-    return App.report.download(kind, rows, function (written) {
+    return App.report.download(kind, rows, one, function (written) {
       ui.toast(written + " " + App.report.what(kind) + (written === 1 ? "" : "s") +
-               " exported" + (onScreen ? " from what is on screen" : "") +
+               " exported" + (where.length ? " for " + where.join(", ") : "") +
                ". Excel opens CSV files.", "ok");
     });
+  }
+
+  /* Why there is no file. Say the true reason, not a guess. */
+  function nothingToSay(kind, one, onScreen) {
+    if (kind === "payments") {
+      return one.from
+        ? "No payment arrived in " + (one.name || one.label) +
+          ". Choose All time to export every payment."
+        : "No payments recorded yet, so there is nothing to export.";
+    }
+    if (kind === "summary") {
+      return onScreen
+        ? "No invoice matches this search and filter, so there is no month to summarise."
+        : "Nothing has been billed or paid yet, so there is no month to summarise.";
+    }
+    return one.from
+      ? "No invoice in " + (one.name || one.label) +
+        (onScreen ? " matches this search and filter." : ".")
+      : "Nothing to export with this search and filter.";
   }
 
   /* ---------- opening one invoice from another page ---------- */
@@ -1112,6 +1155,13 @@ window.App = window.App || {};
     document.getElementById("exportInvoices").addEventListener("click", function () { exportReport("invoices"); });
     document.getElementById("exportLines").addEventListener("click", function () { exportReport("lines"); });
     document.getElementById("exportPayments").addEventListener("click", function () { exportReport("payments"); });
+    document.getElementById("exportSummary").addEventListener("click", function () { exportReport("summary"); });
+
+    /* The date range. The same choice as the dashboard, so a report
+       and the dashboard can never disagree. */
+    els.periodRow = document.getElementById("invoicePeriodRow");
+    App.period.mount(document.getElementById("invoicePeriod"));
+    App.period.watch(function () { drawList(); });
     document.getElementById("invoiceCancel").addEventListener("click", function () {
       showView("list");
       drawList();

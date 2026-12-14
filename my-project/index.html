@@ -86,7 +86,16 @@
 
       <!-- ---------- DASHBOARD ---------- -->
       <section class="page" id="page-dashboard" hidden>
+
+        <!-- The date range. One choice, kept while you move between
+             pages, so the dashboard and the exports always agree. -->
+        <div class="period-row" id="dashPeriodRow">
+          <span class="period-label">Show</span>
+          <div class="period-bar" id="dashPeriod" data-period-words="yes"></div>
+        </div>
+
         <div class="grid grid-4" id="dashStats"></div>
+        <p class="hint" id="dashNote" hidden></p>
 
         <!-- A brand-new install gets a short to-do list, not five
              empty boxes. This hides itself once you have one record. -->
@@ -870,13 +879,22 @@
             </div>
             <p class="hint" id="invoiceCount" role="status"></p>
 
-            <!-- The exports follow the search and filter above, so
-                 what is on screen is what lands in the file. -->
+            <!-- The date range. The same choice as the dashboard, so
+                 a report and the dashboard can never disagree. -->
+            <div class="period-row" id="invoicePeriodRow">
+              <span class="period-label">Show</span>
+              <div class="period-bar" id="invoicePeriod" data-period-words="yes"></div>
+            </div>
+
+            <!-- The exports follow the search, the filter and the date
+                 range above, so what is on screen is what lands in the
+                 file. -->
             <div class="export-bar">
               <span class="export-label">Export for Excel:</span>
               <button class="btn btn-ghost btn-sm" type="button" id="exportInvoices">Invoices</button>
               <button class="btn btn-ghost btn-sm" type="button" id="exportLines">Invoice lines</button>
               <button class="btn btn-ghost btn-sm" type="button" id="exportPayments">Payments</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="exportSummary">Monthly summary</button>
             </div>
 
             <div id="invoiceRecords"></div>
@@ -1299,6 +1317,7 @@
 <script src="js/store.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/csv.js"></script>
+<script src="js/period.js"></script>
 <script src="js/sources.js"></script>
 <script src="js/gst.js"></script>
 <script src="js/settings.js"></script>
