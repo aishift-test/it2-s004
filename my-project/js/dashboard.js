@@ -29,8 +29,11 @@ window.App = window.App || {};
      only for "all time", which has no fixed window of its own. */
   var MONTHS = 6;
 
-  /* How many rows the chase list and the activity feed show. */
+  /* How many rows the chase list and the activity feed show. The
+     gone-quiet group is capped lower: it sits above everything else,
+     and a trader can only ring so many people in one day. */
   var CHASE_MAX = 10;
+  var QUIET_MAX = 5;
   var FEED_MAX = 8;
 
   var MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -39,8 +42,11 @@ window.App = window.App || {};
   var els = {};
 
   /* The chase rows on screen right now. A row is a plain object, so
-     the click handler can find it again by its place in the list. */
+     the click handler can find it again by its place in the list.
+     The gone-quiet rows are kept apart, because they are drawn
+     above the others and tapped for the same reason. */
   var chaseRows = [];
+  var quietRows = [];
 
   /* ---------- small helpers ---------- */
 
@@ -309,6 +315,9 @@ window.App = window.App || {};
       var row = App.buyers.normalise(buyers[i]);
       var due = App.buyers.followUpState(row);
       if (!due || due.sort > 0) continue;
+      /* A buyer who has gone quiet is not an ordinary follow-up.
+         It has a group of its own, above this list. */
+      if (App.buyers.staleState(row)) continue;
       rows.push({
         kind: "Follow-up",
         cls: due.cls,
@@ -327,6 +336,47 @@ window.App = window.App || {};
     rows.sort(function (a, b) {
       if (a.days !== b.days) return a.days - b.days;
       return (b.amount || 0) - (a.amount || 0);
+    });
+
+    return rows;
+  }
+
+  /* Buyers who have gone quiet: the follow-up date has passed and
+     nothing has been written about them for a fortnight or more.
+
+     They get their own list because the reason to ring is different.
+     The others are dates that have come round; these are records you
+     have stopped working on, and they are the ones most easily
+     forgotten. The longest silence comes first. */
+  function quiet() {
+    var rows = [];
+    var buyers = store.get().buyers;
+
+    for (var i = 0; i < buyers.length; i++) {
+      var row = App.buyers.normalise(buyers[i]);
+      var stale = App.buyers.staleState(row);
+      if (!stale) continue;
+
+      rows.push({
+        kind: stale.overdue === 1 ? "1 day late" : stale.overdue + " days late",
+        cls: "badge-late",
+        title: buyerName(row) || "Unnamed buyer",
+        sub: row.status + " · no note for " + stale.words,
+        amount: null,
+        days: -stale.overdue,
+        quiet: stale.quiet,
+        page: "buyers",
+        id: row.id,
+        who: buyerName(row)
+      });
+    }
+
+    /* The longest silence first. On the same silence, the follow-up
+       that has been overdue longest. */
+    rows.sort(function (a, b) {
+      if (a.quiet !== b.quiet) return b.quiet - a.quiet;
+      if (a.days !== b.days) return a.days - b.days;
+      return String(a.title).localeCompare(String(b.title));
     });
 
     return rows;
@@ -524,37 +574,63 @@ window.App = window.App || {};
     els.owed.innerHTML = html;
   }
 
+  /* One row. `attr` is "chase" or "quiet", which is how the click
+     handler finds the row again when it is tapped. */
+  function chaseRowHtml(row, attr, i) {
+    return '<button class="' + (attr === "quiet" ? "quiet-row" : "chase-row") +
+      '" type="button" data-' + attr + '="' + i + '">' +
+      '<span class="chase-main">' +
+        '<span class="chase-title">' + ui.esc(row.title) + "</span>" +
+        '<span class="chase-sub">' + ui.esc(row.sub) + "</span>" +
+      "</span>" +
+      '<span class="badge ' + row.cls + '">' + ui.esc(row.kind) + "</span>" +
+      (row.amount === null ? "" :
+        '<span class="chase-amt">' + ui.esc(money(row.amount)) + "</span>") +
+      "</button>";
+  }
+
   function drawChase() {
     if (!els.chase) return;
 
+    quietRows = quiet();
     chaseRows = chase();
 
-    if (!chaseRows.length) {
-      els.chase.innerHTML = '<p class="pick-empty">Nothing to chase. ' +
+    var html = "";
+    var i;
+
+    /* Who has gone quiet comes first, in its own group: it is the
+       one thing on this page that will not be noticed by waiting. */
+    if (quietRows.length) {
+      var qshown = Math.min(quietRows.length, QUIET_MAX);
+      html += '<div class="quiet-block">' +
+        '<h3 class="quiet-head">Gone quiet <span class="quiet-n">' + quietRows.length + "</span></h3>" +
+        '<p class="hint">The follow-up date has passed and nothing has been written ' +
+          "for two weeks or more. These are the ones easiest to forget.</p>" +
+        '<div class="chase">';
+      for (i = 0; i < qshown; i++) html += chaseRowHtml(quietRows[i], "quiet", i);
+      html += "</div>";
+      if (quietRows.length > qshown) {
+        html += '<p class="hint">' + (quietRows.length - qshown) +
+          " more have gone quiet. The <a href=\"#/buyers\">Buyers</a> page can show them all.</p>";
+      }
+      html += "</div>";
+    }
+
+    if (chaseRows.length) {
+      var shown = Math.min(chaseRows.length, CHASE_MAX);
+      html += '<div class="chase">';
+      for (i = 0; i < shown; i++) html += chaseRowHtml(chaseRows[i], "chase", i);
+      html += "</div>";
+
+      if (chaseRows.length > shown) {
+        html += '<p class="hint">' + (chaseRows.length - shown) +
+          " more waiting. The <a href=\"#/invoices\">Invoices</a> page can filter by overdue.</p>";
+      }
+    } else if (!quietRows.length) {
+      html = '<p class="pick-empty">Nothing to chase. ' +
         "No late payment, no expired quotation and no follow-up date has arrived.</p>";
-      return;
-    }
-
-    var html = '<div class="chase">';
-    var shown = Math.min(chaseRows.length, CHASE_MAX);
-
-    for (var i = 0; i < shown; i++) {
-      var row = chaseRows[i];
-      html += '<button class="chase-row" type="button" data-chase="' + i + '">' +
-        '<span class="chase-main">' +
-          '<span class="chase-title">' + ui.esc(row.title) + "</span>" +
-          '<span class="chase-sub">' + ui.esc(row.sub) + "</span>" +
-        "</span>" +
-        '<span class="badge ' + row.cls + '">' + ui.esc(row.kind) + "</span>" +
-        (row.amount === null ? "" :
-          '<span class="chase-amt">' + ui.esc(money(row.amount)) + "</span>") +
-        "</button>";
-    }
-    html += "</div>";
-
-    if (chaseRows.length > shown) {
-      html += '<p class="hint">' + (chaseRows.length - shown) +
-        " more waiting. The <a href=\"#/invoices\">Invoices</a> page can filter by overdue.</p>";
+    } else {
+      html += '<p class="hint">Nothing else is waiting today.</p>';
     }
 
     els.chase.innerHTML = html;
@@ -634,8 +710,8 @@ window.App = window.App || {};
 
   /* ---------- opening a row ---------- */
 
-  function openChaseRow(index) {
-    var row = chaseRows[index];
+  function openChaseRow(index, which) {
+    var row = (which === "quiet" ? quietRows : chaseRows)[index];
     if (!row) return;
 
     if (row.page === "invoices" && App.invoices.openId) App.invoices.openId(row.id);
@@ -688,8 +764,10 @@ window.App = window.App || {};
     /* Tapping a row takes you to the thing it is talking about. */
     if (els.chase) {
       els.chase.addEventListener("click", function (event) {
-        var button = event.target.closest("button[data-chase]");
-        if (button) openChaseRow(Number(button.getAttribute("data-chase")));
+        var button = event.target.closest("button[data-chase], button[data-quiet]");
+        if (!button) return;
+        var which = button.hasAttribute("data-quiet") ? "quiet" : "chase";
+        openChaseRow(Number(button.getAttribute("data-" + which)), which);
       });
     }
 
@@ -712,6 +790,7 @@ window.App = window.App || {};
     moneyIn: moneyIn,
     picture: picture,
     chase: chase,
+    quiet: quiet,
     activity: activity
   };
 

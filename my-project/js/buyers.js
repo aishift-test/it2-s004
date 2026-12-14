@@ -153,6 +153,62 @@ window.App = window.App || {};
     return { cls: "badge-soon", text: days === 1 ? "Follow up tomorrow" : "Follow up in " + days + " days", sort: days };
   }
 
+  /* ---------- gone quiet ---------- */
+
+  /* How long a buyer may go without a note before the silence itself
+     is worth pointing out. Two weeks. */
+  var QUIET_DAYS = 14;
+
+  /* The last day anything was written about this buyer: the newest
+     note, or the day the record was added, whichever is later.
+
+     Null when neither date is known. The app then says nothing,
+     because it cannot honestly say how long the silence has been. */
+  function lastTouch(row) {
+    var newest = "";
+    for (var i = 0; i < row.noteLog.length; i++) {
+      var on = String(row.noteLog[i].on || "");
+      if (ui.readDay(on) && on > newest) newest = on;
+    }
+    var added = String(row.addedOn || "");
+    if (ui.readDay(added) && added > newest) newest = added;
+    return newest || null;
+  }
+
+  /* "9 days", "5 weeks". Days up to a fortnight, weeks after that. */
+  function quietWords(days) {
+    if (days < QUIET_DAYS) return days === 1 ? "1 day" : days + " days";
+    var weeks = Math.floor(days / 7);
+    return weeks + " weeks";
+  }
+
+  /* A buyer who has gone quiet: the follow-up date has passed, and
+     nothing has been written about them for a fortnight or more.
+
+     This is not the same as a follow-up that has simply come round.
+     It is a record you have stopped working on, and it is the one
+     most easily forgotten. */
+  function staleState(row) {
+    if (CLOSED[row.status]) return null;
+
+    var late = daysAway(row.followUp);
+    if (late === null || late >= 0) return null;
+
+    var touched = lastTouch(row);
+    if (!touched) return null;
+
+    var quiet = -daysAway(touched);
+    if (quiet < QUIET_DAYS) return null;
+
+    return {
+      quiet: quiet,
+      overdue: -late,
+      on: touched,
+      words: quietWords(quiet),
+      since: prettyDate(touched)
+    };
+  }
+
   /* ---------- cleaning a record ---------- */
 
   function clean(row) {
@@ -690,6 +746,16 @@ window.App = window.App || {};
     return n;
   }
 
+  /* Buyers who have gone quiet. A narrower set than the due list. */
+  function staleCount() {
+    var all = allBuyers();
+    var n = 0;
+    for (var i = 0; i < all.length; i++) {
+      if (staleState(all[i])) n++;
+    }
+    return n;
+  }
+
   function visibleRows() {
     var all = allBuyers().slice();
     var text = query.trim().toLowerCase();
@@ -702,6 +768,8 @@ window.App = window.App || {};
       if (filter === "due") {
         var due = followUpState(row);
         if (!due || due.sort > 0) continue;
+      } else if (filter === "quiet") {
+        if (!staleState(row)) continue;
       } else if (filter.indexOf("status:") === 0) {
         if (row.status !== filter.slice(7)) continue;
       }
@@ -756,6 +824,14 @@ window.App = window.App || {};
     if (due) {
       html += '<button type="button" class="pipe pipe-late' + (filter === "due" ? " is-on" : "") +
         '" data-pipe="due">Follow-up due <b>' + due + "</b></button>";
+    }
+
+    /* The ones that have gone cold. Shown next to the due count, so
+       the two can be told apart at a glance. */
+    var quiet = staleCount();
+    if (quiet) {
+      html += '<button type="button" class="pipe pipe-quiet' + (filter === "quiet" ? " is-on" : "") +
+        '" data-pipe="quiet">Gone quiet <b>' + quiet + "</b></button>";
     }
 
     els.pipeline.innerHTML = html;
@@ -833,6 +909,7 @@ window.App = window.App || {};
     if (row.retrievedOn) where.push("found " + ui.esc(row.retrievedOn));
 
     var due = followUpState(row);
+    var stale = staleState(row);
 
     return '<article class="record" data-id="' + ui.esc(row.id) + '">' +
       '<div class="record-head">' +
@@ -844,6 +921,8 @@ window.App = window.App || {};
         '<span class="badge badge-muted" title="How many of the ten key fields are filled">Detail ' +
           detailLabel(row) + "</span>" +
         (due ? '<span class="badge ' + due.cls + '">' + ui.esc(due.text) + "</span>" : "") +
+        (stale ? '<span class="badge badge-quiet" title="Nothing written about this buyer since ' +
+          ui.esc(stale.since) + '">No note for ' + ui.esc(stale.words) + "</span>" : "") +
       "</div>" +
       (bits.length ? '<p class="record-line">' + bits.join(" &nbsp;·&nbsp; ") + "</p>" : "") +
       (place ? '<p class="record-line muted">' + ui.esc(place) + "</p>" : "") +
@@ -1005,12 +1084,14 @@ window.App = window.App || {};
     });
     els.export.addEventListener("click", exportCsv);
 
-    /* The status counts double as a filter. */
+    /* The status counts double as a filter. The drop-down is moved
+       with them, so the two controls never disagree about what is
+       on screen. */
     els.pipeline.addEventListener("click", function (event) {
       var button = event.target.closest("button[data-pipe]");
       if (!button) return;
       filter = button.getAttribute("data-pipe");
-      els.filter.value = "all";
+      els.filter.value = filter;
       draw();
     });
 
@@ -1089,8 +1170,13 @@ window.App = window.App || {};
     prettyDate: prettyDate,
     daysAway: daysAway,
     followUpState: followUpState,
+    staleState: staleState,
+    lastTouch: lastTouch,
+    quietWords: quietWords,
+    QUIET_DAYS: QUIET_DAYS,
     pipeline: pipeline,
     dueCount: dueCount,
+    staleCount: staleCount,
     guessMap: guessMap,
     rowsToBuyers: rowsToBuyers,
     splitDuplicates: splitDuplicates,

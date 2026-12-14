@@ -327,6 +327,9 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 .badge-late{background:var(--bad-bg);color:var(--bad);border-color:rgba(180,35,24,.22)}
 .badge-today{background:var(--warn-bg);color:var(--warn);border-color:rgba(138,90,0,.22)}
 .badge-soon{background:#eef2fd;color:var(--brand-dk);border-color:#dbe3fb}
+/* A buyer nothing has been written about for weeks. Softer than a
+   late payment: it is a warning about neglect, not about money. */
+.badge-quiet{background:#fdf0ee;color:#8a3a30;border-color:rgba(138,58,48,.2)}
 
 /* ---------- The pipeline strip ---------- */
 .pipeline{display:flex;flex-wrap:wrap;gap:8px}
@@ -346,6 +349,8 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 .pipe-lost.is-on{background:#f4f5f8}
 .pipe-late{border-color:rgba(180,35,24,.3);color:var(--bad)}
 .pipe-late.is-on{background:var(--bad-bg)}
+.pipe-quiet{border-color:rgba(138,58,48,.28);color:#8a3a30}
+.pipe-quiet.is-on{background:#fdf0ee}
 
 /* ---------- Status, follow-up and history on a record ---------- */
 .work{
@@ -788,15 +793,32 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 
 /* --- Who to chase today --- */
 .chase{display:flex;flex-direction:column;gap:8px}
-.chase-row{
+.chase-row,.quiet-row{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;
   width:100%;text-align:left;cursor:pointer;
   font:inherit;color:inherit;
   background:var(--surface);border:1px solid var(--line);
   border-radius:var(--r-sm);padding:11px 13px;
 }
-.chase-row:hover{border-color:var(--brand);background:#f7f9ff}
-.chase-row:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.chase-row:hover,.quiet-row:hover{border-color:var(--brand);background:#f7f9ff}
+.chase-row:focus-visible,.quiet-row:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+
+/* The gone-quiet group. It sits above the ordinary list and is set
+   apart by a soft red edge, so it is read first without shouting. */
+.quiet-block{
+  border-left:3px solid var(--bad);
+  padding:2px 0 2px 12px;
+  margin-bottom:14px;
+}
+.quiet-head{
+  margin:0 0 4px;font-size:14px;font-weight:700;letter-spacing:.01em;
+  display:flex;align-items:center;gap:7px;
+}
+.quiet-n{
+  font-size:11.5px;font-weight:700;color:var(--bad);
+  background:var(--bad-bg);border-radius:999px;padding:1px 7px;
+}
+.quiet-block .hint{margin:0 0 9px}
 .chase-main{flex:1 1 200px;min-width:0}
 .chase-title{display:block;font-weight:600;overflow-wrap:anywhere}
 .chase-sub{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
