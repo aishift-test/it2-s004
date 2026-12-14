@@ -102,6 +102,8 @@ window.App = window.App || {};
     if (!Array.isArray(row.noteLog)) row.noteLog = [];
     if (typeof row.verified !== "boolean") row.verified = !!row.verified;
     if (typeof row.verifiedOn !== "string") row.verifiedOn = "";
+    if (typeof row.state !== "string") row.state = "";
+    row.state = readState(row.state);
 
     /* Notes written by an older version of the app have no id. */
     for (var i = 0; i < row.noteLog.length; i++) {
@@ -207,6 +209,43 @@ window.App = window.App || {};
       words: quietWords(quiet),
       since: prettyDate(touched)
     };
+  }
+
+  /* ---------- the state ---------- */
+
+  /* A buyer's state is kept as a GST state code ("27"), because that
+     is what the tax split and the printed address both need. A file
+     may hold the name instead ("Maharashtra"), or "Maharashtra (27)",
+     and a record saved before this was a drop-down may hold a name
+     too. All of those are read into the code.
+
+     Anything the app does not recognise is kept exactly as typed:
+     the trader's own words are never thrown away. */
+  function readState(text) {
+    var raw = String(text || "").trim();
+    if (!raw) return "";
+
+    if (/^[0-9]{2}$/.test(raw) && App.stateName(raw)) return raw;
+
+    var lower = raw.toLowerCase();
+    for (var i = 0; i < App.states.length; i++) {
+      if (App.states[i].name.toLowerCase() === lower) return App.states[i].code;
+    }
+
+    /* "Maharashtra (27)", "27 Maharashtra", "27 - Maharashtra". */
+    var found = raw.match(/\b([0-9]{2})\b/);
+    if (found && App.stateName(found[1])) return found[1];
+
+    return raw;
+  }
+
+  /* The state as it should be read on a page: the name, not the
+     code. A value that is not a known code is shown as it was
+     typed, so nothing is hidden. */
+  function stateWords(value) {
+    var raw = String(value || "").trim();
+    if (!raw) return "";
+    return App.stateName(raw) || raw;
   }
 
   /* ---------- cleaning a record ---------- */
@@ -898,7 +937,8 @@ window.App = window.App || {};
         '" target="_blank" rel="noopener noreferrer">' + ui.esc(site) + "</a>");
     }
 
-    var place = [row.city, row.state, row.country].filter(function (v) { return v; }).join(", ");
+    var place = [row.city, stateWords(row.state), row.country]
+      .filter(function (v) { return v; }).join(", ");
 
     var where = [];
     if (row.source) {

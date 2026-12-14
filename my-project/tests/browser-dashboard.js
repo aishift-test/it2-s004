@@ -51,7 +51,9 @@ const SEED = `(() => {
       { id: 'X', company: 'Sharma Mills', status: 'Contacted', followUp: day(-2),
         verified: false, noteLog: [], addedOn: day(-9) },
       { id: 'Y', company: 'Rao Exports', status: 'New Lead', followUp: day(0),
-        verified: false, noteLog: [], addedOn: day(-8) }
+        verified: false, noteLog: [], addedOn: day(-8) },
+      { id: 'V', company: 'Nair Fabrics', status: 'Interested', followUp: day(-9),
+        verified: false, noteLog: [], addedOn: day(-40) }
     ],
     quotes: [
       { id: 'Q1', number: 'QTN-001', date: day(-20), validUntil: day(-3),
@@ -210,12 +212,58 @@ const SEED = `(() => {
   const buyers = await page.$$eval('#buyerList .record', ns => ns.length);
   ok('and only that buyer is listed', buyers, 1);
 
+  /* ---------- who has gone quiet ---------- */
+  await page.evaluate(() => { window.location.hash = '#/dashboard'; });
+  await page.waitForTimeout(300);
+
+  yes('the gone-quiet group is on the card', await page.isVisible('#dashChase .quiet-block'));
+  yes('and it says what it means',
+    /two weeks or more/.test(await page.textContent('#dashChase .quiet-block .hint')));
+
+  const quiet = await page.$$eval('#dashChase .quiet-row', ns => ns.map(n => ({
+    title: n.querySelector('.chase-title').textContent,
+    sub: n.querySelector('.chase-sub').textContent,
+    kind: n.querySelector('.badge').textContent
+  })));
+  ok('one buyer has gone quiet', quiet.length, 1);
+  ok('it is the one nobody wrote to', quiet[0].title, 'Nair Fabrics');
+  ok('it says how long the silence is', quiet[0].sub, 'Interested · no note for 5 weeks');
+  ok('and how late the follow-up is', quiet[0].kind, '9 days late');
+
+  /* It is drawn above the ordinary rows, not mixed in with them. */
+  const order = await page.$$eval('#dashChase .quiet-row, #dashChase .chase-row',
+    ns => ns.map(n => n.classList.contains('quiet-row') ? 'quiet' : 'chase'));
+  ok('the quiet group sits above the rest', order,
+    ['quiet', 'chase', 'chase', 'chase', 'chase', 'chase']);
+
+  /* A buyer with a note written this week is not in it. */
+  yes('the buyer written to this week is not called quiet',
+    !quiet.some(r => r.title === 'Sharma Mills'));
+
+  /* Tapping one opens that buyer. */
+  await page.click('#dashChase button[data-quiet="0"]');
+  await page.waitForTimeout(350);
+  yes('a quiet row lands on the buyers page', await page.isVisible('#page-buyers'));
+  ok('with that buyer in the search box', await page.inputValue('#buyerSearch'), 'Nair Fabrics');
+
+  /* The record itself says why it was flagged. */
+  const badges = await page.$$eval('#buyerList .record .badge', ns => ns.map(n => n.textContent));
+  yes('the record says how long it has been silent',
+    badges.some(t => /No note for 5 weeks/.test(t)));
+
+  /* The Buyers page can list them on their own. */
+  await page.click('#buyerPipeline button[data-pipe="quiet"]');
+  await page.waitForTimeout(300);
+  const quietList = await page.$$eval('#buyerList .record h3', ns => ns.map(n => n.textContent));
+  ok('the Gone quiet chip shows only them', quietList, ['Nair Fabrics']);
+  ok('and the drop-down agrees with the chip', await page.inputValue('#buyerFilter'), 'quiet');
+
   /* ---------- the pipeline strip ---------- */
   await page.evaluate(() => { window.location.hash = '#/dashboard'; });
   await page.waitForTimeout(300);
   const pipes = await page.$$eval('#dashPipeline .pipe', ns => ns.map(n => n.textContent));
   ok('all seven stages plus All', pipes.length, 8);
-  yes('the strip counts every buyer', /All 2/.test(pipes[0]));
+  yes('the strip counts every buyer', /All 3/.test(pipes[0]));
   yes('and counts a stage', /Contacted 1/.test(pipes.join(' ')));
 
   await page.click('#dashPipeline button[data-status="Contacted"]');

@@ -176,6 +176,56 @@ ok('followUpState none', buyers.followUpState({ status: 'New Lead', followUp: ''
 ok('followUpState closed buyer is not due',
   buyers.followUpState({ status: 'Order Confirmed', followUp: late }), null);
 
+/* ---------- buyers: gone quiet ---------- */
+
+/* A date `n` days ago, as the app writes dates. */
+const back = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+
+/* A buyer whose follow-up came round `overdue` days ago, last
+   written about `quiet` days ago. */
+function quietBuyer(overdue, quiet, opts) {
+  const row = Object.assign({
+    status: 'Contacted',
+    followUp: back(overdue),
+    addedOn: back(quiet),
+    noteLog: []
+  }, opts || {});
+  return row;
+}
+
+ok('quiet: overdue and silent is stale',
+  buyers.staleState(quietBuyer(20, 30)).words, '4 weeks');
+ok('quiet: exactly a fortnight counts',
+  buyers.staleState(quietBuyer(20, 14)).quiet, 14);
+ok('quiet: thirteen days is not yet',
+  buyers.staleState(quietBuyer(20, 13)), null);
+ok('quiet: a note yesterday is not silent',
+  buyers.staleState(quietBuyer(20, 30, { noteLog: [{ id: 'n', on: back(1), text: 'called' }] })), null);
+ok('quiet: an old note still counts as silence',
+  buyers.staleState(quietBuyer(20, 60, { noteLog: [{ id: 'n', on: back(25), text: 'called' }] })).words,
+  '3 weeks');
+ok('quiet: a follow-up not yet due is never stale',
+  buyers.staleState(quietBuyer(-5, 30)), null);
+ok('quiet: due today is not stale',
+  buyers.staleState(quietBuyer(0, 30)), null);
+ok('quiet: a closed buyer is left alone',
+  buyers.staleState(quietBuyer(20, 30, { status: 'Order Confirmed' })), null);
+ok('quiet: no follow-up date, no nudge',
+  buyers.staleState(quietBuyer(20, 30, { followUp: '' })), null);
+ok('quiet: no dates at all, no guessing',
+  buyers.staleState(quietBuyer(20, 30, { addedOn: '' })), null);
+ok('quiet: a record added today is not stale',
+  buyers.staleState(quietBuyer(20, 0)), null);
+ok('quiet: the newest note is the one that counts',
+  buyers.staleState(quietBuyer(20, 40, {
+    noteLog: [{ id: 'a', on: back(40), text: 'old' }, { id: 'b', on: back(2), text: 'new' }]
+  })), null);
+ok('quiet: words in days under a fortnight', buyers.quietWords(9), '9 days');
+ok('quiet: words in weeks after', buyers.quietWords(21), '3 weeks');
+ok('quiet: last touch reads the newest date',
+  buyers.lastTouch(quietBuyer(20, 40, { noteLog: [{ id: 'a', on: back(3), text: 'x' }] })), back(3));
+ok('quiet: last touch with no dates', buyers.lastTouch(quietBuyer(20, 30, { addedOn: '' })), null);
+
 /* ---------- pricing ---------- */
 let p = pricing.workPrice({ cost: 100, profitPct: 25, profitBasis: 'cost', gstRate: 18, roundTo: 0 });
 ok('pricing markup ok', p.ok, true);

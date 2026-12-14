@@ -85,6 +85,7 @@ function makeBuyer(opts) {
   row.status = opts.status || 'Contacted';
   row.followUp = opts.followUp || '';
   row.noteLog = opts.noteLog || [];
+  if (opts.addedOn) row.addedOn = opts.addedOn;
   store.add('buyers', row);
   return row;
 }
@@ -130,6 +131,19 @@ makeBuyer({ id: 'X', company: 'Sharma Mills', status: 'Contacted', followUp: day
 makeBuyer({ id: 'Y', company: 'Rao Exports', status: 'New Lead', followUp: today });
 makeBuyer({ id: 'Z', company: 'Done Deal', status: 'Order Confirmed', followUp: day(-5) });
 makeBuyer({ id: 'W', company: 'Later Co', status: 'Interested', followUp: day(3) });
+
+/* V — gone quiet: the follow-up date passed nine days ago and
+   nothing has been written since the record was added forty days
+   ago. It is chased, but in its own list, above the others. */
+makeBuyer({ id: 'V', company: 'Nair Fabrics', status: 'Interested',
+            followUp: day(-9), addedOn: day(-40) });
+
+/* U — the same kind of overdue follow-up, but a note was written
+   this week, so the record is being worked on. An ordinary
+   follow-up, in the ordinary list. */
+makeBuyer({ id: 'U', company: 'Bose Handloom', status: 'Contacted',
+            followUp: day(-1), addedOn: day(-40),
+            noteLog: [{ id: 'u1', on: day(-3), text: 'Sent samples' }] });
 
 /* ---------- what is still owed ---------- */
 
@@ -177,9 +191,9 @@ ok('old payment is out of the bars',
 /* ---------- who to chase today ---------- */
 
 const chase = dash.chase();
-ok('chase rows', chase.length, 5);
+ok('chase rows', chase.length, 6);
 ok('most overdue first', chase.map(r => r.kind),
-  ['Overdue invoice', 'Overdue invoice', 'Quotation expired', 'Follow-up', 'Follow-up']);
+  ['Overdue invoice', 'Overdue invoice', 'Quotation expired', 'Follow-up', 'Follow-up', 'Follow-up']);
 ok('most overdue first is the oldest', chase[0].id, 'C');
 ok('then the five-day-late invoice', chase[1].id, 'B');
 ok('late invoice amount', chase[1].amount, 1000);
@@ -187,17 +201,34 @@ ok('late invoice words', chase[1].sub, 'Invoice INV-002 · Was due 5 days ago');
 ok('expired quotation', chase[2].id, 'Q1');
 ok('expired quotation amount', chase[2].amount, 1180);
 ok('follow-up overdue', chase[3].id, 'X');
-ok('follow-up today', chase[4].id, 'Y');
-ok('follow-up today badge', chase[4].cls, 'badge-today');
+ok('a recent note keeps a buyer in the ordinary list', chase[4].id, 'U');
+ok('follow-up today', chase[5].id, 'Y');
+ok('follow-up today badge', chase[5].cls, 'badge-today');
 
 /* A quotation that is still in time, a draft, a closed buyer and a
-   buyer whose date has not come are all left out. */
+   buyer whose date has not come are all left out. A buyer who has
+   gone quiet is left out too: it is chased in its own list. */
 ok('nothing else is chased',
-  chase.map(r => r.id).sort().join(','), 'B,C,Q1,X,Y');
+  chase.map(r => r.id).sort().join(','), 'B,C,Q1,U,X,Y');
 
 /* Every row points at the page that can open it. */
 ok('rows know their page', chase.map(r => r.page).sort().join(','),
-  'buyers,buyers,invoices,invoices,quotes');
+  'buyers,buyers,buyers,invoices,invoices,quotes');
+
+/* ---------- who has gone quiet ---------- */
+
+const quiet = dash.quiet();
+ok('one buyer has gone quiet', quiet.length, 1);
+ok('it is the silent one', quiet[0].id, 'V');
+ok('it is a buyer row', quiet[0].page, 'buyers');
+ok('it says how long the silence is', quiet[0].sub, 'Interested · no note for 5 weeks');
+ok('and how late the follow-up is', quiet[0].kind, '9 days late');
+ok('a note this week keeps a buyer out of it', quiet.filter(r => r.id === 'U').length, 0);
+ok('a record with no dates is not called quiet', quiet.filter(r => r.id === 'X').length, 0);
+
+/* The two lists never show the same buyer twice. */
+ok('the two lists do not overlap',
+  quiet.filter(q => chase.some(c => c.id === q.id)).length, 0);
 
 /* ---------- recent activity ---------- */
 
