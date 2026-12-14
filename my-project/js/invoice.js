@@ -388,11 +388,8 @@ window.App = window.App || {};
     var all = store.get().invoices;
     var sum = summary();
 
-    var one = App.period.current();
-
     els.count.textContent = all.length
       ? rows.length + " of " + all.length + " invoice" + (all.length === 1 ? "" : "s") +
-        (one.from ? " · " + one.name : "") +
         " · " + money(sum.outstanding) + " still to come in"
       : "";
 

@@ -2,10 +2,12 @@
 
 ## Current phase
 
-**Phase 9 is done.** The Invoices page has three export buttons: **Invoices**, **Invoice
-lines** and **Payments**. Each writes a CSV file that Excel and Google Sheets open, with the
-money as plain numbers a spreadsheet can add up, and the file follows whatever search and
-filter are on screen. That was the last item on the reports list.
+**Phase 10 is done.** There is now a date range — **All time**, **This month**, **This
+financial year**, **Last financial year** — shown as one row of buttons on the dashboard and
+on the Invoices page, because it is one choice and not two. The money-in bars, the two money
+tiles and the activity feed follow it; what is owed and what is late do not, because an
+invoice that was not paid last year is still not paid today. The exports follow it too, and
+there is a fourth export: a **monthly summary**, one row per month.
 
 ## Roadmap
 
@@ -21,7 +23,8 @@ filter are on screen. That was the last item on the reports list.
 | 7 | GST invoice generator | **Done** |
 | 8 | Dashboard: what came in, what is owed, who to chase | **Done** |
 | 9 | CSV reports: the invoice register, the lines and the payments | **Done** |
-| 10 | Date ranges, a monthly summary export, and the final polish | Not started |
+| 10 | Date ranges and a monthly summary export | **Done** |
+| 11 | The final polish: a nudge for a stale buyer, and a last pass over every page | Not started |
 
 ### Why phase 2 and 3 swapped places
 
@@ -808,20 +811,109 @@ how much, how it came and the note.
 
 ---
 
-## Next up — Phase 10
+## Phase 10 — done
 
-1. **A date range.** The dashboard shows the last six months and the register shows
-   everything. Being able to ask for one financial year, or this month, would turn both into
-   a report rather than a glance.
-2. **A monthly summary export.** The dashboard's own numbers — money in per month, and the
-   four age buckets — as a small CSV, so the picture can go into a spreadsheet alongside the
-   register.
-3. **A nudge for a stale buyer.** Someone whose follow-up date has passed and who has had no
-   note for weeks is worth surfacing on its own.
+### Files added or changed
+
+| File | What changed |
+|---|---|
+| `js/period.js` | New. The four date ranges, the financial year maths, the button row, and the choice saved in the browser. |
+| `js/dashboard.js` | The money-in bars, the two money tiles and the activity feed now follow the range. What is owed does not. |
+| `js/report.js` | A fourth table — the monthly summary — and every table now filtered by the date that matters to it. |
+| `js/invoice.js` | The range row above the exports, a fourth export button, and the message that says which range a file is for. |
+| `index.html` | The range row on the dashboard and on the Invoices page, the note under the tiles, the fourth export button, and the new script. |
+| `css/app.css` | The range row: a labelled strip of pill buttons with the chosen one filled in. |
+
+### What works
+
+One row of buttons, in the same place on both pages:
+
+**All time** · **This month** · **This year** · **Last year**
+
+The chosen one is filled in, and the exact days are written underneath — "1 Apr 2026 to
+31 Mar 2027" — so "this year" is never a guess. The choice is remembered between visits, so
+coming back to the app tomorrow still shows the year you were working in.
+
+**On the dashboard** the bars become the months of the range: one bar for a month, twelve
+for a financial year, April to March. The **Invoiced** and **Came in** tiles follow the
+range, and a line under the tiles says so: "Invoiced and Came in are for FY 2026-27. Still
+owed and Overdue are as they stand today." The activity feed follows the range too.
+
+**On the invoices page** the list is narrowed to the range, and the export writes what the
+list shows. The file name carries the range — `tradedesk-invoices-2026-12-14-fy-2026-27.csv`
+— so an export for the year and an export for everything do not land on the same name.
+
+**The monthly summary** is a fourth export: one row per month, with the invoices raised, the
+taxable value, the CGST, the SGST, the IGST, the cess, the invoiced total, the money that
+came in, what is still open on that month's billing, and how much of it is late.
+
+### Five decisions worth knowing
+
+1. **A financial year, not a calendar year.** In India the business year runs from 1 April
+   to 31 March and every GST return is filed for that year. A report running from January to
+   December would never match the papers a trader has to file. The tests check the two days
+   either side of 1 April, and that January, February and March belong to the year that
+   began the April before.
+2. **What is owed does not follow the range.** An invoice that was not paid last year is
+   still not paid today. So the age buckets, the "Still owed" and "Overdue" tiles, and the
+   chase list are as they stand now, whatever range is chosen. The line under the tiles says
+   this in words, because a page that silently mixes a range and a snapshot misleads.
+3. **Each table is filtered by the date that matters to it.** The register and the lines by
+   the invoice date; the payments by the day the money arrived; the summary by the month.
+   Filtering payments by the invoice date would hide money that arrived in April for a March
+   invoice — and money that arrived is money that arrived.
+4. **A year summary lists all twelve months, empty ones included.** A financial year with
+   April missing because nothing happened in April looks like a mistake. But a whole year
+   with nothing in it at all is not a report, so then no file is written and the message
+   says why.
+5. **The range is a view, not data.** It is kept in its own small place in the browser, so
+   it is never written into your records, never put in a backup file, and never sent
+   anywhere. Restoring a backup does not change which range you were looking at.
+
+### How it was tested
+
+- `node tests/period.js` — **69 checks**. The four ranges, the first and last day of each,
+  a leap February, the twelve months of a year in order, and the financial year boundary:
+  31 March 2026 is in the year before, 1 April 2026 is in the year after, and January
+  belongs to the year that began the previous April.
+- `node tests/report.js` — **135 checks** (was 77). The new ones cover the range filtering
+  per table, the file names, and the monthly summary: a year of twelve rows, an empty month
+  still being a row, what a month row adds up, a cancelled invoice and a draft being in no
+  month, and all time listing only the months that happened.
+- `node tests/dashboard.js` — **96 checks** (was 52). Ranges in the far past, so nothing
+  seeded can be inside them and the checks mean the same thing in April as in December. They
+  prove the range moves what was billed and what came in, and does not move what is owed,
+  what is late, the age buckets or the chase list.
+- `node tests/browser-period.js` — **58 checks** in a real browser. It presses the buttons,
+  reads the tiles before and after, checks the exact dates appear, reloads the page to prove
+  the choice is remembered, checks the Invoices page shows the same range, and reads back
+  both the register and the monthly summary to see the rows change. It also checks that a
+  fresh install has no range row, because there is nothing to narrow.
+- **992 checks in total**, all passing.
+
+### Bugs found and fixed while testing
+
+1. **The range name crowded the money.** The invoice count line first read "3 of 3 invoices ·
+   FY 2026-27 · ₹40,380.00 still to come in", which invites reading the money as the year's
+   figure when it is what is owed today. The range was taken out of that line; the row of
+   buttons sits directly under it and says the same thing without the ambiguity.
+2. **A test that only passed in some months.** The first version seeded an invoice "three
+   months ago" and then asked for last financial year, which is empty in December but not in
+   May. It was rewritten to build its dates from the financial year itself, so the check
+   means the same thing whenever it runs.
+
+---
+
+## Next up — Phase 11
+
+1. **A nudge for a stale buyer.** Someone whose follow-up date has passed and who has had no
+   note for weeks is worth surfacing on its own, above the ordinary follow-ups.
+2. **A last pass over every page**, at 390px and at 1280px, reading every sentence as a
+   trader would.
 
 ## Open questions for you
 
-1. Nothing blocking. Phase 10 can start when you say go.
+1. Nothing blocking. Phase 11 can start when you say go.
 2. Worth knowing: the app makes a **normal** GST invoice. It cannot file GST or generate an
    IRN, because that needs a licensed paid service. Both the invoice screen and the printed
    page say so in plain words.

@@ -228,5 +228,120 @@ ok('invoices can be opened by id', typeof inv.openId, 'function');
 ok('quotations can be opened by id', typeof quote.openId, 'function');
 ok('buyers can be focused', typeof buy.focus, 'function');
 
+/* ============================================================
+   The date range
+   ============================================================ */
+
+const per = ctx.window.App.period;
+
+/* Ranges in the far past, so nothing seeded above can be inside
+   them. That keeps these checks the same in April as in December. */
+const longAgo = per.range('month', '2001-06-15');
+const oldFy = per.range('fy', '2001-06-15');
+const allTime = per.range('all', today);
+
+ok('one bar for one month', dash.moneyIn(longAgo).months.length, 1);
+ok('twelve bars for a financial year', dash.moneyIn(oldFy).months.length, 12);
+ok('the first bar of a year is April', dash.moneyIn(oldFy).months[0].key, '2001-04');
+ok('the last bar of a year is March', dash.moneyIn(oldFy).months[11].key, '2002-03');
+
+/* Nothing has happened yet in 2001, and the page must say so rather
+   than show money that is not there. */
+ok('nothing was billed then', dash.picture(longAgo).billed, 0);
+ok('nothing was issued then', dash.picture(longAgo).issued, 0);
+ok('nothing came in then', dash.moneyIn(longAgo).total, 0);
+ok('no payments then', dash.moneyIn(longAgo).payments, 0);
+ok('nothing happened then', dash.activity(longAgo).length, 0);
+ok('no bar is filled', dash.moneyIn(longAgo).highest, 0);
+
+/* The range is about a stretch of time, so it must not touch what is
+   owed today. An invoice that was not paid in 2001 is still unpaid. */
+ok('what is owed does not follow the range',
+  dash.picture(longAgo).outstanding, p.outstanding);
+ok('nor does what is late', dash.picture(longAgo).overdue, p.overdue);
+ok('nor the age buckets',
+  JSON.stringify(dash.picture(longAgo).buckets), JSON.stringify(p.buckets));
+ok('nor the chase list', dash.chase().length, chase.length);
+
+/* ---------- records with dates of their own ---------- */
+
+const wasBilled = dash.picture();
+const wasMoney = dash.moneyIn();
+
+/* R1 — raised in June 2001, part paid in July 2001. */
+makeInvoice({ id: 'R1', number: 'INV-101', date: '2001-06-15', dueDate: '2001-07-15',
+              paid: [{ on: '2001-07-01', amount: 300, mode: 'UPI', note: '' }] });
+
+/* R2 — raised in the year after, so it belongs to a different year. */
+makeInvoice({ id: 'R2', number: 'INV-102', date: '2002-05-01' });
+
+const old = dash.picture(oldFy);
+ok('one invoice was billed in that year', old.issued, 1);
+ok('and it is the June one', old.billed, 1180);
+ok('the money that arrived that year', old.received, 300);
+ok('counted as one payment', old.payments, 1);
+
+/* The other year holds the other invoice and none of the money. */
+const nextFy = per.range('fy', '2002-06-15');
+ok('the next year holds the other invoice', dash.picture(nextFy).billed, 1180);
+ok('and none of the money', dash.picture(nextFy).received, 0);
+
+/* Money is counted in the month it arrived, not the month it was
+   billed. R1 is billed in June and paid in July. */
+ok('the month it was billed', dash.moneyIn(per.range('month', '2001-06-15')).total, 0);
+ok('the month it was paid', dash.moneyIn(per.range('month', '2001-07-15')).total, 300);
+ok('and the year holds both', dash.moneyIn(oldFy).total, 300);
+
+/* The bars show the money in the month it arrived. */
+const july = dash.moneyIn(oldFy).months.filter(m => m.key === '2001-07')[0];
+ok('the bar for the month it arrived', july.total, 300);
+ok('and the bar for the month before it', dash.moneyIn(oldFy).months[2].total, 0);
+
+/* The activity feed follows the range too. */
+const oldFeed = dash.activity(oldFy);
+ok('the invoice raised is in that year',
+  oldFeed.filter(e => /INV-101 raised/.test(e.text)).length, 1);
+ok('the payment is in that year',
+  oldFeed.filter(e => /Payment received for INV-101/.test(e.text)).length, 1);
+ok('the invoice from the next year is not',
+  oldFeed.filter(e => /INV-102/.test(e.text)).length, 0);
+ok('and the feed is still newest first',
+  oldFeed.every((e, i) => i === 0 || oldFeed[i - 1].on >= e.on), true);
+
+/* ---------- the range does not touch what is owed ---------- */
+
+const nowPicture = dash.picture(oldFy);
+ok('what is owed grew by the two new invoices',
+  nowPicture.outstanding, ui.round2(wasBilled.outstanding + 880 + 1180));
+ok('the buckets are the same whichever range is chosen',
+  JSON.stringify(dash.picture(allTime).buckets), JSON.stringify(nowPicture.buckets));
+ok('and so is what is late',
+  dash.picture(allTime).overdue, nowPicture.overdue);
+
+/* ---------- all time keeps the whole story ---------- */
+
+const everything = dash.moneyIn(allTime);
+ok('all time counts every payment', everything.payments, wasMoney.payments + 1);
+ok('and every rupee', everything.total, ui.round2(wasMoney.total + 300));
+ok('the bars are the last six months, not all of it', everything.months.length, 6);
+ok('so the older money is reported apart', everything.older > 0, true);
+ok('the bars and the older money make the total',
+  ui.round2(everything.shown + everything.older), everything.total);
+ok('and the two counts make the payment count',
+  everything.shownCount + everything.olderCount, everything.payments);
+ok('a chosen year has nothing outside it', dash.moneyIn(oldFy).older, 0);
+ok('and its bars are the whole total',
+  dash.moneyIn(oldFy).shown, dash.moneyIn(oldFy).total);
+
+/* ---------- the chosen range ---------- */
+
+per.set('fy');
+ok('the dashboard follows the chosen range',
+  dash.picture().billed, dash.picture(per.range('fy', today)).billed);
+ok('and the bars follow it', dash.moneyIn().months.length, 12);
+per.set('all');
+ok('and all time is six months again', dash.moneyIn().months.length, 6);
+ok('and all time is every invoice again', dash.picture().billed, dash.picture(allTime).billed);
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

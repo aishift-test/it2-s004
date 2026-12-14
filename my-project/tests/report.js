@@ -231,6 +231,199 @@ ok('an unknown kind still gets a name', report.fileName('nonsense').includes('.c
 ok('what one invoice is called', report.what('invoices'), 'invoice');
 ok('what one line is called', report.what('lines'), 'invoice line');
 ok('what one payment is called', report.what('payments'), 'payment');
+ok('what one month is called', report.what('summary'), 'month');
+
+/* ============================================================
+   The date range
+   ============================================================ */
+
+const per = ctx.window.App.period;
+
+const allTime = per.range('all', today);
+const fy = per.range('fy', today);
+const lastFy = per.range('lastFy', today);
+
+/* Dates built from the financial year itself, so these checks mean
+   the same thing in April as they do in December. */
+const early = inv.addDays(fy.from, 3);       /* a few days into this year */
+const before = inv.addDays(fy.from, -10);    /* ten days before it began */
+
+/* ---------- the register follows the invoice date ---------- */
+
+const inYear = make({ id: 'y1', number: 'INV-101', date: early });
+const outYear = make({ id: 'y2', number: 'INV-102', date: before });
+
+ok('an invoice in the year is in the year', report.invoiceTable([inYear], fy).length, 2);
+ok('an invoice before it is not', report.invoiceTable([outYear], fy).length, 1);
+ok('and it is in last year', report.invoiceTable([outYear], lastFy).length, 2);
+ok('the lines follow the same rule', report.lineTable([outYear], fy).length, 1);
+ok('all time keeps everything',
+  report.invoiceTable([inYear, outYear], allTime).length, 3);
+ok('the first and last day of the year are inside it',
+  report.invoiceTable([make({ id: 'y3', number: 'INV-103', date: fy.from }),
+                       make({ id: 'y4', number: 'INV-104', date: fy.to })], fy).length, 3);
+ok('the day before it is outside',
+  report.invoiceTable([make({ id: 'y5', number: 'INV-105',
+                              date: inv.addDays(fy.from, -1) })], fy).length, 1);
+ok('the day after it is outside',
+  report.invoiceTable([make({ id: 'y6', number: 'INV-106',
+                              date: inv.addDays(fy.to, 1) })], fy).length, 1);
+
+/* ---------- the payments follow the day the money arrived ----------
+
+   This is the rule that matters most. An invoice raised in March and
+   paid in April is April's money, and a payment register that filed
+   it under March would never match the bank. */
+
+const oldInvoicePaidNow = make({
+  id: 'y7', number: 'INV-107', date: before,
+  paid: [{ on: early, amount: 400, mode: 'NEFT', note: '' }]
+});
+
+ok('the invoice is not in this year', report.invoiceTable([oldInvoicePaidNow], fy).length, 1);
+ok('but the payment is', report.paymentTable([oldInvoicePaidNow], fy).length, 2);
+ok('and the payment keeps its invoice number',
+  report.paymentTable([oldInvoicePaidNow], fy)[1][0], 'INV-107');
+ok('a payment from before this year is not in it',
+  report.paymentTable([oldInvoicePaidNow], lastFy).length, 1);
+ok('all time holds the payment', report.paymentTable([oldInvoicePaidNow], allTime).length, 2);
+
+/* ---------- counting what a range holds ---------- */
+
+ok('counting invoices in the year', report.count('invoices', [inYear, outYear], fy), 1);
+ok('counting them in all time', report.count('invoices', [inYear, outYear], allTime), 2);
+ok('counting a payment by its own date',
+  report.count('payments', [oldInvoicePaidNow], fy), 1);
+
+/* ---------- the file name says which range ---------- */
+
+ok('the register file name for all time', report.fileName('invoices', allTime),
+  'tradedesk-invoices-' + today + '.csv');
+ok('the register file name for this year', report.fileName('invoices', fy),
+  'tradedesk-invoices-' + today + '-fy-' + fy.from.slice(0, 4) + '-' + fy.to.slice(2, 4) + '.csv');
+ok('the summary file name', report.fileName('summary', fy),
+  'tradedesk-monthly-summary-' + today + '-fy-' + fy.from.slice(0, 4) + '-' +
+  fy.to.slice(2, 4) + '.csv');
+ok('the month goes in the name too',
+  report.fileName('payments', per.range('month', today)),
+  'tradedesk-payments-' + today + '-' + today.slice(0, 7) + '.csv');
+
+/* ============================================================
+   The monthly summary
+   ============================================================ */
+
+ok('summary headings', report.summaryTable([], allTime)[0], report.SUMMARY_HEADINGS);
+ok('summary column count', report.SUMMARY_HEADINGS.length, 12);
+ok('the summary names the money columns',
+  report.SUMMARY_HEADINGS.includes('Invoiced total') &&
+  report.SUMMARY_HEADINGS.includes('Payments received') &&
+  report.SUMMARY_HEADINGS.includes('Still open') &&
+  report.SUMMARY_HEADINGS.includes('Late'), true);
+
+/* A financial year summary lists all twelve months, even the empty
+   ones: a year with April missing looks like a mistake. */
+const year = report.summaryTable([inYear], fy);
+ok('a year has twelve rows', year.length, 13);
+ok('starting in April', year[1][0], fy.from.slice(0, 7));
+ok('and ending in March', year[12][0], fy.to.slice(0, 7));
+ok('an empty month is still a row', year[6][2], '0');
+ok('and its money is zero', year[6][8], '0.00');
+
+/* One month in, one month out. */
+const monthNow = per.range('month', today);
+ok('a month has one row', report.summaryTable([inYear], monthNow).length,
+  per.monthOf(early) === per.monthOf(today) ? 2 : 1);
+
+/* ---------- what a month row adds up ---------- */
+
+const billed = make({
+  id: 'm1', number: 'INV-201', date: early,
+  lines: [{ name: 'Cotton bedsheet', hsn: '6302', unit: 'piece', qty: '1',
+            rate: '1000', gstRate: '18', cessRate: '' }],
+  paid: [{ on: early, amount: 500, mode: 'UPI', note: '' }]
+});
+
+const lateInv = make({
+  id: 'm2', number: 'INV-202', date: early, dueDate: day(-10),
+  lines: [{ name: 'Pillow cover', hsn: '6304', unit: 'piece', qty: '2',
+            rate: '1000', gstRate: '18', cessRate: '' }]
+});
+
+const outside = make({ id: 'm3', number: 'INV-203', date: before });
+
+function rowFor(table, key) {
+  for (let i = 1; i < table.length; i++) if (table[i][0] === key) return table[i];
+  return null;
+}
+
+const table = report.summaryTable([billed, lateInv, outside], fy);
+const mRow = rowFor(table, per.monthOf(early));
+
+ok('the month is written the sortable way', mRow[0], per.monthOf(early));
+ok('and the readable way', mRow[1], per.monthLabel(per.monthOf(early)));
+ok('two invoices raised', mRow[2], '2');
+ok('the taxable value of both', mRow[3], '3000.00');
+ok('the CGST of both', mRow[4], '270.00');
+ok('the SGST of both', mRow[5], '270.00');
+ok('no IGST inside one state', mRow[6], '0.00');
+ok('the invoiced total of both', mRow[8], '3540.00');
+ok('the money that came in that month', mRow[9], '500.00');
+ok('what is still open on that month', mRow[10], '3040.00');
+ok('and how much of it is late', mRow[11], '2360.00');
+
+/* An invoice from before the year is in no month of it. */
+ok('an invoice from before the year is not in it', rowFor(table, per.monthOf(before)), null);
+/* All time is the other way round: it lists the months that happened
+   and nothing else, so it is shorter than a year of twelve. */
+ok('all time lists only the months that happened',
+  report.summaryTable([billed, lateInv, outside], allTime).length, 3);
+ok('and one of them is the month before the year',
+  rowFor(report.summaryTable([billed, lateInv, outside], allTime),
+         per.monthOf(before)) !== null, true);
+
+/* ---------- the summary is plain numbers too ---------- */
+
+const moneyCells = mRow.slice(3);
+ok('every summary money cell is a plain number',
+  moneyCells.every(v => /^\d+\.\d\d$/.test(v)), true);
+ok('and none of them carries a rupee sign', mRow.join('|').includes('₹'), false);
+
+/* ---------- cancelled and draft ---------- */
+
+const deadInv = make({ id: 'm4', number: 'INV-204', date: early, status: 'Cancelled',
+                    paid: [{ on: early, amount: 900, mode: 'Cash', note: '' }] });
+const draftInv = make({ id: 'm5', number: 'INV-205', date: early, status: 'Draft' });
+
+const without = report.summaryTable([deadInv, draftInv], fy);
+ok('a year of only a cancelled invoice and a draft has no rows',
+  without.length, 1);
+ok('so there is nothing to export',
+  report.count('summary', [deadInv, draftInv], fy), 0);
+ok('but a real invoice makes the file', report.count('summary', [billed], fy), 12);
+
+const withDead = rowFor(report.summaryTable([billed, deadInv, draftInv], fy), per.monthOf(early));
+ok('a cancelled invoice is not billed', withDead[2], '1');
+ok('and its money is not counted', withDead[9], '500.00');
+
+/* ---------- all time lists the months that happened ---------- */
+
+const spread = report.summaryTable([billed, outside], allTime);
+const keys = spread.slice(1).map(r => r[0]);
+ok('all time has a row for the month that was billed',
+  keys.includes(per.monthOf(early)), true);
+ok('and one for the month before the year',
+  keys.includes(per.monthOf(before)), true);
+ok('no month appears twice', new Set(keys).size, keys.length);
+ok('the months run oldest first', keys.slice().sort().join(' '), keys.join(' '));
+ok('nothing at all means no rows', report.summaryTable([], allTime).length, 1);
+ok('and no file', report.count('summary', [], allTime), 0);
+
+/* The whole summary reads back as what was written. */
+for (const kind of ['summary']) {
+  const built = report.build(kind, [billed, lateInv, outside], fy);
+  ok('the ' + kind + ' file reads back exactly',
+    csv.parse('﻿' + csv.write(built)), built);
+}
 
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
