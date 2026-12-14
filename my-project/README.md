@@ -433,7 +433,7 @@ node tests/browser-widths.js    #  66 checks — no page slides sideways at 7 wi
 node tests/pdf.js               #  31 checks — a real PDF, read back as text
 ```
 
-**992 checks in total.** The last six need Playwright, and `tests/pdf.js` also needs
+**995 checks in total.** The last six need Playwright, and `tests/pdf.js` also needs
 `pdftotext` and `pdfinfo` (poppler-utils). Set `QA_DIR` if Playwright is installed somewhere
 other than `/tmp/qa`.
 

@@ -889,7 +889,7 @@ came in, what is still open on that month's billing, and how much of it is late.
   the choice is remembered, checks the Invoices page shows the same range, and reads back
   both the register and the monthly summary to see the rows change. It also checks that a
   fresh install has no range row, because there is nothing to narrow.
-- **992 checks in total**, all passing.
+- **995 checks in total**, all passing.
 
 ### Bugs found and fixed while testing
 
