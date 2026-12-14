@@ -920,6 +920,10 @@ plays it, and `demo/VIDEO-SCRIPT.md` lists every line with its time.
 Nothing in the video is real data. The tour opens a fresh, empty browser and types
 in a made-up cloth business, so the app's own records are never touched.
 
+The three scripts that build it are in `tools/demo/`, with a README. They are kept
+in the repository on purpose: the app will change in Phase 11, and the video will
+need re-recording. The voice file itself (63 MB) is downloaded, not kept here.
+
 ---
 
 ## Next up — Phase 11
