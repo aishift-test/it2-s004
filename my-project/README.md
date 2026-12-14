@@ -11,7 +11,8 @@ invoice with its own number series and part payments, the dashboard — what cam
 still owed and who to chase today — four CSV exports that Excel and Google Sheets can add
 up, and a date range (this month, this financial year) that the dashboard and the exports
 both follow. Phase 11 (a nudge for a stale buyer, and the final polish) is next.
-There is also a 4½-minute demo video in `demo/` that walks through the whole app.**
+There is also a 6½-minute demo video in `demo/` that walks through the whole app, with a
+voice explaining each step.**
 
 ---
 
@@ -333,15 +334,16 @@ my-project/
   data/hsn.js       the HSN code list (16,825 codes, no rates)
   tests/            checks that run outside the browser (see below)
   tools/            scripts that build the data files
-  demo/             a 4½-minute video tour of the app, and its script
+  demo/             a 6½-minute video tour of the app, and its script
   README.md
   PROGRESS.md
 ```
 
 `demo/` holds one recorded walk through the whole app — the real pages being used,
-with a caption bar explaining each step. It is a file to watch, not part of the app:
-the app itself needs nothing from it. `demo/VIDEO-SCRIPT.md` has the same words
-timed to the video, so a voice can be recorded over it.
+with a caption bar explaining each step and a voice reading the same words. The voice
+is a computer voice, made offline; `demo/index.html` says so, and says how to put a
+human voice on it instead. It is a file to watch, not part of the app: the app itself
+needs nothing from it. `demo/VIDEO-SCRIPT.md` has every line with the time it is said.
 
 ## 6. Limitations you should know
 

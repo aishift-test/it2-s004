@@ -904,6 +904,24 @@ came in, what is still open on that month's billing, and how much of it is late.
 
 ---
 
+## The demo video
+
+`demo/tradedesk-tour.mp4` — 6 minutes 30 seconds, 1280 × 800, 11 MB. It is one
+recorded walk through the whole app: the real pages, driven by a script, with a
+caption bar and a voice saying the same words.
+
+The voice is a computer voice, made offline with Piper (`en_US-lessac-medium`).
+Before the recording, the script speaks every line on its own and measures it;
+the recording then holds each line on screen for exactly that long, so the voice
+and the caption always start together. Afterwards the clips are laid onto a silent
+track at the moments the lines appeared, and joined to the picture. `demo/index.html`
+plays it, and `demo/VIDEO-SCRIPT.md` lists every line with its time.
+
+Nothing in the video is real data. The tour opens a fresh, empty browser and types
+in a made-up cloth business, so the app's own records are never touched.
+
+---
+
 ## Next up — Phase 11
 
 1. **A nudge for a stale buyer.** Someone whose follow-up date has passed and who has had no

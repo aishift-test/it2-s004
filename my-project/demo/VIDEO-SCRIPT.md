@@ -1,204 +1,125 @@
 # TradeDesk — the demo video
 
-**The file:** `tradedesk-tour.mp4` · 4 minutes 27 seconds · 1280 × 800 · 7 MB
+**The file:** `tradedesk-tour.mp4` · 6 minutes 30 seconds · 1280 × 800 · 11 MB
 
-It shows the whole app working, in order, with captions on screen and no voice.
-The mouse moves and the app is really being used — nothing is a picture of a
-screen.
+It shows the whole app working, in order. A voice explains each step, and the
+same words are written at the bottom of the screen. The mouse moves and the app
+is really being used — nothing is a picture of a screen.
 
-## If you want your own voice on it
+## About the voice
 
-Play the video and read the **Say** lines below. Each one is written to match
-its scene, so you can speak at an easy pace and the picture will keep up.
-You do not need to read the **On screen** lines — those are already written on
-the video itself.
+The voice is a **computer voice**, made offline. It is clear and it never
+stumbles, but it is not a person.
+
+If you want a human voice on it, it is easy: play the video with the sound
+turned down, and read the lines below out loud at the times shown. They are the
+same lines the computer voice is saying, so the picture already waits for them.
+Speak at your own pace — the caption changes when the next line starts, and you
+will hear the gap coming.
 
 ## What is in the demo
 
 The trader in the video is made up: *Sharma Textiles Pvt Ltd*, a cloth business
-in Surat, with eight buyers and six invoices. Everything is typed into a fresh,
-empty browser, so nothing in the video is your own data.
+in Surat, with eight buyers, six invoices and one quotation turned into an
+invoice. Everything is typed into a fresh, empty browser, so nothing in the
+video is your own data.
 
 ---
 
-## 1. What this is   (0:00 – 0:05)
+## 1. What this is   (0:01 – 0:08)
 
-**Say:** TradeDesk is a free web app for a small trader in India. It keeps the
-whole selling side of the business in one place: who to sell to, what to charge,
-the quotation, the GST invoice, and the money when it comes in. It runs in the
-browser. There is no server, no account and nothing to pay.
+- `0:01` TradeDesk. A free web app for a small trader in India.
 
-*On screen: the title card.*
+*The title card is on screen.*
 
-## 2. The problem   (0:05 – 0:18)
+## 2. The problem   (0:08 – 0:34)
 
-**Say:** A trader sells cloth to a shop. The shop needs a bill with tax on it,
-because the shop claims that tax back. Made by hand, in a notebook or a
-spreadsheet, that bill is slow to write and easy to get wrong. A wrong tax number
-is a problem at the end of the month, when the return is filed.
+- `0:09` A trader sells cloth to a shop.
+- `0:13` The shop needs a bill with tax on it, because the shop claims that tax back.
+- `0:20` Written by hand, that bill is slow, and one wrong number spoils the tax return.
+- `0:28` This is what a month of trading looks like inside TradeDesk.
 
-**On screen:**
-- A trader sells cloth to a shop. The shop must get a bill with tax on it.
-- Written by hand, that bill is slow — and one wrong number spoils the tax return.
-- This is what a month of trading looks like inside TradeDesk.
+## 3. Your details, once   (0:34 – 0:59)
 
-## 3. Your details, once   (0:18 – 0:31)
+- `0:36` Everything starts with your own details, and you type them once.
+- `0:41` Your state decides the tax split. Same state, CGST and SGST. Another state, IGST.
+- `0:51` Everything is kept in this browser. There is no server to send it to.
 
-**Say:** Everything starts with your own details, and you type them once. Your
-GSTIN and your state matter most: the state decides whether the buyer pays CGST
-and SGST, or IGST. The app reads that from your own state and the buyer's. Your
-data stays in this browser, and you can download a backup file whenever you want
-one.
+## 4. Find buyers   (0:59 – 1:22)
 
-**On screen:**
-- First you type your own details. Once.
-- Your state decides the tax split: same state is CGST + SGST, another state is IGST.
-- Everything is kept in this browser. There is no server to send it to.
+- `1:01` TradeDesk will not invent a buyer. A made-up name wastes your day.
+- `1:07` So it gives you seventeen real places to look, with a note on each one.
+- `1:13` Already have a list? Paste it in, and the app matches your columns by name.
 
-## 4. Find buyers   (0:31 – 0:45)
+## 5. Your buyer list   (1:22 – 1:52)
 
-**Say:** The app will not invent a buyer. A made-up name and a made-up phone
-number waste a day. So instead it gives you seventeen real directories to look
-in, each with a note about what it is good for. And if you already have a list —
-from a trade fair, or from a website — you paste it in and the app matches your
-columns by name.
+- `1:24` Every buyer gets a stage, so you can see who is warm and who is cold.
+- `1:30` You can search by name, city, or product.
+- `1:36` Each buyer has a follow-up date, and notes with the date saved with them.
+- `1:45` The app tells you who is due for a call, so nothing is forgotten.
 
-**On screen:**
-- TradeDesk will not invent a buyer. A made-up name wastes your day.
-- So it gives you 17 real places to look — with a note on each one.
-- Already have a list? Paste it, and the app matches your columns by name.
+## 6. Code and tax rate   (1:52 – 2:29)
 
-## 5. Your buyer list   (0:45 – 1:07)
+- `1:54` Every product needs a code called HSN, and a tax rate.
+- `2:00` Type what you are selling.
+- `2:06` Sixteen thousand eight hundred and twenty-five codes are inside the app.
+- `2:12` But it never guesses your tax rate. It shows you the slabs, and you confirm one.
+- `2:21` Confirmed. The app writes down that you confirmed it.
 
-**Say:** Every buyer gets a stage, so you can see at a glance who is warm and who
-is cold. Each one has a follow-up date and dated notes. The list tells you who is
-due for a call today, so a buyer cannot quietly go cold in the corner of a
-notebook.
+## 7. What to charge   (2:29 – 3:15)
 
-**On screen:**
-- Every buyer gets a stage — so you can see who is warm and who is cold.
-- Search by name, city or product.
-- Each buyer has a follow-up date, and notes with the date saved with them.
-- The app tells you who is due for a call. Nothing is forgotten.
+- `2:33` Now the hard part. What do you charge? Type what one unit costs you.
+- `2:40` Add packing and transport, so the price is the real cost.
+- `2:48` Say how much profit you want, and the app works out the price.
+- `2:56` It always rounds up, so rounding can add to your profit, never take from it.
+- `3:04` Save it with a name, and that price is there for every quotation after this.
 
-## 6. Code and tax rate   (1:07 – 1:35)
+## 8. Market prices   (3:15 – 3:30)
 
-**Say:** Every product needs a code called HSN, and a tax rate. TradeDesk carries
-16,825 HSN codes and their descriptions. What it will not do is choose your tax
-rate. The rate for a product can depend on the product and on how it is sold, so
-the app shows you the slabs and asks you to confirm one. You are the one who
-signs the return.
+- `3:17` For market prices there is no free feed, so the app asks you what you saw.
+- `3:23` It tells you how old each price is, so an old price cannot look current.
 
-**On screen:**
-- Every product needs a code called HSN, and a tax rate.
-- Type what you are selling.
-- 16,825 codes are inside the app. It finds the right one by name or by number.
-- It never guesses your tax rate. It shows you the slabs and you confirm one.
-- Confirmed — and the app writes down that you confirmed it.
+## 9. A quotation   (3:30 – 4:02)
 
-## 7. What to charge   (1:35 – 2:08)
+- `3:32` A quotation picks a saved buyer and a saved price. Nothing is typed twice.
+- `3:40` The tax split is worked out from your state and the buyer's state.
+- `3:45` Every quotation has a number, a date, and a date it is valid until.
+- `3:53` When the buyer says yes, one button turns it into a tax invoice.
 
-**Say:** Pricing is the part most small traders do in their head. Here you type
-what one unit costs you — the goods, the packing, the transport — and the profit
-you want. The app rounds up, never down, so rounding can add to your profit but
-never take from it. Save the price and you never work it out again.
+## 10. The invoice   (4:02 – 4:40)
 
-**On screen:**
-- Now the hard part: what to charge. Type what one unit costs you.
-- Add packing and transport, so the price is the real cost.
-- Say how much profit you want. The app works out the price.
-- It always rounds up — so rounding can add to your profit, never take from it.
-- Save it with a name, and that price is there for every quotation after this.
+- `4:03` The invoice arrives filled in from the quotation. Nothing to retype.
+- `4:09` Mark it Issued, and the number is fixed from then on. The app asks you to confirm.
+- `4:19` Now record the money that actually arrived.
+- `4:25` You never type the balance. The app works it out from the payments.
+- `4:35` Part paid, and the balance is worked out for you.
 
-## 8. Market prices   (2:08 – 2:18)
+## 11. An invoice that is late   (4:40 – 5:05)
 
-**Say:** There is no free and legal price feed for Indian trade goods. So instead
-of guessing, the app asks you what you saw: the price, where you saw it, and
-when. It then tells you how old each price is, so an out-of-date price cannot
-quietly look current.
+- `4:43` Not every invoice gets paid on time.
+- `4:47` Ask for the late ones, and the list shows only those.
+- `4:54` Each one says how late it is, and how much is still to come in.
+- `4:59` Put the filter back, and every invoice is there again.
 
-**On screen:**
-- For market prices there is no free feed — so the app asks you what you saw.
-- It tells you how old every price is, so an old price cannot look current.
+## 12. The dashboard   (5:05 – 5:36)
 
-## 9. A quotation   (2:18 – 2:39)
+- `5:08` The dashboard answers three questions every morning. What came in?
+- `5:14` What is still owed, and how late it is.
+- `5:19` And who to chase today. Late invoices first, the most overdue at the top.
+- `5:28` Every line here is built from a date you already typed. There is no second list to keep.
 
-**Say:** A quotation picks a saved buyer and a saved price, so nothing is typed
-twice. The tax split is worked out from the two states. The quotation gets a
-number, a date and a valid-until date, and it prints as a clean page the buyer can
-keep. When the buyer says yes, one button turns it into a tax invoice.
+## 13. A period, and Excel   (5:36 – 6:09)
 
-**On screen:**
-- Pick a saved buyer and a saved price. Nothing is typed twice.
-- The tax split is worked out from your state and the buyer's state.
-- Every quotation has a number, a date and a valid-until date.
-- When the buyer says yes, one button turns the quotation into a tax invoice.
+- `5:39` One row of buttons changes the period everywhere.
+- `5:44` This financial year runs from April to March, the way a GST return is filed.
+- `5:51` What is still owed stays as it stands today, and the app says so.
+- `5:58` Every table exports to Excel, and the file matches what is on screen.
 
-## 10. The invoice   (2:39 – 3:10)
+## 14. That is TradeDesk   (6:09 – 6:30)
 
-**Say:** The invoice arrives filled in from the quotation: the buyer, the lines,
-the tax rate, the terms. You give it a date and a due date, mark it Issued, and
-the number is locked from then on — an invoice number must never change. Then you
-record the money that actually arrived, and the app works out Paid, Part paid and
-the balance. You never type the balance, so it cannot be wrong.
-
-**On screen:**
-- The invoice arrives filled in from the quotation. Nothing to retype.
-- Mark it Issued — the app asks you to confirm, because the number is fixed from then on.
-- Now record the money that actually arrived.
-- You never type the balance. The app works it out from the payments.
-- Part paid, and the balance is worked out. It is never typed by hand.
-
-## 11. An invoice that is late   (3:10 – 3:29)
-
-**Say:** Invoices are not always paid on time, so the app marks the ones that are
-late and says how late. One filter shows only the invoices that are past their due
-date, so the money that is stuck is easy to see.
-
-**On screen:**
-- Not every invoice gets paid on time.
-- Ask for the late ones, and the list shows only those.
-- Each one says how late it is, and how much is still to come in.
-- Put the filter back, and every invoice is there again.
-
-## 12. The dashboard   (3:29 – 3:50)
-
-**Say:** The dashboard answers the three questions a trader asks every morning.
-What came in this month? What is still owed to me, and how late is it? Who do I
-chase today? Late invoices come first, then quotations that have run out of time,
-then follow-up dates that have arrived. Tap a row and it opens.
-
-**On screen:**
-- Three questions every morning. What came in?
-- What is still owed — and how late it is.
-- And who to chase today: late invoices first, most overdue at the top.
-- Every line here is built from a date you already typed. No second list to keep.
-
-## 13. A period, and Excel   (3:50 – 4:14)
-
-**Say:** One row of buttons changes the period on both pages: all time, this
-month, this financial year, or last financial year. The money-in bars follow it,
-the invoice list follows it, and every export follows it. The exports are plain
-CSV files, so they open in Excel or Google Sheets, and the money is written as
-plain numbers so a column adds up.
-
-**On screen:**
-- One row of buttons changes the period everywhere.
-- This financial year: April to March, the way a GST return is filed.
-- What is still owed stays as it stands today — and the app says so.
-- Every table exports to Excel, and the file matches what is on screen.
-
-## 14. That is TradeDesk   (4:14 – 4:25)
-
-**Say:** That is the whole app. It is free, it needs no account, it works on a
-phone, and every record stays in the trader's own browser. It is not e-invoicing
-and it does not file anything — it makes the document, and the trader files the
-return the way they always did, only with the numbers already right.
-
-**On screen:**
-- Free. No account. Works on a phone. Your records stay in your browser.
-- It makes the documents. It does not file your return — and it says so.
-- TradeDesk — find buyers, price the work, get paid.
+- `6:09` Free. No account. Works on a phone. Your records stay in your browser.
+- `6:16` It makes the documents. It does not file your return, and it says so.
+- `6:23` TradeDesk. Find buyers, price the work, get paid.
 
 ---
 
@@ -206,8 +127,16 @@ return the way they always did, only with the numbers already right.
 
 A script drives the real app in a real browser: it clicks, types and scrolls, and
 a caption bar is drawn over the page as it goes. The recording is the browser
-window. The script is not part of the app — it is a build tool, and it is kept
-out of this folder so the app stays plain HTML, CSS and JavaScript.
+window.
+
+Before the recording, the script makes the voice: it speaks every line on its own
+and measures how long it takes. The recording then holds each line on screen for
+exactly that long, so the voice and the caption always start together. After the
+recording, the spoken clips are laid onto a silent track at the moments the lines
+appeared, and that track is joined to the picture.
+
+The script is not part of the app — it is a build tool, and it is kept out of
+this folder so the app stays plain HTML, CSS and JavaScript.
 
 Two things the video does **not** do: it never touches your own records (it uses
 a fresh, empty browser and made-up data), and it does not pretend the app is
