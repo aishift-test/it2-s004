@@ -692,6 +692,36 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
    else: no menu, no top bar, no buttons. This is the free way to
    make a PDF, and the rupee sign comes out right because the
    browser draws the page itself. */
+/* A phone cannot hold six columns of a tax invoice. The table needs
+   440px, so below that each line becomes a small block: what it is on
+   one line, then the numbers under it, each with its own label. No
+   number has to be found by scrolling the table sideways.
+
+   Screen only. Printing and the PDF keep the proper table, which is
+   what a tax invoice must look like on paper. */
+@media screen and (max-width:560px){
+  .doc-table-wrap{overflow:visible}
+  .doc-table,.doc-table tbody{display:block;min-width:0}
+  .doc-table thead{display:none}
+  .doc-table tr{
+    display:grid;
+    grid-template-columns:auto 1fr auto auto auto;
+    gap:3px 9px;align-items:baseline;
+    padding:10px 0;border-bottom:1px solid var(--line);
+  }
+  .doc-table td{display:block;padding:0;border:0}
+  .doc-table td:nth-child(1){grid-area:1/1;color:var(--muted);font-size:11.5px}
+  .doc-table td:nth-child(2){grid-area:1/2/2/6}
+  .doc-table td:nth-child(3){grid-area:2/2;text-align:left}
+  .doc-table td:nth-child(4){grid-area:2/3}
+  .doc-table td:nth-child(5){grid-area:2/4}
+  .doc-table td:nth-child(6){grid-area:2/5;font-weight:650}
+  .doc-table td:nth-child(3)::before{content:"HSN ";color:var(--muted);font-size:11.5px}
+  .doc-table td:nth-child(4)::before{content:"Qty ";color:var(--muted);font-size:11.5px}
+  .doc-table td:nth-child(5)::before{content:"× ";color:var(--muted);font-size:11.5px}
+  .doc-table .doc-unit{font-size:11px}
+}
+
 @media print{
   body{background:#fff;font-size:12pt}
   .sidebar,.topbar,.scrim,.foot,.toasts,.no-print{display:none!important}

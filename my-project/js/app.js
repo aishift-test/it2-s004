@@ -16,7 +16,7 @@ window.App = window.App || {};
     find:      { title: "Find Buyers", sub: "Search public directories for potential buyers." },
     buyers:    { title: "Buyers", sub: "Your saved buyers and where each one stands." },
     pricing:   { title: "Market & Pricing", sub: "Work out what to charge." },
-    hsn:       { title: "HSN & GST", sub: "Find the tax rate for a product." },
+    hsn:       { title: "HSN & GST", sub: "Find the HSN code, and the rate you must charge." },
     quotes:    { title: "Quotations", sub: "Price offers you have sent." },
     invoices:  { title: "Invoices", sub: "GST invoices you have raised." },
     settings:  { title: "Settings", sub: "Your company details and defaults." }

@@ -329,7 +329,10 @@ window.App = window.App || {};
         '<p class="record-line"><b>' + ui.esc(quote.number) + "</b> · " +
           ui.esc(ui.readDay(quote.date) ? prettyDate(quote.date) : quote.date) +
           " · <b>" + ui.esc(money(sum.total)) + "</b>" +
-          (sum.sameState ? " (CGST + SGST)" : " (IGST)") + "</p>" +
+          /* Only name a tax split when one has been worked out. A
+             quotation with no place of supply has no tax in its
+             total, and must not claim otherwise. */
+          (sum.known ? (sum.sameState ? " (CGST + SGST)" : " (IGST)") : "") + "</p>" +
         '<p class="record-line muted small">' +
           ui.esc(quote.lines.length + " line" + (quote.lines.length === 1 ? "" : "s")) +
           " · " + ui.esc(validWords(quote) || "no valid-until date") + "</p>" +

@@ -390,7 +390,7 @@ window.App = window.App || {};
 
     els.count.textContent = all.length
       ? rows.length + " of " + all.length + " invoice" + (all.length === 1 ? "" : "s") +
-        " · " + money(sum.outstanding) + " still to come in"
+        " · " + money(sum.outstanding) + " still owed"
       : "";
 
     if (!all.length) {
@@ -655,8 +655,8 @@ window.App = window.App || {};
     form.elements.i_notes.value = editing.notes;
 
     els.numberNote.textContent = numberLocked(editing)
-      ? "This invoice is " + editing.status.toLowerCase() + ", so its number is fixed. " +
-        "If it is wrong, mark it Cancelled and raise a new one."
+      ? "This invoice is " + editing.status.toLowerCase() + ", so its number cannot change. " +
+        "The number stays used, and no other invoice can take it."
       : "The prefix comes from Settings. If the number is already used, the app saves it " +
         "under the next free one and tells you.";
 
@@ -827,13 +827,12 @@ window.App = window.App || {};
       }
     }
 
+    /* The buyer reads this page, so the only banner on it is one the
+       buyer needs to see. The warning about the tax split is for the
+       trader and is shown above the document instead. */
     var banner = "";
     if (inv.status === "Cancelled") {
       banner = '<p class="doc-cancelled">CANCELLED — this invoice is not to be paid.</p>';
-    }
-    if (!sum.known) {
-      banner += '<p class="doc-warn">The tax split is missing. Choose the place of supply, ' +
-                "or set your own state in Settings, before this invoice is sent.</p>";
     }
 
     var footer = [
@@ -860,6 +859,17 @@ window.App = window.App || {};
       footer: footer
     });
 
+    /* Without a place of supply the tax cannot be worked out, and
+       this invoice must not go out. Say so here, where the trader is
+       looking, rather than on the paper the buyer receives. */
+    if (els.taxWarn) {
+      els.taxWarn.hidden = sum.known;
+      els.taxWarn.innerHTML = sum.known ? "" :
+        "<b>The tax split is missing.</b> Choose the place of supply on this invoice, " +
+        "or set your own state in Settings, before it is sent. " +
+        "Until then the total on this page has no tax in it.";
+    }
+
     els.viewStatus.value = inv.status;
     els.viewNote.textContent = dueWords(inv);
     els.viewNote.className = isOverdue(inv) ? "hint is-bad" : "hint";
@@ -885,7 +895,7 @@ window.App = window.App || {};
     } else {
       els.paySummary.innerHTML =
         ui.esc(money(paid)) + " of " + ui.esc(money(sum.total)) + " received · " +
-        (left > 0 ? "<b>" + ui.esc(money(left)) + " still to come in</b>" : "<b>paid in full</b>") +
+        (left > 0 ? "<b>" + ui.esc(money(left)) + " still owed</b>" : "<b>paid in full</b>") +
         (overpaid(inv) > 0 ? " · " + ui.esc(money(overpaid(inv))) + " over the total" : "");
     }
 
@@ -1118,6 +1128,7 @@ window.App = window.App || {};
     els.totals = document.getElementById("invoiceTotals");
     els.buyerPick = document.getElementById("invoiceBuyerPick");
     els.doc = document.getElementById("invoiceDoc");
+    els.taxWarn = document.getElementById("invoiceTaxWarn");
     els.viewStatus = document.getElementById("invoiceStatus");
     els.viewNote = document.getElementById("invoiceDueNote");
     els.numberNote = document.getElementById("invoiceNumberNote");

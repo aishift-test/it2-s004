@@ -138,9 +138,9 @@
 
           <div class="card">
             <h2>Who to chase today</h2>
-            <p class="muted small">Buyers who have gone quiet come first. Then late payments,
-              then quotations that have run out of time, then follow-up dates that have
-              arrived. Tap a row to open it.</p>
+            <p class="muted small">Buyers who have gone quiet come first. After them, the most
+              overdue comes first, whether that is a late payment, a quotation that has run
+              out of time, or a follow-up date that has arrived. Tap a row to open it.</p>
             <div id="dashChase"></div>
           </div>
 
@@ -390,9 +390,10 @@
                     <label class="check"><input type="radio" name="profitBasis" value="price">
                       <span>on the selling price</span></label>
                   </div>
-                  <small class="hint">These two mean different things. 25% on a cost of ₹100 is ₹25.
-                    25% of a selling price of ₹100 is also ₹25, but the price you end up with is
-                    different. The app always tells you both.</small>
+                  <small class="hint">These two mean different things. 25% on a cost of ₹100
+                    adds ₹25, so the price is ₹125. 25% of the selling price means the profit
+                    is a quarter of what the buyer pays, so the price comes out higher. The
+                    app works out and shows you both.</small>
                 </div>
               </div>
               <label class="field">
@@ -407,8 +408,8 @@
               <label class="field">
                 <span>Platform or agent fee (%)</span>
                 <input type="number" name="feePct" min="0" max="99" step="0.5" placeholder="0">
-                <small class="hint">A marketplace, an agent or a distributor takes this out of the
-                  price the customer pays. Leave at 0 if you sell direct.</small>
+                <small class="hint">A marketplace, an agent or a distributor takes this share
+                  out of your price, before tax. Leave at 0 if you sell direct.</small>
               </label>
               <label class="field">
                 <span>GST rate</span>
@@ -519,7 +520,7 @@
         <div class="note note-big">
           <b>Please read this first.</b>
           This app does <b>not</b> guess the GST rate for a product, and it never will.
-          Every free HSN dataset we checked still holds the old rates from before
+          Every free HSN dataset checked so far still holds the old rates from before
           22 September 2025, and those are wrong today. So instead: you find the code,
           you confirm the rate, and the app does the maths exactly.
           <a href="https://services.gst.gov.in/services/searchtp" target="_blank" rel="noopener">Check a rate on the official GST portal</a>.
@@ -668,8 +669,8 @@
               <label class="field">
                 <span>Saved buyer</span>
                 <select id="quoteBuyerPick"></select>
-                <small class="hint">The buyer's state is read from the first two digits of
-                  their GSTIN, and that decides CGST + SGST or IGST.</small>
+                <small class="hint">The buyer's state decides CGST + SGST or IGST. It comes
+                  from the saved buyer, out of their GSTIN or their record.</small>
               </label>
 
               <div class="grid grid-2">
@@ -920,8 +921,8 @@
               <label class="field">
                 <span>Saved buyer</span>
                 <select id="invoiceBuyerPick"></select>
-                <small class="hint">The buyer's state is read from the first two digits of
-                  their GSTIN, and that decides CGST + SGST or IGST.</small>
+                <small class="hint">The buyer's state decides CGST + SGST or IGST. It comes
+                  from the saved buyer, out of their GSTIN or their record.</small>
               </label>
 
               <div class="grid grid-2">
@@ -1061,6 +1062,11 @@
             <button class="btn btn-ghost" type="button" id="invoiceEdit">Edit this invoice</button>
             <button class="btn btn-primary" type="button" id="invoicePrint">Print or save as PDF</button>
           </div>
+
+          <!-- A reminder for the trader, about the trader's own
+               Settings. It sits outside the document, so it can never
+               be printed on the buyer's copy. -->
+          <p class="note no-print" id="invoiceTaxWarn" hidden></p>
 
           <div class="card doc" id="invoiceDoc"></div>
 

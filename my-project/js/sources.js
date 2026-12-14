@@ -41,7 +41,7 @@ window.App = window.App || {};
           url: "https://www.dgft.gov.in",
           who: "Ministry of Commerce",
           holds: "Import-export policy, and the IEC holder records. IEC is the import-export licence number.",
-          note: "An IEC number tells you a firm really trades across borders. You can look one up to check it."
+          note: "An IEC number shows a firm is registered to trade across borders. You can look one up to check it."
         },
         {
           name: "Government e-Marketplace (GeM)",

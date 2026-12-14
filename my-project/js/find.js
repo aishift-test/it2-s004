@@ -87,7 +87,7 @@ window.App = window.App || {};
   function drawMap(headings) {
     var sample = parsed[els.hasHeader.checked ? 1 : 0] || [];
     var html = '<p class="muted small">Check that each column is going to the right place. ' +
-               'Change any of them if we guessed wrong.</p>';
+               'Change any of them if the app guessed wrong.</p>';
     html += '<div class="map-wrap"><table class="map"><thead><tr>' +
             "<th>Your column</th><th>First value</th><th>Save it as</th>" +
             "</tr></thead><tbody>";

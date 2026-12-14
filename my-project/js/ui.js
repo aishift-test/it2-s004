@@ -53,6 +53,14 @@ window.App = window.App || {};
     return (currency === "INR" || !currency ? "₹" : currency + " ") + text;
   };
 
+  /* Just the sign, for a sentence that talks about money without
+     showing a figure. Rupees get the ₹ sign; anything else gets its
+     code, because "$" alone would be wrong for the UAE dirham. */
+  ui.currencySign = function (currency) {
+    var code = String(currency || "INR").toUpperCase();
+    return code === "INR" ? "₹" : code + " ";
+  };
+
   /* Round to 2 decimal places without floating point surprises. */
   ui.round2 = function (value) {
     return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
@@ -94,27 +102,68 @@ window.App = window.App || {};
     return parts.join(" ");
   }
 
+  /* The rest of the world groups in threes: thousand, million,
+     billion. A dollar invoice that says "one lakh" would be read as
+     a mistake, so a currency that is not the rupee gets these. */
+  function inWorldWords(n) {
+    if (n === 0) return "zero";
+
+    var parts = [];
+    var billion = Math.floor(n / 1000000000);
+    var million = Math.floor((n % 1000000000) / 1000000);
+    var thousand = Math.floor((n % 1000000) / 1000);
+    var rest = n % 1000;
+
+    if (billion) parts.push(inWorldWords(billion) + " billion");
+    if (million) parts.push(inWorldWords(million) + " million");
+    if (thousand) parts.push(inWorldWords(thousand) + " thousand");
+    if (rest >= 100) {
+      parts.push(WORDS_ONES[Math.floor(rest / 100)] + " hundred");
+      if (rest % 100) parts.push(under100(rest % 100));
+    } else if (rest) {
+      parts.push(under100(rest));
+    }
+
+    return parts.join(" ");
+  }
+
   function capitalise(text) {
     return String(text).replace(/(^|[\s-])([a-z])/g, function (all, before, letter) {
       return before + letter.toUpperCase();
     });
   }
 
-  /* "Rupees One Lakh Five Thousand and Fifty Paise Only" */
-  ui.amountInWords = function (amount) {
+  /* What each currency is called in words, and how its small change
+     is written. The rupee is the one this app is built for; the
+     others are here because Settings offers them. */
+  var CURRENCY_WORDS = {
+    INR: { one: "Rupees", sub: "Paise", indian: true },
+    USD: { one: "US Dollars", sub: "Cents" },
+    EUR: { one: "Euros", sub: "Cents" },
+    AED: { one: "UAE Dirhams", sub: "Fils" },
+    GBP: { one: "Pounds", sub: "Pence" }
+  };
+
+  /* "Rupees One Lakh Five Thousand and Fifty Paise Only"
+     "US Dollars One Hundred Thousand and Fifty Cents Only" */
+  ui.amountInWords = function (amount, currency) {
     var value = Number(amount);
     if (!isFinite(value)) return "";
+
+    var words = CURRENCY_WORDS[String(currency || "INR").toUpperCase()] || CURRENCY_WORDS.INR;
+    var group = words.indian ? inIndianWords : inWorldWords;
 
     var negative = value < 0;
     value = Math.abs(value);
 
-    /* Work in paise so that rounding is done once, on whole numbers. */
-    var totalPaise = Math.round(value * 100);
-    var rupees = Math.floor(totalPaise / 100);
-    var paise = totalPaise % 100;
+    /* Work in the smallest unit so that rounding is done once, on
+       whole numbers. */
+    var totalSmall = Math.round(value * 100);
+    var whole = Math.floor(totalSmall / 100);
+    var small = totalSmall % 100;
 
-    var text = "Rupees " + capitalise(inIndianWords(rupees));
-    if (paise) text += " and " + capitalise(under100(paise)) + " Paise";
+    var text = words.one + " " + capitalise(group(whole));
+    if (small) text += " and " + capitalise(under100(small)) + " " + words.sub;
     if (negative) text = "Minus " + text;
 
     return text + " Only";

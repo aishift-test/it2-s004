@@ -235,7 +235,24 @@ function yes(name, got) { ok(name, !!got, true); }
   const doc4 = await page.innerHTML('#invoiceDoc');
   yes('with no seller state, no tax row is printed', !/<th>(CGST|SGST|IGST)<\/th>/.test(doc4));
   yes('with no seller state, the document says so', /Tax not worked out/.test(doc4));
-  yes('with no seller state, a warning is shown', /tax split is missing/.test(doc4));
+
+  /* The warning about the tax split is for the trader, so it is shown
+     above the document and not printed on the buyer's copy. */
+  yes('with no seller state, a warning is shown', await page.isVisible('#invoiceTaxWarn'));
+  yes('and the warning says what is wrong',
+    /tax split is missing/i.test(await page.textContent('#invoiceTaxWarn')));
+  yes('the warning is kept out of the document',
+    !/tax split is missing/i.test(doc4));
+
+  /* Put the state back: with a place of supply the warning goes away. */
+  await page.evaluate(() => {
+    const s = App.store.settings();
+    s.state = '24';
+    App.store.save();
+    App.invoices.refresh();
+  });
+  await page.waitForTimeout(250);
+  yes('with a seller state, no warning', await page.isHidden('#invoiceTaxWarn'));
 
   /* ---------- nothing blew up ---------- */
   ok('no page errors', errors, []);

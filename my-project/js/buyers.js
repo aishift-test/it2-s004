@@ -582,6 +582,19 @@ window.App = window.App || {};
   /* ---------- the form ---------- */
 
   function fieldHtml(field) {
+    /* The state is a drop-down, not a text box. The rest of the app
+       needs the GST state code ("27"), and a code is the one thing a
+       text box cannot be relied on to give. */
+    if (field.key === "state") {
+      var options = '<option value="">Choose a state</option>';
+      for (var s = 0; s < App.states.length; s++) {
+        options += '<option value="' + ui.esc(App.states[s].code) + '">' +
+          ui.esc(App.states[s].name) + " (" + ui.esc(App.states[s].code) + ")</option>";
+      }
+      return '<label class="field"><span>' + ui.esc(field.label) + "</span>" +
+        '<select name="state" id="buyerState">' + options + "</select></label>";
+    }
+
     var tag = field.key === "notes"
       ? '<textarea name="' + field.key + '" rows="3"></textarea>'
       : '<input type="text" name="' + field.key + '" autocomplete="off">';
@@ -604,8 +617,33 @@ window.App = window.App || {};
       var input = els.form.querySelector('[name="' + FIELDS[i].key + '"]');
       if (input) input.value = row[FIELDS[i].key] || "";
     }
+    fillState(row);
+
     var verified = document.getElementById("buyerVerified");
     if (verified) verified.checked = !!row.verified;
+  }
+
+  /* Put the saved state into the drop-down.
+
+     A state the app does not know — the trader's own spelling,
+     say — is added as an extra choice, so that opening the form and
+     saving it again cannot quietly wipe what was typed. */
+  function fillState(row) {
+    var select = els.form.querySelector('[name="state"]');
+    if (!select) return;
+
+    var strays = select.querySelectorAll("option[data-extra]");
+    for (var s = 0; s < strays.length; s++) strays[s].parentNode.removeChild(strays[s]);
+
+    var value = readState(row.state);
+    if (value && !App.stateName(value)) {
+      var option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      option.setAttribute("data-extra", "1");
+      select.appendChild(option);
+    }
+    select.value = value;
   }
 
   function readForm() {
@@ -1048,7 +1086,7 @@ window.App = window.App || {};
       }).join(" | ");
 
       table.push([row.company, row.contact, row.role, row.email, row.phone, row.website,
-                  row.address1, row.address2, row.city, row.state, row.pincode, row.country,
+                  row.address1, row.address2, row.city, stateWords(row.state), row.pincode, row.country,
                   row.industry, row.products, row.gstin, row.verified ? "Yes" : "No",
                   row.status, row.followUp,
                   row.source, row.sourceUrl, row.retrievedOn, row.notes, log]);
@@ -1198,6 +1236,8 @@ window.App = window.App || {};
     readStatus: readStatus,
     readDate: readDate,
     readYesNo: readYesNo,
+    readState: readState,
+    stateWords: stateWords,
     blank: blank,
     normalise: normalise,
     clean: clean,

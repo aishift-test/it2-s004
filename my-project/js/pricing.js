@@ -53,14 +53,13 @@ window.App = window.App || {};
 
   /* Round a price UP to a friendly step: 1, 5, 10, 50 or 100.
      Up, never down — rounding down would quietly eat your profit. */
-  var ROUND_STEPS = [
-    { value: 0,   label: "Do not round" },
-    { value: 1,   label: "Round up to the next ₹1" },
-    { value: 5,   label: "Round up to the next ₹5" },
-    { value: 10,  label: "Round up to the next ₹10" },
-    { value: 50,  label: "Round up to the next ₹50" },
-    { value: 100, label: "Round up to the next ₹100" }
-  ];
+  var ROUND_STEPS = [0, 1, 5, 10, 50, 100];
+
+  /* The words for one step, in the money you are actually quoting. */
+  function roundWords(step) {
+    if (!step) return "Do not round";
+    return "Round up to the next " + ui.currencySign(store.settings().currency) + step;
+  }
 
   /* ---------- the sum ---------- */
 
@@ -243,7 +242,7 @@ window.App = window.App || {};
 
     var html = '<table class="sum"><tbody>';
 
-    html += row("What one unit costs you", money(result.landed), "muted");
+    html += row("Your cost, all in", money(result.landed), "muted");
     html += row("Platform or agent fee" +
       (result.feePct ? " @" + result.feePct + "%" : ""), "− " + money(result.fee), "muted");
     html += row("Your profit", money(result.profit), "muted");
@@ -260,7 +259,8 @@ window.App = window.App || {};
     html += "</tbody></table>";
 
     if (result.roundingGain > 0) {
-      html += '<p class="hint">Rounding up to the next ₹' + result.roundTo +
+      html += '<p class="hint">Rounding up to the next ' +
+              ui.currencySign(store.settings().currency) + result.roundTo +
               " moved the price from " + money(result.priceBeforeRounding) +
               " to " + money(result.price) + ", which is " +
               money(result.roundingGain) + " more profit for you.</p>";
@@ -657,8 +657,8 @@ window.App = window.App || {};
   function buildRoundList() {
     var html = "";
     for (var i = 0; i < ROUND_STEPS.length; i++) {
-      html += '<option value="' + ROUND_STEPS[i].value + '">' +
-              ui.esc(ROUND_STEPS[i].label) + "</option>";
+      html += '<option value="' + ROUND_STEPS[i] + '">' +
+              ui.esc(roundWords(ROUND_STEPS[i])) + "</option>";
     }
     els.form.elements.roundTo.innerHTML = html;
   }
@@ -744,7 +744,7 @@ window.App = window.App || {};
     refresh: refresh,
     workPrice: workPrice,
     ageWords: ageWords,
-    ROUND_STEPS: ROUND_STEPS
+    ROUND_STEPS: ROUND_STEPS, roundWords: roundWords
   };
 
 })(window.App);

@@ -88,11 +88,15 @@ window.App = window.App || {};
       meta += '<p class="doc-line">' + ui.esc(pair[0]) + ": <b>" + ui.esc(pair[1]) + "</b></p>";
     }
 
+    /* The buyer reads this page. A reminder meant for the trader —
+       "add your address in Settings" — must never be printed on it,
+       so when there is nothing to show, the block is simply empty. */
     return '<div class="doc-top">' +
       "<div>" +
-        '<p class="doc-seller">' + ui.esc(settings.companyName || "Your company name") + "</p>" +
+        (settings.companyName
+          ? '<p class="doc-seller">' + ui.esc(settings.companyName) + "</p>"
+          : "") +
         paragraphs(seller) +
-        (!seller.length ? '<p class="doc-line muted">Add your address in Settings.</p>' : "") +
       "</div>" +
       '<div class="doc-meta">' +
         '<p class="doc-kind">' + ui.esc(o.kind || "DOCUMENT") + "</p>" +
@@ -176,19 +180,20 @@ window.App = window.App || {};
     "</div>";
   }
 
-  function words(sum, o) {
+  function words(sum, o, currency) {
     if (!sum.known) {
-      return '<p class="doc-words">Tax not worked out: the place of supply or your own ' +
-             "state is missing.</p>";
+      return '<p class="doc-words">Tax not worked out: the place of supply or the ' +
+             "seller's state is missing.</p>";
     }
     var label = o.wordsLabel || "";
     return '<p class="doc-words">' +
-      (label ? ui.esc(label) + ": " : "") + ui.esc(ui.amountInWords(sum.total)) + "</p>";
+      (label ? ui.esc(label) + ": " : "") +
+      ui.esc(ui.amountInWords(sum.total, currency)) + "</p>";
   }
 
   function signature(settings) {
     return '<div class="doc-sign">' +
-      "<p>For " + ui.esc(settings.companyName || "us") + "</p>" +
+      (settings.companyName ? "<p>For " + ui.esc(settings.companyName) + "</p>" : "") +
       '<p class="doc-sign-line">Authorised signatory</p>' +
     "</div>";
   }
@@ -220,7 +225,7 @@ window.App = window.App || {};
     html += parties(record, sum);
     html += lineTable(record, sum, currency);
     html += bottom(record, sum, currency, o);
-    html += words(sum, o);
+    html += words(sum, o, currency);
     html += o.afterWords || "";
     html += signature(settings);
 
