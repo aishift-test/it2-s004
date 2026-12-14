@@ -926,12 +926,75 @@ need re-recording. The voice file itself (63 MB) is downloaded, not kept here.
 
 ---
 
-## Next up — Phase 11
+## Phase 11 — the nudge, and a reading pass
 
-1. **A nudge for a stale buyer.** Someone whose follow-up date has passed and who has had no
-   note for weeks is worth surfacing on its own, above the ordinary follow-ups.
-2. **A last pass over every page**, at 390px and at 1280px, reading every sentence as a
-   trader would.
+### 1. A nudge for a buyer who has gone quiet
+
+A buyer whose follow-up date has passed **and** whose last note is a fortnight old is a
+different problem from a buyer who is merely overdue: the first has been forgotten, the
+second has only been left a day too long. So the quiet ones are lifted out of the chase
+list and shown above it, under their own heading, longest silence first.
+
+The rule never invents a fact. It needs an overdue follow-up date **and** a known last
+touch (the newest note, or the day the buyer was added). With no dates to go on it says
+nothing at all. A closed buyer is left alone, and the two lists never overlap — the same
+buyer is never in both.
+
+- On the dashboard: a **Gone quiet** block above "Who to chase today", each row saying how
+  long it has been and how late the follow-up is. Tapping a row opens the buyer.
+- On the Buyers page: a **Gone quiet** chip beside "Follow-up due", and a red badge on the
+  record itself — "No note for 5 weeks".
+- A buyer with a note written this week stays in the ordinary list, where they belong.
+
+### 2. A last pass over every page
+
+Every page was read at 390px and at 1280px, as a trader would read it.
+
+**Bugs found and fixed in the pass:**
+
+1. **The buyer's state was collected as free text and stored as a code.** The record showed
+   "Kochi, 32" — a state code in the middle of an address — and the printed document had no
+   state in it at all, which can change the place of supply and therefore the tax. The box is
+   now a drop-down of the 37 states and union territories, and anything typed is read back to
+   a code on the way in. The CSV export writes the name, so a backup still opens in Excel.
+2. **The tax-split warning was printed on the buyer's document.** A quotation or invoice with
+   no place of supply told the *buyer* that the tax was missing. That note now sits on the
+   screen, outside the document, where only the trader sees it.
+3. **The invoice line table was clipped at 390px.** Rate and Amount were cut off inside a
+   sideways-scrolling box. On a phone each line now stacks: the description on one line, the
+   HSN, quantity, rate and amount under it. The print and PDF layout is untouched — the new
+   rules are scoped to `@media screen`.
+4. **The rounding words were fixed to the rupee.** "Round up to the next ₹10" stayed on
+   screen after the currency was changed to dollars. The words now follow the currency, and
+   they are written again whenever the settings change.
+5. **Two hints said the same thing** on the invoice screen, one under the other. The status
+   hint now explains the three choices; the payment hint stays about payments.
+6. **"Default profit margin"** on the Settings page named a margin, but the box it fills is a
+   markup on cost. It is now "Default profit", with a line saying where it goes.
+7. **Wording, sentence by sentence.** "still to come in" → "still owed" (3 places, so the
+   list, the row and the dashboard all use the same words). "outstanding" → "still owed".
+   "we" → "the app". "The 12% and 28% bands no longer apply to most goods" → the 28% band was
+   dropped and the 12% band is left for a few goods only, such as building bricks, which is
+   what the rate list above it actually offers. The cancelled-invoice note now says the
+   number stays used and can never be given to another invoice, instead of telling the trader
+   to raise a new one, which they had already done. The buyer's-state hint says the state
+   comes from the saved buyer out of their GSTIN or their record, which is what the code does.
+
+### Tests
+
+- **1,045 checks in total**, all passing (was 995).
+- New: 16 checks for the gone-quiet rule, a gone-quiet section in the dashboard tests and in
+  the dashboard browser tests, the tax-split warning moved to the screen, the rounding words
+  following the currency, and `ui.currencySign`.
+
+---
+
+## Next up — Phase 12
+
+1. **Re-record the demo video.** The app changed in Phase 11: the Buyers page has a new chip
+   and a drop-down where a text box was, the dashboard has a new block, and the invoice screen
+   reads differently. The scripts are in `tools/demo/`.
+2. Anything you want to add next.
 
 ## Open questions for you
 

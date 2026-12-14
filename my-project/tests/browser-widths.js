@@ -148,7 +148,6 @@ function ok(name, got, want) {
   ok('rounding words follow the currency',
     roundLabels[3], 'Round up to the next USD 10');
 
-  await page.selectOption('#page-pricing [name="currency"]', 'INR').catch(() => {});
   await page.evaluate(() => { window.location.hash = '#/settings'; });
   await page.waitForTimeout(200);
   await page.selectOption('#page-settings [name="currency"]', 'INR');
