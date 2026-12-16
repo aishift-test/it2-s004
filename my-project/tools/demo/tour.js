@@ -570,7 +570,15 @@ const scenes = [
       { line: 'Each buyer has a follow-up date, and notes with the date saved with them.',
         run: async (page) => { await type(page, '#buyerSearch', '', 40); await wait(page, 500); await scroll(page, 320); await spot(page, '#buyerList .record .work'); } },
       { line: 'The app tells you who is due for a call, so nothing is forgotten.',
-        run: async (page) => { await unspot(page); await scroll(page, 200); } }
+        run: async (page) => { await unspot(page); await scroll(page, 200); } },
+      { line: 'And a buyer that nothing has been written about for two weeks is marked, so silence is not mistaken for calm.',
+        run: async (page) => {
+          await unspot(page);
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await wait(page, 500);
+          await select(page, '#buyerFilter', 'quiet');
+          await spot(page, '#buyerList .record .badge-quiet');
+        } }
     ]
   },
 
@@ -674,8 +682,10 @@ const scenes = [
         run: async (page) => { await page.evaluate(() => window.scrollTo(0, 0)); await wait(page, 400); await click(page, 'a[data-page="dashboard"]', 1000); await spot(page, '#dashMoneyIn'); } },
       { line: 'What is still owed, and how late it is.',
         run: async (page) => { await unspot(page); await scroll(page, 700); await spot(page, '#dashOwed'); } },
-      { line: 'And who to chase today. Late invoices first, the most overdue at the top.',
-        run: async (page) => { await unspot(page); await scroll(page, 560); await spot(page, '#dashChase'); } },
+      { line: 'And who to chase today. A buyer who has gone quiet comes first.',
+        run: async (page) => { await unspot(page); await scroll(page, 560); await spot(page, '#dashChase .quiet-block'); } },
+      { line: 'The follow-up date has passed and nothing has been written for two weeks. After them, the most overdue comes first.',
+        run: async (page) => { await unspot(page); await scroll(page, 460); } },
       { line: 'Every line here is built from a date you already typed. There is no second list to keep.',
         run: async (page) => { await unspot(page); await scroll(page, 900); await spot(page, '#dashActivity'); } }
     ]
