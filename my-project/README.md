@@ -3,15 +3,17 @@
 A free web app for Indian manufacturers, wholesalers, exporters, distributors and traders.
 It helps you find buyers, set a selling price, make quotations and make GST invoices.
 
-**Status: Phase 10 done — the app shell, saved settings, the HSN & GST lookup with the tax
+**Status: Phase 11 done — the app shell, saved settings, the HSN & GST lookup with the tax
 sum, buyer import and de-duplication, the buyer CRM (statuses, a dated note history,
 follow-up dates and a due list), the selling price calculator with a saved price list and
 market prices you enter yourself, the quotation generator with a printable PDF, the GST tax
 invoice with its own number series and part payments, the dashboard — what came in, what is
 still owed and who to chase today — four CSV exports that Excel and Google Sheets can add
-up, and a date range (this month, this financial year) that the dashboard and the exports
-both follow. Phase 11 (a nudge for a stale buyer, and the final polish) is next.
-There is also a 6½-minute demo video in `demo/` that walks through the whole app, with a
+up, a date range (this month, this financial year) that the dashboard and the exports both
+follow, and a nudge for the buyer who has gone quiet: no note for two weeks, and a
+follow-up date that has passed. Those buyers are put in their own group at the top of
+"who to chase today", and marked on the Buyers page.
+There is also a demo video in `demo/` that walks through the whole app, with a
 voice explaining each step.**
 
 ---
