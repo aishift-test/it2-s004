@@ -1,6 +1,6 @@
 # TradeDesk — the demo video
 
-**The file:** `tradedesk-tour.mp4` · 6 minutes 45 seconds · 1280 × 800 · 12 MB
+**The file:** `tradedesk-tour.mp4` · 6 minutes 43 seconds · 1280 × 800 · 12 MB
 
 It shows the whole app working, in order. A voice explains each step, and the
 same words are written at the bottom of the screen. The mouse moves and the app
@@ -37,91 +37,91 @@ video is your own data.
 - `0:09` A trader sells cloth to a shop.
 - `0:12` The shop needs a bill with tax on it, because the shop claims that tax back.
 - `0:19` Written by hand, that bill is slow, and one wrong number spoils the tax return.
-- `0:28` This is what a month of trading looks like inside TradeDesk.
+- `0:27` This is what a month of trading looks like inside TradeDesk.
 
-## 3. Your details, once   (0:34 – 0:58)
+## 3. Your details, once   (0:35 – 0:58)
 
-- `0:34` Everything starts with your own details, and you type them once.
+- `0:35` Everything starts with your own details, and you type them once.
 - `0:40` Your state decides the tax split. Same state, CGST and SGST. Another state, IGST.
 - `0:50` Everything is kept in this browser. There is no server to send it to.
 
-## 4. Find buyers   (0:59 – 1:21)
+## 4. Find buyers   (0:59 – 1:20)
 
 - `0:59` TradeDesk will not invent a buyer. A made-up name wastes your day.
 - `1:06` So it gives you seventeen real places to look, with a note on each one.
-- `1:12` Already have a list? Paste it in, and the app matches your columns by name.
+- `1:11` Already have a list? Paste it in, and the app matches your columns by name.
 
-## 5. Your buyer list   (1:22 – 2:00)
+## 5. Your buyer list   (1:21 – 2:00)
 
-- `1:22` Every buyer gets a stage, so you can see who is warm and who is cold.
+- `1:21` Every buyer gets a stage, so you can see who is warm and who is cold.
 - `1:28` You can search by name, city, or product.
 - `1:34` Each buyer has a follow-up date, and notes with the date saved with them.
 - `1:43` The app tells you who is due for a call, so nothing is forgotten.
-- `1:49` And a buyer that nothing has been written about for two weeks is marked, so silence is not mistaken for calm.
+- `1:50` And a buyer that nothing has been written about for two weeks is marked, so silence is not mistaken for calm.
 
-## 6. Code and tax rate   (2:01 – 2:36)
+## 6. Code and tax rate   (2:02 – 2:37)
 
-- `2:01` Every product needs a code called HSN, and a tax rate.
+- `2:02` Every product needs a code called HSN, and a tax rate.
 - `2:07` Type what you are selling.
 - `2:13` Sixteen thousand eight hundred and twenty-five codes are inside the app.
-- `2:18` But it never guesses your tax rate. It shows you the slabs, and you confirm one.
-- `2:27` Confirmed. The app writes down that you confirmed it.
+- `2:19` But it never guesses your tax rate. It shows you the slabs, and you confirm one.
+- `2:28` Confirmed. The app writes down that you confirmed it.
 
-## 7. What to charge   (2:39 – 3:22)
+## 7. What to charge   (2:40 – 3:23)
 
-- `2:39` Now the hard part. What do you charge? Type what one unit costs you.
-- `2:46` Add packing and transport, so the price is the real cost.
-- `2:54` Say how much profit you want, and the app works out the price.
-- `3:02` It always rounds up, so rounding can add to your profit, never take from it.
-- `3:10` Save it with a name, and that price is there for every quotation after this.
+- `2:40` Now the hard part. What do you charge? Type what one unit costs you.
+- `2:47` Add packing and transport, so the price is the real cost.
+- `2:56` Say how much profit you want, and the app works out the price.
+- `3:03` It always rounds up, so rounding can add to your profit, never take from it.
+- `3:11` Save it with a name, and that price is there for every quotation after this.
 
-## 8. Market prices   (3:23 – 3:37)
+## 8. Market prices   (3:23 – 3:38)
 
 - `3:23` For market prices there is no free feed, so the app asks you what you saw.
-- `3:29` It tells you how old each price is, so an old price cannot look current.
+- `3:30` It tells you how old each price is, so an old price cannot look current.
 
-## 9. A quotation   (3:38 – 4:08)
+## 9. A quotation   (3:39 – 4:09)
 
-- `3:38` A quotation picks a saved buyer and a saved price. Nothing is typed twice.
+- `3:39` A quotation picks a saved buyer and a saved price. Nothing is typed twice.
 - `3:46` The tax split is worked out from your state and the buyer’s state.
-- `3:51` Every quotation has a number, a date, and a date it is valid until.
+- `3:52` Every quotation has a number, a date, and a date it is valid until.
 - `3:59` When the buyer says yes, one button turns it into a tax invoice.
 
-## 10. The invoice   (4:09 – 4:47)
+## 10. The invoice   (4:09 – 4:46)
 
 - `4:09` The invoice arrives filled in from the quotation. Nothing to retype.
 - `4:15` Mark it Issued, and the number is fixed from then on. The app asks you to confirm.
-- `4:25` Now record the money that actually arrived.
-- `4:31` You never type the balance. The app works it out from the payments.
-- `4:41` Part paid, and the balance is worked out for you.
+- `4:24` Now record the money that actually arrived.
+- `4:30` You never type the balance. The app works it out from the payments.
+- `4:40` Part paid, and the balance is worked out for you.
 
-## 11. An invoice that is late   (4:49 – 5:12)
+## 11. An invoice that is late   (4:48 – 5:11)
 
-- `4:49` Not every invoice gets paid on time.
-- `4:53` Ask for the late ones, and the list shows only those.
-- `4:59` Each one says how late it is, and how much is still to come in.
-- `5:05` Put the filter back, and every invoice is there again.
+- `4:48` Not every invoice gets paid on time.
+- `4:52` Ask for the late ones, and the list shows only those.
+- `4:58` Each one says how late it is, and how much is still to come in.
+- `5:04` Put the filter back, and every invoice is there again.
 
-## 12. The dashboard   (5:14 – 5:51)
+## 12. The dashboard   (5:13 – 5:49)
 
-- `5:14` The dashboard answers three questions every morning. What came in?
-- `5:20` What is still owed, and how late it is.
-- `5:25` And who to chase today. A buyer who has gone quiet comes first.
-- `5:32` The follow-up date has passed and nothing has been written for two weeks. After them, the most overdue comes first.
-- `5:42` Every line here is built from a date you already typed. There is no second list to keep.
+- `5:13` The dashboard answers three questions every morning. What came in?
+- `5:19` What is still owed, and how late it is.
+- `5:24` And who to chase today. A buyer who has gone quiet comes first.
+- `5:31` The follow-up date has passed and nothing has been written for two weeks. After them, the most overdue comes first.
+- `5:41` Every line here is built from a date you already typed. There is no second list to keep.
 
-## 13. A period, and Excel   (5:54 – 6:24)
+## 13. A period, and Excel   (5:51 – 6:22)
 
-- `5:54` One row of buttons changes the period everywhere.
-- `5:58` This financial year runs from April to March, the way a GST return is filed.
-- `6:05` What is still owed stays as it stands today, and the app says so.
-- `6:12` Every table exports to Excel, and the file matches what is on screen.
+- `5:51` One row of buttons changes the period everywhere.
+- `5:56` This financial year runs from April to March, the way a GST return is filed.
+- `6:03` What is still owed stays as it stands today, and the app says so.
+- `6:10` Every table exports to Excel, and the file matches what is on screen.
 
-## 14. That is TradeDesk   (6:23 – 6:45)
+## 14. That is TradeDesk   (6:21 – 6:43)
 
-- `6:23` Free. No account. Works on a phone. Your records stay in your browser.
-- `6:31` It makes the documents. It does not file your return, and it says so.
-- `6:38` TradeDesk. Find buyers, price the work, get paid.
+- `6:21` Free. No account. Works on a phone. Your records stay in your browser.
+- `6:29` It makes the documents. It does not file your return, and it says so.
+- `6:35` TradeDesk. Find buyers, price the work, get paid.
 
 ---
 

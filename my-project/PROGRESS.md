@@ -906,7 +906,7 @@ came in, what is still open on that month's billing, and how much of it is late.
 
 ## The demo video
 
-`demo/tradedesk-tour.mp4` — 6 minutes 45 seconds, 1280 × 800, 12 MB. It is one
+`demo/tradedesk-tour.mp4` — 6 minutes 43 seconds, 1280 × 800, 12 MB. It is one
 recorded walk through the whole app: the real pages, driven by a script, with a
 caption bar and a voice saying the same words.
 
@@ -1010,7 +1010,7 @@ comes before them.
 - The demo data already contained a buyer who goes quiet (*Devi Handlooms*, added 19 days
   ago, nothing written since), so no new seed data was needed. Checked before recording,
   rather than assuming.
-- Re-recorded: **53 spoken lines**, 6 minutes 45 seconds, 12 MB, 1280 × 800.
+- Re-recorded: **53 spoken lines**, 6 minutes 43 seconds, 12 MB, 1280 × 800.
   `steps that did not work: none`, no page errors.
 - `demo/VIDEO-SCRIPT.md` and `demo/index.html` updated with the new lines, the new times and
   the new length.
