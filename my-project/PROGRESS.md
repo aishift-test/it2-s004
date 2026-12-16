@@ -906,9 +906,13 @@ came in, what is still open on that month's billing, and how much of it is late.
 
 ## The demo video
 
-`demo/tradedesk-tour.mp4` — 6 minutes 30 seconds, 1280 × 800, 11 MB. It is one
+`demo/tradedesk-tour.mp4` — 6 minutes 45 seconds, 1280 × 800, 12 MB. It is one
 recorded walk through the whole app: the real pages, driven by a script, with a
 caption bar and a voice saying the same words.
+
+Re-recorded in Phase 12, so it now matches the app: it shows the buyer who has
+gone quiet being marked on the Buyers page, and the "Gone quiet" group sitting
+at the top of "who to chase today" on the dashboard.
 
 The voice is a computer voice, made offline with Piper (`en_US-lessac-medium`).
 Before the recording, the script speaks every line on its own and measures it;
@@ -991,14 +995,29 @@ Every page was read at 390px and at 1280px, as a trader would read it.
 
 ## Next up — Phase 12
 
-1. **Re-record the demo video.** The app changed in Phase 11: the Buyers page has a new chip
-   and a drop-down where a text box was, the dashboard has a new block, and the invoice screen
-   reads differently. The scripts are in `tools/demo/`.
+1. **Re-record the demo video.** — done, see below.
 2. Anything you want to add next.
+
+## Phase 12 — done
+
+**The demo video, re-recorded.** The app changed in Phase 11, so the old recording was
+wrong in one place: it said the dashboard put late invoices first, and the quiet buyer now
+comes before them.
+
+- Two beats added to `tools/demo/tour.js`. The Buyers page now shows the "gone quiet" mark
+  being found through the filter; the dashboard beat that used to say "late invoices first"
+  is now two beats — the quiet group first, then the most overdue.
+- The demo data already contained a buyer who goes quiet (*Devi Handlooms*, added 19 days
+  ago, nothing written since), so no new seed data was needed. Checked before recording,
+  rather than assuming.
+- Re-recorded: **53 spoken lines**, 6 minutes 45 seconds, 12 MB, 1280 × 800.
+  `steps that did not work: none`, no page errors.
+- `demo/VIDEO-SCRIPT.md` and `demo/index.html` updated with the new lines, the new times and
+  the new length.
 
 ## Open questions for you
 
-1. Nothing blocking. Phase 11 can start when you say go.
+1. Nothing blocking.
 2. Worth knowing: the app makes a **normal** GST invoice. It cannot file GST or generate an
    IRN, because that needs a licensed paid service. Both the invoice screen and the printed
    page say so in plain words.

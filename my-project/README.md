@@ -336,7 +336,7 @@ my-project/
   data/hsn.js       the HSN code list (16,825 codes, no rates)
   tests/            checks that run outside the browser (see below)
   tools/            scripts that build the data files, and the demo video
-  demo/             a 6½-minute video tour of the app, and its script
+  demo/             a seven-minute video tour of the app, and its script
   README.md
   PROGRESS.md
 ```

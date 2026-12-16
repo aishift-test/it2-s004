@@ -506,6 +506,20 @@ async function scroll(page, by, pause = 700) {
   await wait(page, pause);
 }
 
+/* Put an element in the middle of the screen. Scrolling by a number
+   of pixels is fine when the page is a known height, but on the
+   dashboard the height changes as the list grows, so a fixed number
+   of pixels can land in the wrong place. Asking for the element
+   itself always lands right. */
+async function bring(page, selector, pause = 700) {
+  await soft('bring ' + selector + ' into view', async () => {
+    const el = page.locator(selector).first();
+    await el.scrollIntoViewIfNeeded({ timeout: 4000 });
+    await el.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  });
+  await wait(page, pause);
+}
+
 /* ============================================================
    5. the tour
    ------------------------------------------------------------
@@ -679,15 +693,15 @@ const scenes = [
     name: 'The dashboard',
     beats: [
       { line: 'The dashboard answers three questions every morning. What came in?',
-        run: async (page) => { await page.evaluate(() => window.scrollTo(0, 0)); await wait(page, 400); await click(page, 'a[data-page="dashboard"]', 1000); await spot(page, '#dashMoneyIn'); } },
+        run: async (page) => { await page.evaluate(() => window.scrollTo(0, 0)); await wait(page, 400); await click(page, 'a[data-page="dashboard"]', 1000); await bring(page, '#dashMoneyIn'); await spot(page, '#dashMoneyIn'); } },
       { line: 'What is still owed, and how late it is.',
-        run: async (page) => { await unspot(page); await scroll(page, 700); await spot(page, '#dashOwed'); } },
+        run: async (page) => { await unspot(page); await bring(page, '#dashOwed'); await spot(page, '#dashOwed'); } },
       { line: 'And who to chase today. A buyer who has gone quiet comes first.',
-        run: async (page) => { await unspot(page); await scroll(page, 560); await spot(page, '#dashChase .quiet-block'); } },
+        run: async (page) => { await unspot(page); await bring(page, '#dashChase .quiet-block'); await spot(page, '#dashChase .quiet-block'); } },
       { line: 'The follow-up date has passed and nothing has been written for two weeks. After them, the most overdue comes first.',
-        run: async (page) => { await unspot(page); await scroll(page, 460); } },
+        run: async (page) => { await unspot(page); await bring(page, '#dashChase > .chase .chase-row'); await spot(page, '#dashChase > .chase .chase-row'); } },
       { line: 'Every line here is built from a date you already typed. There is no second list to keep.',
-        run: async (page) => { await unspot(page); await scroll(page, 900); await spot(page, '#dashActivity'); } }
+        run: async (page) => { await unspot(page); await bring(page, '#dashActivity'); await spot(page, '#dashActivity'); } }
     ]
   },
 
